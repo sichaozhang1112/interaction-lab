@@ -14,19 +14,54 @@ class BufferflyStatus(Enum):
 
 
 class Butterfly:
-    def __init__(self, position: Point2D):
+    def __init__(self, position: Point2D, debug=False):
         self.size = 15
         self.status = BufferflyStatus.STOP
         self.wing_angle = math.pi / 2
         self.wing_flap_speed = 0.1
         self.position = position
-        self.fly_path = []
+        self.fly_path: List[Point2D] = []
+        self.fly_path_index = 0
         self.is_loop = False
         self.color = pyxel.COLOR_LIGHT_BLUE
+        self.fly_color = random.randint(1, 15)
+        self.stop_color = pyxel.COLOR_LIGHT_BLUE
+        self.debug = debug
 
     def set_destination(self, destination: Point2D, is_loop=False):
-        self.fly_path = [self.position, self.destination]
+        angle = math.atan2(destination.y - self.position.y, destination.x - self.position.x)
+        forward_path: List[Point2D] = self.generate_fly_path(self.position, destination, angle)
+        self.fly_path = forward_path
+        if is_loop:
+            backward_path: List[Point2D] = self.generate_fly_path(destination, self.position, angle)
+            for point in backward_path:
+                self.fly_path.append(point)
         self.is_loop = is_loop
+
+    def generate_fly_path(self, start: Point2D, end: Point2D, angle) -> List[Point2D]:
+        path = []
+
+        distance = (end - start).norm()
+        default_single_cycle_distance = 60
+        default_maginitude = 10
+        cycle_num = max(1, int(distance / default_single_cycle_distance))
+        single_cycle_distance = distance / float(cycle_num)
+        magnitude = default_maginitude * (single_cycle_distance / default_single_cycle_distance)
+
+        point_count_per_cycle = 100
+        for i in range(cycle_num):
+            for j in range(point_count_per_cycle):
+                t = (i * point_count_per_cycle + j) / (cycle_num * point_count_per_cycle)
+                k = j / point_count_per_cycle
+                path.append(
+                    start
+                    + (end - start) * t
+                    + Point2D(
+                        0,
+                        magnitude * math.sin(2 * math.pi * k),
+                    ).rotate(Point2D(0, 0), angle)
+                )
+        return path
 
     def check_touched(self):
         touch_distance_threshold = 30
@@ -35,11 +70,29 @@ class Butterfly:
             return True
         return False
 
+    def calculate_destination(self) -> Point2D:
+        angle = math.atan2(self.position.y - pyxel.mouse_y, self.position.x - pyxel.mouse_x)
+        distance = 120
+        destination = Point2D(
+            self.position.x + distance * math.cos(angle), self.position.y + distance * math.sin(angle)
+        )
+        return destination
+
     def update_status(self):
         if self.status == BufferflyStatus.STOP:
+            self.color = self.stop_color
+            self.fly_path = []
+            self.fly_path_index = 0
             if self.check_touched():
                 self.status = BufferflyStatus.TO_FLY
-                self.color = random.randint(1, 15)
+                self.set_destination(self.calculate_destination(), is_loop=False)
+        elif self.status == BufferflyStatus.TO_FLY:
+            self.color = self.fly_color
+        elif self.status == BufferflyStatus.FLY:
+            self.color = self.fly_color
+            if self.fly_path_index >= len(self.fly_path):
+                self.status = BufferflyStatus.STOP
+
 
     def update_wing_angle(self):
         fly_wing_angle_range = Range(0, 5 * math.pi / 12)
@@ -57,11 +110,26 @@ class Butterfly:
             if not fly_wing_angle_range.check_range(self.wing_angle):
                 self.wing_flap_speed *= -1
 
+    def update_position(self):
+        if self.status == BufferflyStatus.TO_FLY or self.status == BufferflyStatus.STOP:
+            return
+
+        if len(self.fly_path) == 0:
+            return
+
+        if self.status == BufferflyStatus.FLY:
+            if self.fly_path_index < len(self.fly_path):
+                self.position = self.fly_path[self.fly_path_index]
+                self.fly_path_index += 1
+            if self.fly_path_index >= len(self.fly_path) and self.is_loop:
+                self.fly_path_index = 0
+
     def update(self):
         self.update_status()
         self.update_wing_angle()
+        self.update_position()
 
-    def draw(self):
+    def draw_wings(self):
         wing_ratio = 0.7
         right_wing_angle = self.wing_angle + math.pi
         right_wing_start = (
@@ -103,6 +171,16 @@ class Butterfly:
             left_wing_end.y,
             self.color,
         )
+
+
+    def draw_fly_path(self):
+        for i in range(len(self.fly_path)):
+            pyxel.pset(self.fly_path[i].x, self.fly_path[i].y, self.color)
+
+    def draw(self):
+        self.draw_wings()
+        if self.debug:
+            self.draw_fly_path()
 
 
 class ButterflyUnittest:
