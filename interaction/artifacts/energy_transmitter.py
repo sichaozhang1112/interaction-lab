@@ -179,32 +179,59 @@ class EnergyTransmitterUnittest:
         self.height = 1080
         pyxel.init(self.width, self.height, title="EnergyRingUnittest")
         pyxel.mouse(False)
-        self.init_random_energy_transimitter()
+        self.energy_transmitters = []
+        self.init_random_energy_transimitters()
         pyxel.run(self.update, self.draw)
 
-    def init_random_energy_transimitter(self):
-        positionCenter = Point2D(pyxel.width / 2, pyxel.height / 2)
-        positionNum = 1000
-        ratio = 1 / positionNum
-        positions = []
-        radius = 100
-        for i in range(positionNum):
-            position = positionCenter + Point2D(
-                math.cos(2 * math.pi * i * ratio) * radius,
-                math.sin(2 * math.pi * i * ratio) * radius,
+    def init_random_energy_transimitters(self):
+        # Random energy transmitter ring
+        ring_num = 5
+        for ring_index in range(ring_num):
+            positionCenter = Point2D(pyxel.width / 3, pyxel.height / 2)
+            positionNum = 1000
+            ratio = 1 / positionNum
+            positions = []
+            radius = 50 * (ring_index + 1)
+            for i in range(positionNum):
+                position = positionCenter + Point2D(
+                    math.cos(2 * math.pi * i * ratio) * radius,
+                    math.sin(2 * math.pi * i * ratio) * radius,
+                )
+                positions.append(position)
+            self.energy_transmitters.append(EnergyTransmitter(positions))
+
+        # Random energy transmitter string
+        string_lateral_distance = 50
+        string_num = 3
+        for string_index in range(string_num):
+            positionCenter = Point2D(
+                2 * pyxel.width / 3
+                - string_lateral_distance * string_num / 2
+                + string_lateral_distance * string_index,
+                pyxel.height / 2,
             )
-            positions.append(position)
-        self.energy_transmitter = EnergyTransmitter(positions)
+            positionNum = 1000
+            ratio = 1 / positionNum
+            positions = []
+            for i in range(positionNum):
+                position = positionCenter + Point2D(
+                    0, pyxel.height / 4 - pyxel.height / 2 * i * ratio
+                )
+                positions.append(position)
+            self.energy_transmitters.append(EnergyTransmitter(positions))
 
     def draw(self) -> None:
         pyxel.cls(0)
-        self.energy_transmitter.draw()
+        for energy_transmitter in self.energy_transmitters:
+            energy_transmitter.draw()
 
     def update(self) -> None:
         key = self.check_keyboard_input()
         if key is not pyxel.KEY_NONE:
-            self.energy_transmitter.add_input_energy(self.encode_key_to_energy(key))
-        self.energy_transmitter.update()
+            for energy_transmitter in self.energy_transmitters:
+                energy_transmitter.add_input_energy(self.encode_key_to_energy(key))
+        for energy_transmitter in self.energy_transmitters:
+            energy_transmitter.update()
 
     def encode_key_to_energy(self, key: int) -> float:
         if key >= pyxel.KEY_A and key <= pyxel.KEY_Z:

@@ -1,6 +1,8 @@
 from artifacts.energy_transmitter import EnergyRingUnittest, EnergyTransmitterUnittest
+from artifacts.butterfly import ButterflyUnittest
 from utils.geometry import GeometryUnitTest
 
-EnergyTransmitterUnittest()
+ButterflyUnittest()
+# EnergyTransmitterUnittest()
 # EnergyRingUnittest()
 # GeometryUnitTest()

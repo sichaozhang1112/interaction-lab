@@ -8,3 +8,6 @@ class Range:
 
     def check_range(self, value: float) -> bool:
         return self.min <= value <= self.max
+
+    def clamp(self, value: float) -> float:
+        return max(self.min, min(self.max, value))
