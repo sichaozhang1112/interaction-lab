@@ -24,6 +24,14 @@ class Point2D:
     def __str__(self):
         return f"({self.x}, {self.y})"
 
+    def rotate(self, point, angle):
+        relative_point = self - point
+        rotated_point = Point2D(
+            relative_point.x * math.cos(angle) - relative_point.y * math.sin(angle),
+            relative_point.x * math.sin(angle) + relative_point.y * math.cos(angle),
+        )
+        return rotated_point + point
+
 
 class LineSegment:
     def __init__(self, start: Point2D, end: Point2D) -> None:
@@ -44,59 +52,58 @@ class LineSegment:
 
 
 class Oval:
-    def __init__(self, a, b, x, y) -> None:
+    def __init__(self, a, b, x, y, angle=0.0) -> None:
         self.a = a
         self.b = b
         self.origin = Point2D(x, y)
+        self.angle = angle
+        self.points = self.get_points()
 
     def set_geometry(self, a, b):
         self.a = a
         self.b = b
+        self.points = self.get_points()
 
     def get_points(self) -> List[Point2D]:
         points = []
-        n = max(self.a, self.b)
+        n = 100
         for i in range(n):
             angle = 2 * math.pi * i / n
             point = Point2D(
                 self.origin.x + self.a * math.cos(angle),
                 self.origin.y + self.b * math.sin(angle),
             )
-            points.append(point)
+            rotated_point = point.rotate(self.origin, self.angle)
+            points.append(rotated_point)
         return points
 
+    def get_origin(self) -> Point2D:
+        return self.origin
+
     def __str__(self):
-        points = self.get_points()
-        return " ".join([str(p) for p in points])
+        return " ".join([str(p) for p in self.points])
 
 
 class GeometryUnitTest:
     def __init__(self) -> None:
         self.width = 240
         self.height = 180
-        pyxel.init(self.width, self.height, title="Geometry Unittest")
+        pyxel.init(self.width, self.height, title="GeometryUnittest")
         pyxel.mouse(False)
         self.init_random_oval()
         pyxel.run(self.update, self.draw)
 
     def init_random_oval(self):
-        a = 10
-        b = 5
+        a = random.randint(5, 20)
+        b = random.randint(5, 20)
         x = pyxel.width / 2
         y = pyxel.height / 2
-        self.oval = Oval(a, b, x, y)
-        self.oval_a_change = 1
-
-    def update_oval(self):
-        oval_a = self.oval.a + self.oval_a_change
-        if oval_a > 20 or oval_a < 5:
-            self.oval_a_change = -self.oval_a_change
-        self.oval.set_geometry(oval_a, self.oval.b)
+        angle = random.uniform(0, 2 * math.pi)
+        self.oval = Oval(a, b, x, y, angle)
 
     def draw(self) -> None:
         pyxel.cls(0)
-        self.update_oval()
-        points = self.oval.get_points()
+        points = self.oval.points
         for i in range(len(points)):
             pyxel.line(
                 points[i].x,
@@ -108,6 +115,3 @@ class GeometryUnitTest:
 
     def update(self) -> None:
         pass
-
-
-GeometryUnitTest()
