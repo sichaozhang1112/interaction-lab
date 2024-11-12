@@ -148,13 +148,17 @@ class EnergyTransmitter:
 
 
 class EnergyRingUnittest:
-    def __init__(self) -> None:
-        self.width = 1920
-        self.height = 1080
-        pyxel.init(self.width, self.height, title="EnergyRingUnittest")
-        pyxel.mouse(False)
+    def __init__(self, width=1920, height=1080) -> None:
+        self.width = width
+        self.height = height
+        self.energy_ring = None
+
+    def reset(self):
+        self.energy_ring = None
+
+    def init(self):
+        self.reset()
         self.init_random_energy_ring()
-        pyxel.run(self.update, self.draw)
 
     def init_random_energy_ring(self):
         initial_energy = random.uniform(0, 100)
@@ -166,7 +170,6 @@ class EnergyRingUnittest:
             self.energy_ring.add_target_energy(target_energy)
 
     def draw(self) -> None:
-        pyxel.cls(0)
         self.energy_ring.draw()
 
     def update(self) -> None:
@@ -174,14 +177,17 @@ class EnergyRingUnittest:
 
 
 class EnergyTransmitterUnittest:
-    def __init__(self) -> None:
-        self.width = 1920
-        self.height = 1080
-        pyxel.init(self.width, self.height, title="EnergyRingUnittest")
-        pyxel.mouse(False)
+    def __init__(self, width=1920, height=1080) -> None:
+        self.width = width
+        self.height = height
         self.energy_transmitters = []
+
+    def reset(self):
+        self.energy_transmitters = []
+
+    def init(self):
+        self.reset()
         self.init_random_energy_transimitters()
-        pyxel.run(self.update, self.draw)
 
     def init_random_energy_transimitters(self):
         # Random energy transmitter ring
@@ -221,7 +227,6 @@ class EnergyTransmitterUnittest:
             self.energy_transmitters.append(EnergyTransmitter(positions))
 
     def draw(self) -> None:
-        pyxel.cls(0)
         for energy_transmitter in self.energy_transmitters:
             energy_transmitter.draw()
 

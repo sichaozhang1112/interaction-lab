@@ -1,16 +1,19 @@
 import pyxel
-from utils.geometry import Oval
 
 
 class Main:
     def __init__(self) -> None:
-        pass
+        self.width = 1920
+        self.height = 1080
+        pyxel.init(self.width, self.height, title="interaxtion")
+        pyxel.mouse(True)
+        pyxel.run(self.update, self.draw)
 
     def update(self) -> None:
         pass
 
     def draw(self) -> None:
-        pass
+        pyxel.cls(0)
 
 
 Main()

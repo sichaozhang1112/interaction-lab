@@ -32,7 +32,7 @@ class Butterfly:
         self.destination = None
         self.base_angle = self.select_base_angle()
         self.boring_counter = 0
-        self.boring_threshold = random.randint(100, 200)
+        self.boring_threshold = random.randint(500, 600)
         self.attracted_posibility = random.uniform(0.0, 0.01)
 
     def select_base_angle(self):
@@ -110,9 +110,10 @@ class Butterfly:
             return True
         return False
 
-
     def get_closest_stop_node(self, fly_direction_angle) -> Point2D:
-        visible_range = Range(fly_direction_angle - math.pi / 4, fly_direction_angle + math.pi / 4)
+        visible_range = Range(
+            fly_direction_angle - math.pi / 4, fly_direction_angle + math.pi / 4
+        )
 
         closest_stop_node = None
         distance_threshold = 1e-3
@@ -137,7 +138,9 @@ class Butterfly:
         return None
 
     def get_attracted_stop_node(self, fly_direction_angle) -> Point2D:
-        visible_range = Range(fly_direction_angle - math.pi / 4, fly_direction_angle + math.pi / 4)
+        visible_range = Range(
+            fly_direction_angle - math.pi / 4, fly_direction_angle + math.pi / 4
+        )
 
         closest_stop_node = None
         distance_threshold = 1e-3
@@ -236,7 +239,6 @@ class Butterfly:
                 self.status = BufferflyStatus.TO_STOP
         elif self.status == BufferflyStatus.TO_STOP:
             self.position = self.destination
-
 
     def update_wing_angle(self):
         fly_wing_angle_range = Range(0, 5 * math.pi / 12)
@@ -338,14 +340,17 @@ class Butterfly:
 
 
 class ButterflyUnittest:
-    def __init__(self) -> None:
-        self.width = 1920
-        self.height = 1080
-        pyxel.init(self.width, self.height, title="ButterflyUnittest")
-        pyxel.mouse(True)
+    def __init__(self, width=1920, height=1080) -> None:
+        self.width = width
+        self.height = height
         self.butterflies = []
+
+    def reset(self):
+        self.butterflies = []
+
+    def init(self):
+        self.reset()
         self.init_random_butterflies()
-        pyxel.run(self.update, self.draw)
 
     def init_random_butterflies(self):
         butterfly_lateral_cnt = 20
@@ -366,7 +371,6 @@ class ButterflyUnittest:
                 self.butterflies.append(butterfly)
 
     def draw(self) -> None:
-        pyxel.cls(0)
         for butterfly in self.butterflies:
             butterfly.draw()
 
@@ -376,16 +380,20 @@ class ButterflyUnittest:
 
 
 class ButterflyEnvironmentUnittest:
-    def __init__(self) -> None:
-        self.width = 1920
-        self.height = 1080
-        pyxel.init(self.width, self.height, title="ButterflyEnvironmentUnittest")
-        pyxel.mouse(True)
+    def __init__(self, width=1920, height=1080) -> None:
+        self.width = width
+        self.height = height
         self.stop_nodes = []
-        self.init_stop_nodes()
         self.butterflies = []
+
+    def init(self):
+        self.reset()
+        self.init_stop_nodes()
         self.init_random_butterflies(stop_nodes=self.stop_nodes)
-        pyxel.run(self.update, self.draw)
+
+    def reset(self):
+        self.stop_nodes = []
+        self.butterflies = []
 
     def init_stop_nodes(self):
         circle_cont = 6
@@ -395,7 +403,10 @@ class ButterflyEnvironmentUnittest:
         for i in range(circle_cont):
             stop_node_cnt = base_stop_node_cnt + i * 6
             for j in range(stop_node_cnt):
-                position = position_center + Point2D(math.cos(j * 2 * math.pi / stop_node_cnt), math.sin(j * 2 * math.pi / stop_node_cnt)) * base_radius * (i + 1)
+                position = position_center + Point2D(
+                    math.cos(j * 2 * math.pi / stop_node_cnt),
+                    math.sin(j * 2 * math.pi / stop_node_cnt),
+                ) * base_radius * (i + 1)
                 self.stop_nodes.append(position)
 
     def init_random_butterflies(self, stop_nodes: List[Point2D]):
@@ -406,7 +417,6 @@ class ButterflyEnvironmentUnittest:
             self.butterflies.append(butterfly)
 
     def draw(self) -> None:
-        pyxel.cls(0)
         for stop_node in self.stop_nodes:
             pyxel.circb(stop_node.x, stop_node.y, 5, pyxel.COLOR_RED)
         for butterfly in self.butterflies:

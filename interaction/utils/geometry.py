@@ -85,33 +85,41 @@ class Oval:
 
 
 class GeometryUnitTest:
-    def __init__(self) -> None:
-        self.width = 240
-        self.height = 180
-        pyxel.init(self.width, self.height, title="GeometryUnittest")
-        pyxel.mouse(False)
-        self.init_random_oval()
-        pyxel.run(self.update, self.draw)
+    def __init__(self, width=1920, height=1080) -> None:
+        self.width = width
+        self.height = height
+        self.ovals = []
 
-    def init_random_oval(self):
-        a = random.randint(5, 20)
-        b = random.randint(5, 20)
+    def reset(self):
+        self.ovals = []
+
+    def init(self):
+        self.reset()
+        self.init_random_ovals()
+
+    def init_random_ovals(self):
+        a = random.randint(100, 200)
+        b = random.randint(50, 100)
         x = pyxel.width / 2
         y = pyxel.height / 2
         angle = random.uniform(0, 2 * math.pi)
-        self.oval = Oval(a, b, x, y, angle)
+        oval_num = 3
+        for i in range(oval_num):
+            self.ovals.append(Oval(a, b, x, y, angle + i * math.pi / 3))
 
     def draw(self) -> None:
-        pyxel.cls(0)
-        points = self.oval.points
-        for i in range(len(points)):
-            pyxel.line(
-                points[i].x,
-                points[i].y,
-                points[(i + 1) % len(points)].x,
-                points[(i + 1) % len(points)].y,
-                7,
-            )
+        for oval in self.ovals:
+            points = oval.points
+            for i in range(len(points)):
+                pyxel.line(
+                    points[i].x,
+                    points[i].y,
+                    points[(i + 1) % len(points)].x,
+                    points[(i + 1) % len(points)].y,
+                    7,
+                )
 
     def update(self) -> None:
-        pass
+        for oval in self.ovals:
+            oval.angle += 0.01
+            oval.points = oval.get_points()
