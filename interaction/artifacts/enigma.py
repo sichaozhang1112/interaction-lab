@@ -2,6 +2,11 @@ import random
 from typing import List
 
 
+# Enigma: info <-> energy
+# variable: info: A-Z, 0-9
+# variable: energy: 1-36
+# function: encode: info -> energy
+# function: decode: energy -> info
 class Enigma:
     def __init__(self):
         self.list = [
@@ -43,36 +48,40 @@ class Enigma:
             "0",
         ]
         random.shuffle(self.list)
-        self.encode_map = self.generate_encode_map()
-        self.decode_map = self.generate_decode_map()
+        self._encode_map = self._generate_encode_map()
+        self._decode_map = self._generate_decode_map()
 
-    def generate_encode_map(self):
+    def _generate_encode_map(self):
         encode_map = {}
         for i in range(0, len(self.list)):
-            encode_map[self.list[i]] = i
+            encode_map[self.list[i]] = i + 1
         return encode_map
 
-    def generate_decode_map(self):
+    def _generate_decode_map(self):
         decode_map = {}
         for i in range(0, len(self.list)):
             decode_map[i + 1] = self.list[i]
         return decode_map
 
-    def encode(self, text):
-        if text.islower():
-            text = text.upper()
-        if text not in self.encode_map:
+    def encode(self, info):
+        if info.islower():
+            info = info.upper()
+        if info not in self._encode_map:
             return -1
-        return self.encode_map[text]
+        return self._encode_map[info]
 
-    def encode_to_vec(self, text) -> List[int]:
+    def encode_to_vec(self, info) -> List[int]:
         vec = []
-        vec.append(self.encode(text) // 6)
-        vec.append(self.encode(text) % 6)
+        vec.append(self.encode(info) // 6)
+        vec.append(self.encode(info) % 6)
         return vec
 
-    def decode(self):
-        return self.decode_map[text]
+    def decode(self, energy: int) -> str:
+        if energy not in self._decode_map:
+            # print error message
+            print(f"[Enigma::decode] ERROR: energy: {energy} must be within 1 to 36.")
+            return ""
+        return self._decode_map[energy]
 
-    def decode_from_vec(self, vec: List[int]) -> str:
-        return self.decode_map[vec[0] * 6 + vec[1]]
+    def decode_from_vec(self, energy_list: List[int]) -> str:
+        return self._decode_map[energy_list[0] * 6 + energy_list[1]]

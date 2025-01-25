@@ -25,14 +25,21 @@ class Descriptor:
 
         word_info = self._word.get_info()  # List[List[int]]
 
-        # draw base
+        # draw base points
+        base_point_size = max(self._size / 100, 2)
         for i in range(0, 6):
             for j in range(0, 6):
                 # draw circ
                 x = self._position.x - self._width * 0.5 + i * self._width / 5
                 y = self._position.y - self._height * 0.5 + j * self._height / 5
-                pyxel.circ(x, y, max(self._size / 200, 1), pyxel.COLOR_GREEN)
+                pyxel.line(
+                    x - base_point_size, y, x + base_point_size, y, pyxel.COLOR_GREEN
+                )
+                pyxel.line(
+                    x, y - base_point_size, x, y + base_point_size, pyxel.COLOR_GREEN
+                )
 
+        # draw connection to represent the word
         points = []
         for info in word_info:
             x = self._position.x - self._width * 0.5 + info[0] * self._width / 5
@@ -78,3 +85,13 @@ class DescriptorUnittest:
 
     def draw(self):
         self._descriptor.draw()
+
+        # draw rectb
+        screen_size = self._descriptor_size + 50
+        pyxel.rectb(
+            self._descriptor_position.x - screen_size / 2,
+            self._descriptor_position.y - screen_size / 2,
+            screen_size,
+            screen_size,
+            pyxel.COLOR_RED,
+        )

@@ -54,9 +54,9 @@ class Unittest:
 
     def _generate_unittests(self):
         unittests = {
-            "descriptor": DescriptorUnittest(),
             "oscilloscope": OscilloscopeUnittest(),
-            "translator": TranslatorUnittest(),
+            "descriptor": DescriptorUnittest(),
+            # "translator": TranslatorUnittest(),
             "butterfly": ButterflyUnittest(),
             "butterfly environment": ButterflyEnvironmentUnittest(),
             # "energy ring": EnergyRingUnittest(),
