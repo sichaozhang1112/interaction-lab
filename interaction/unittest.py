@@ -1,14 +1,14 @@
 import pyxel
 
+from utils.geometry import GeometryUnitTest
 from artifacts.energy_transmitter import EnergyRingUnittest, EnergyTransmitterUnittest
 from artifacts.butterfly import ButterflyUnittest, ButterflyEnvironmentUnittest
 from artifacts.translator import TranslatorUnittest
-from ux.selector import SelectorUnittest
-from utils.geometry import GeometryUnitTest
-
 from artifacts.enigma import Enigma
 from artifacts.translator import Translator
-from ux.selector import Selector
+from artifacts.oscilloscope import OscilloscopeUnittest
+from artifacts.descriptor import DescriptorUnittest
+from ux.selector import Selector, SelectorUnittest
 
 
 class Unittest:
@@ -24,12 +24,12 @@ class Unittest:
         self.translator = None
         self.selected_unittest = ""
 
-        self.init()
+        self._init()
 
         pyxel.run(self.update, self.draw)
 
-    def init(self):
-        self.unittests = self.generate_unittests()
+    def _init(self):
+        self.unittests = self._generate_unittests()
 
         self.enigma = Enigma()
         self.translator = Translator(self.enigma)
@@ -49,14 +49,19 @@ class Unittest:
             self.selector.get_selected_word()
         )
 
-    def generate_unittests(self):
+        print(f"Selected Unittest: {self.selected_unittest}")
+        self.unittests[self.selected_unittest].init(self.enigma)
+
+    def _generate_unittests(self):
         unittests = {
+            "descriptor": DescriptorUnittest(),
+            "oscilloscope": OscilloscopeUnittest(),
             "translator": TranslatorUnittest(),
             "butterfly": ButterflyUnittest(),
             "butterfly environment": ButterflyEnvironmentUnittest(),
-            "energy ring": EnergyRingUnittest(),
+            # "energy ring": EnergyRingUnittest(),
             "energy transmitter": EnergyTransmitterUnittest(),
-            "geometry": GeometryUnitTest(),
+            # "geometry": GeometryUnitTest(),
         }
         return unittests
 
@@ -74,11 +79,11 @@ class Unittest:
             self.unittests[self.selected_unittest].reset()
             self.selected_unittest = current_selected_unittest
             print(f"Selected Unittest: {self.selected_unittest}")
-            self.unittests[self.selected_unittest].init()
+            self.unittests[self.selected_unittest].init(self.enigma)
 
         self.unittests[self.selected_unittest].update()
 
-    def draw_background(self):
+    def _draw_background(self):
         default_rect_size = 30
         default_rect_color = pyxel.COLOR_GREEN
         pyxel.rectb(
@@ -103,14 +108,33 @@ class Unittest:
             default_rect_color,
         )
 
+    def _draw_center_aim(self):
+        aim_size = 10
+        pyxel.line(
+            self.width / 2 - aim_size / 2,
+            self.height / 2,
+            self.width / 2 + aim_size / 2,
+            self.height / 2,
+            pyxel.COLOR_RED,
+        )
+        pyxel.line(
+            self.width / 2,
+            self.height / 2 - aim_size / 2,
+            self.width / 2,
+            self.height / 2 + aim_size / 2,
+            pyxel.COLOR_RED,
+        )
+
     def draw(self):
         pyxel.cls(0)
 
-        self.draw_background()
+        self._draw_background()
 
         self.unittests[self.selected_unittest].draw()
 
         self.selector.draw()
+
+        self._draw_center_aim()
 
 
 Unittest()

@@ -93,7 +93,7 @@ class GeometryUnitTest:
     def reset(self):
         self.ovals = []
 
-    def init(self):
+    def init(self, enigma):
         self.reset()
         self.init_random_ovals()
 

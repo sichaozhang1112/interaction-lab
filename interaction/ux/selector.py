@@ -179,9 +179,8 @@ class SelectorUnittest:
         self.height = height
         self.selector = None
 
-    def init(self):
+    def init(self, enigma):
         self.reset()
-        enigma = Enigma()
         translator = Translator(enigma)
         words = []
         for i in range(0, 6):

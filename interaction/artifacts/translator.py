@@ -8,18 +8,17 @@ from utils.geometry import Point2D
 
 class Word:
     def __init__(self, text, enigma: Enigma):
-        self.enigma = enigma
-        self.text = text
-        self.info = self.encode_text()
-        self.size = 0
-        self.position = Point2D(0, 0)
-        # self.colors = self.randomnize_colors()
-        self.colors = self.default_colors()
+        self._enigma = enigma
+        self._text = text
+        self._info = self._encode_text()
+        self._size = 0
+        self._position = Point2D(0, 0)
+        self._colors = self._default_colors()
 
-    def default_colors(self):
+    def _default_colors(self):
         return [pyxel.COLOR_RED, pyxel.COLOR_GREEN]
 
-    def randomnize_colors(self):
+    def _randomnize_colors(self):
         colors = []
         color_0 = random.randint(1, 15)
         # color_1 should be different from color_0 and 0
@@ -30,56 +29,61 @@ class Word:
         colors.append(color_1)
         return colors
 
-    def encode_text(self) -> List[List[int]]:
+    def _encode_text(self) -> List[List[int]]:
         info = []
-        for t in self.text:
-            info.append(self.enigma.encode_to_vec(t))
+        for t in self._text:
+            info.append(self._enigma.encode_to_vec(t))
         return info
 
+    def _length(self):
+        return len(self._info)
+
     def decode_word(self) -> str:
-        return self.text
+        return self._text
 
     def set_left_position(self, position: Point2D):
-        self.position = position
+        self._position = position
 
     def set_center_position(self, position: Point2D):
-        if self.length() % 2 == 0:
-            self.position = position - Point2D(self.size * (self.length() / 2 - 0.5), 0)
+        if self._length() % 2 == 0:
+            self._position = position - Point2D(
+                self._size * (self._length() / 2 - 0.5), 0
+            )
         else:
-            self.position = position - Point2D(self.size * (self.length() // 2), 0)
+            self._position = position - Point2D(self._size * (self._length() // 2), 0)
 
     def set_size(self, size: int):
-        self.size = size
+        self._size = size
 
-    def length(self):
-        return len(self.info)
+    def get_info(self) -> List[List[int]]:
+        return self._info
 
     def draw(self):
         prev_positions = []
-        for i in range(0, len(self.info)):
-            info = self.info[i]
-            position_center = self.position + Point2D(i * self.size, 0)
+        for i in range(0, len(self._info)):
+            info = self._info[i]
+            position_center = self._position + Point2D(i * self._size, 0)
             position_info_0 = position_center + Point2D(
-                self.size * math.cos(info[0] * math.pi / 6),
-                self.size * math.sin(info[0] * math.pi / 6),
+                self._size * math.cos(info[0] * math.pi / 6),
+                self._size * math.sin(info[0] * math.pi / 6),
             )
             pyxel.line(
                 position_center.x,
                 position_center.y,
                 position_info_0.x,
                 position_info_0.y,
-                self.colors[0],
+                self._colors[0],
             )
             position_info_1 = position_center + Point2D(
-                self.size * math.cos(info[1] * math.pi / 6),
-                self.size * math.sin(info[1] * math.pi / 6),
+                self._size * math.cos(info[1] * math.pi / 6),
+                self._size * math.sin(info[1] * math.pi / 6),
             )
             pyxel.line(
                 position_center.x,
                 position_center.y,
                 position_info_1.x,
                 position_info_1.y,
-                self.colors[1],
+                self._colors[1],
             )
             current_positions = [position_center, position_info_0, position_info_1]
             if len(prev_positions) > 0:
@@ -89,18 +93,18 @@ class Word:
                             pyxel.circb(
                                 prev_positions[j].x,
                                 prev_positions[j].y,
-                                self.size // 4,
-                                self.colors[1],
+                                self._size // 4,
+                                self._colors[1],
                             )
             prev_positions = current_positions
 
 
 class Translator:
     def __init__(self, enigma: Enigma):
-        self.enigma = enigma
+        self._enigma = enigma
 
     def translate_text(self, text: str) -> Word:
-        return Word(text, self.enigma)
+        return Word(text, self._enigma)
 
     def translate_text_list(self, texts: List[str]) -> List[Word]:
         words = []
@@ -120,29 +124,31 @@ class Translator:
 
 class TranslatorUnittest:
     def __init__(self, width=1920, height=1080) -> None:
-        self.width = width
-        self.height = height
-        self.enigma = Enigma()
-        self.translator = Translator(self.enigma)
+        self._width = width
+        self._height = height
+        self._enigma = None
+        self._translator = None
 
-    def init(self):
-        pass
+    def init(self, enigma):
+        self._enigma = enigma
+        self._translator = Translator(self._enigma)
 
     def reset(self):
-        pass
+        self._enigma = None
+        self._translator = None
 
     def update(self):
         pass
 
     def draw(self):
-        position = Point2D(self.width / 2, self.height / 4)
+        position = Point2D(self._width / 2, self._height / 4)
         size = 20
         word_num = 15
         for i in range(0, word_num):
             text = ""
             for j in range(0, random.randint(5, 10)):
                 text = text + chr(random.randint(65, 90))
-            word = self.translator.translate_text(text)
+            word = self._translator.translate_text(text)
             word.set_size(size)
             word.set_center_position(position)
             word.draw()

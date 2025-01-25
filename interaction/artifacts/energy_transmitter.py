@@ -156,7 +156,7 @@ class EnergyRingUnittest:
     def reset(self):
         self.energy_ring = None
 
-    def init(self):
+    def init(self, enigma):
         self.reset()
         self.init_random_energy_ring()
 
@@ -185,7 +185,7 @@ class EnergyTransmitterUnittest:
     def reset(self):
         self.energy_transmitters = []
 
-    def init(self):
+    def init(self, enigma):
         self.reset()
         self.init_random_energy_transimitters()
 

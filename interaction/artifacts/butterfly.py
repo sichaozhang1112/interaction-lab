@@ -348,7 +348,7 @@ class ButterflyUnittest:
     def reset(self):
         self.butterflies = []
 
-    def init(self):
+    def init(self, enigma):
         self.reset()
         self.init_random_butterflies()
 
@@ -386,7 +386,7 @@ class ButterflyEnvironmentUnittest:
         self.stop_nodes = []
         self.butterflies = []
 
-    def init(self):
+    def init(self, enigma):
         self.reset()
         self.init_stop_nodes()
         self.init_random_butterflies(stop_nodes=self.stop_nodes)
