@@ -32,7 +32,20 @@ class Word:
     def _encode_text(self) -> List[List[int]]:
         info = []
         for t in self._text:
-            info.append(self._enigma.encode_to_vec(t))
+            try:
+                info.append(self._enigma.encode_to_vec(t))
+            except ValueError as e:
+                # skip characters that can't be encoded (spaces, punctuation)
+                # but warn so the user knows something was dropped
+                import logging
+
+                logging.getLogger("interaction.translator").warning(
+                    "skipped character %r in %r: %s",
+                    t,
+                    self._text,
+                    e,
+                )
+                continue
         return info
 
     def _length(self):

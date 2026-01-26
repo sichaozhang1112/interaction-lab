@@ -50,7 +50,11 @@ class Unittest:
             self.selector.get_selected_word()
         )
 
-        print(f"Selected Unittest: {self.selected_unittest}")
+        import logging
+
+        logging.getLogger("interaction.unittest").info(
+            "Selected Unittest: %s", self.selected_unittest
+        )
         self.unittests[self.selected_unittest].init(self.enigma)
 
     def _generate_unittests(self):
@@ -79,7 +83,11 @@ class Unittest:
         if self.selected_unittest != current_selected_unittest:
             self.unittests[self.selected_unittest].reset()
             self.selected_unittest = current_selected_unittest
-            print(f"Selected Unittest: {self.selected_unittest}")
+            import logging
+
+            logging.getLogger("interaction.unittest").info(
+                "Selected Unittest: %s", self.selected_unittest
+            )
             self.unittests[self.selected_unittest].init(self.enigma)
 
         self.unittests[self.selected_unittest].update()
