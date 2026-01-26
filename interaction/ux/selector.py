@@ -1,5 +1,5 @@
 import pyxel
-from typing import List
+from typing import List, Optional
 from utils.geometry import Point2D
 from artifacts.translator import Word, Translator
 from artifacts.enigma import Enigma
@@ -8,17 +8,17 @@ from ux.button import Button, ButtonMode
 
 class Selector:
     def __init__(
-        self, x, y, width, height, selections: List[Word] = [], color=pyxel.COLOR_GREEN
+        self, x: float, y: float, width: float, height: float, selections: Optional[List[Word]] = None, color: int = pyxel.COLOR_GREEN
     ):
         self.position = Point2D(x, y)
-        self.width = width
-        self.height = height
+        self.width = float(width)
+        self.height = float(height)
         self.color = color
         self.default_button_size = 30
 
         self.collapse_button = Button(
             Point2D(self.position.x, self.position.y),
-            size=[self.default_button_size, self.default_button_size],
+            size=[self.default_button_size, int(self.default_button_size)],
             mode=ButtonMode.FRAME,
             is_visible=True,
         )
@@ -29,7 +29,7 @@ class Selector:
                 Point2D(self.position.x + self.default_button_size, self.position.y),
                 size=[
                     self.default_button_size,
-                    (width - self.default_button_size) * 0.5,
+                    int((width - self.default_button_size) * 0.5),
                 ],
                 mode=ButtonMode.FRAME,
                 is_visible=False,
@@ -41,16 +41,14 @@ class Selector:
                     + (width - self.default_button_size) * 0.5,
                     self.position.y,
                 ),
-                size=[
-                    self.default_button_size,
-                    (width - self.default_button_size) * 0.5,
-                ],
+                size=[self.default_button_size, int((width - self.default_button_size) * 0.5)],
                 mode=ButtonMode.FRAME,
                 is_visible=False,
             ),
         ]
 
-        self.selections = selections
+        # avoid mutable default
+        self.selections = selections if selections is not None else []
         self.show_selection_start = 0
         self.selected_index = 0
 
@@ -67,7 +65,7 @@ class Selector:
                         + self.default_button_size
                         + i * self.default_button_size,
                     ),
-                    size=[self.default_button_size, width],
+                    size=[self.default_button_size, int(width)],
                     mode=ButtonMode.INVISIBLE,
                     is_visible=False,
                 )

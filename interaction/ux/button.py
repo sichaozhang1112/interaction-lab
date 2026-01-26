@@ -1,5 +1,7 @@
 import pyxel
 from enum import Enum
+from typing import List, Optional
+
 from utils.geometry import Point2D
 from artifacts.translator import Word
 
@@ -13,12 +15,20 @@ class Button:
     def __init__(
         self,
         position: Point2D,
-        size=[30, 30],
-        mode=ButtonMode.FRAME,
-        is_visible=True,
+        size: Optional[List[int]] = None,
+        mode: ButtonMode = ButtonMode.FRAME,
+        is_visible: bool = True,
     ):
         self.position = position
-        self.size = size
+        # avoid mutable default arguments
+        if size is None:
+            size = [30, 30]
+        # ensure size components are integers for pyxel drawing APIs
+        try:
+            self.size = [int(size[0]), int(size[1])]
+        except (TypeError, ValueError, IndexError):
+            # fallback to defaults if invalid
+            self.size = [30, 30]
         self.word = None
         self.mode = mode
         self.is_active = False
@@ -36,7 +46,8 @@ class Button:
             self.position.x + self.size[1] / 2, self.position.y + self.size[0] / 2
         )
         self.word.set_center_position(center_position)
-        self.word.set_size(self.size[0] * 0.4)
+        # set_size expects a numeric value; ensure it's an int when necessary
+        self.word.set_size(int(self.size[0] * 0.4))
 
     def set_active(self, is_active):
         self.is_active = is_active

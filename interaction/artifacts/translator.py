@@ -53,7 +53,9 @@ class Word:
             self._position = position - Point2D(self._size * (self._length() // 2), 0)
 
     def set_size(self, size: int):
-        self._size = size
+        # sizes may be floats from layout calculations; store as float for
+        # accurate geometric drawing
+        self._size = float(size)
 
     def get_info(self) -> List[List[int]]:
         return self._info
@@ -62,6 +64,7 @@ class Word:
         prev_positions = []
         for i in range(0, len(self._info)):
             info = self._info[i]
+            # positions may be floats; keep arithmetic precise
             position_center = self._position + Point2D(i * self._size, 0)
             position_info_0 = position_center + Point2D(
                 self._size * math.cos(info[0] * math.pi / 6),
@@ -93,7 +96,7 @@ class Word:
                             pyxel.circb(
                                 prev_positions[j].x,
                                 prev_positions[j].y,
-                                self._size // 4,
+                                int(self._size // 4),
                                 self._colors[1],
                             )
             prev_positions = current_positions
@@ -131,7 +134,8 @@ class TranslatorUnittest:
 
     def init(self, enigma):
         self._enigma = enigma
-        self._translator = Translator(self._enigma)
+        # translator is only used in draw; guard in case enigma is None
+        self._translator = Translator(self._enigma) if self._enigma is not None else None
 
     def reset(self):
         self._enigma = None
@@ -148,6 +152,8 @@ class TranslatorUnittest:
             text = ""
             for j in range(0, random.randint(5, 10)):
                 text = text + chr(random.randint(65, 90))
+            if self._translator is None:
+                continue
             word = self._translator.translate_text(text)
             word.set_size(size)
             word.set_center_position(position)

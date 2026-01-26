@@ -31,7 +31,8 @@ class Unittest:
     def _init(self):
         self.unittests = self._generate_unittests()
 
-        self.enigma = Enigma()
+        # create a deterministic enigma mapping by default for repeatability
+        self.enigma = Enigma(seed=0)
         self.translator = Translator(self.enigma)
         words = []
         for key in self.unittests.keys():
