@@ -20,7 +20,7 @@ tags: []
 - README 内容更改不会影响当前测试运行或代码逻辑。
 
 ## 约束
-- 只修改 README 与 `.legion/tasks/task-003` 下的文档（plan/tasks/context/报告等），其他源代码保持不变。
+- 只修改 README 与 `.legion/tasks/readme-overhaul` 下的文档（plan/tasks/context/报告等），其他源代码保持不变。
 - 文档内容必须反映当前实现，可适当提及 `scripts/run_visual_test.py` 与 `docs/artifacts.md` 等已存在素材。
 - README 语言为中文，不要引入英文模板。
 
@@ -36,12 +36,12 @@ tags: []
 3. 包含明确链接（如 `python scripts/run_visual_test.py`、`docs/artifacts.md`、`pytest -q`）。
 
 ## Scope
-- 允许修改：`README.md`、`.legion/tasks/task-003/` 下的辅助文档。
-- 禁止修改：其他源文件、先前任务的 `.legion/tasks/task-001`/`task-002` 内容、`.gitignore` 等。
+- 允许修改：`README.md`、`.legion/tasks/readme-overhaul/` 下的辅助文档。
+- 禁止修改：其他源文件、先前任务的 `.legion/tasks/run-visual-test`/`artifact-guide` 内容、`.gitignore` 等。
 
 ## Design Index
 1. 编写 README 草稿（结构 + 核心命令 + 参考链接）。
-2. 书写 PR/报告所需的 `.legion/tasks/task-003/docs/*.md`。
+2. 书写 PR/报告所需的 `.legion/tasks/readme-overhaul/docs/*.md`。
 3. 收尾（run-tests/review/report docs、context）确保交付闭环。
 
 ## Phase Map

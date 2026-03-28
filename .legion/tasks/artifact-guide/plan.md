@@ -36,8 +36,8 @@ tags: []
 3. 保持格式统一（标题 + list + code pointer），便于未来自动生成/更新。
 
 ## Scope
-- 允许修改：`docs/`、`.legion/tasks/task-002` 目录（与本任务文档）。
-- 禁止修改：其他 `interaction/` 目录、`tests/`、现有 `.legion/tasks/task-001` 文件。
+- 允许修改：`docs/`、`.legion/tasks/artifact-guide` 目录（与本任务文档）。
+- 禁止修改：其他 `interaction/` 目录、`tests/`、现有 `.legion/tasks/run-visual-test` 文件。
 
 ## Design Index
 1. 确定 artifacts 列表与每个模块亮点。

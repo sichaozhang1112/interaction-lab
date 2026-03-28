@@ -35,7 +35,7 @@ tags: []
 3. 提供明确的命令行帮助和宽容的错误提示（类找不到、pyxel 缺失等）。
 
 ## Scope
-- 允许修改：`scripts/` 目录、根目录下的 dependency 文件、`.legion/tasks/task-001/` 文档。
+- 允许修改：`scripts/` 目录、根目录下的 dependency 文件、`.legion/tasks/run-visual-test/` 文档。
 - 禁止修改：`interaction/` 主要逻辑、`tests/` 内容（除非紧密相关）、`.gitignore` 以外的根目录文件。
 
 ## Design Index
