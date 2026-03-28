@@ -70,6 +70,8 @@ def main() -> None:
     except ImportError:
         raise SystemExit("pyxel is required (pip install pyxel) to run visual tests")
 
+    from ux.cursor import Cursor
+
     from artifacts.enigma import Enigma
 
     try:
@@ -93,8 +95,16 @@ def main() -> None:
 
     logging.info("Launching %s (%sx%s)", args.test_class, args.width, args.height)
     pyxel.init(args.width, args.height, title=args.test_class)
-    pyxel.mouse(True)
-    pyxel.run(update_fn, draw_fn)
+    pyxel.mouse(False)
+
+    cursor = Cursor()
+
+    def wrapped_draw() -> None:
+        pyxel.cls(0)
+        draw_fn()
+        cursor.draw(pyxel.mouse_x, pyxel.mouse_y)
+
+    pyxel.run(update_fn, wrapped_draw)
 
 
 if __name__ == "__main__":
