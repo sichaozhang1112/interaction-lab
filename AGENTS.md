@@ -1,188 +1,167 @@
-**Agent Guide**
-- Purpose: quick onboarding for agentic coding tools working on this repository.
-- Location: repository root; this file is authoritative for build, run and style guidance.
-- Scope: how to run the app and the interactive "unittests", recommended lint/format/test commands, and code style rules agents must follow.
+1: **Agent Guide**
+2: - Purpose: onboard agentic tools (and humans) quickly by documenting repo-specific workflows, testing rituals, and style guardrails.
+3: - Location: repository root; this is the authoritative reference for build/lint/test commands plus coding conventions.
+4: - Scope: cover Python setup, running the Pyxel innovation app, visual/unittest runners, lint/format tooling, and stylistic expectations for every code change.
 
-- **Repository layout (important files)**
-  - `interaction/main.py` — main application entry (Pyxel app)
-  - `interaction/unittest.py` — interactive unittest runner; selects and runs small visual tests
-  - `interaction/ux/` — UI widgets (`button.py`, `selector.py`)
-  - `interaction/utils/` — geometry & maths utilities
+5: **Repository layout (key paths for agents)**
+6: - `interaction/main.py` — Pyxel application entry point that wires `pyxel.init`/`pyxel.run` and exposes the visual experience.
+7: - `interaction/unittest.py` — driver that builds `Enigma`, `Translator`, and every `*Unittest` visual scene; follow its setup when you need to mimic test plumbing.
+8: - `interaction/ux/` — Pyxel UI widgets (`button.py`, `selector.py`, etc.) that should be kept focused, tiny, and testable.
+9: - `interaction/utils/` — pure geometry, maths, and helper utilities (ideal place to add pytest-friendly logic).
+10: - `interaction/artifacts/` — domain-specific models (Enigma components, translator, descriptors); treat them as data + logic bundles.
+11: - `tests/` — existing `pytest` modules (`test_utils_geometry.py`, `test_utils_maths.py`, `test_enigma.py`, `test_artifacts_descriptor.py`); expand when logic can be unit tested without Pyxel.
 
+12: **Python setup**
+13: - Python 3.10+ required (code uses modern typing, `match`, and __future__-style features); prefer the official interpreter in dev environments.
+14: - Typical setup sequence (from repo root):
 
-**Build / Install / Run**
-- Python version: use 3.10+ (code uses modern typing and syntax). Create a venv first:
+15:   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt  # if requirements exist
+   ```
 
-  ```bash
-  python3 -m venv .venv
-  source .venv/bin/activate
-  ```
+16: - If `requirements.txt`/`dev-requirements.txt` are missing, install dependencies manually:
 
-- Install runtime dependency (Pyxel) and recommended dev tools:
+17:   ```bash
+   pip install pyxel
+   pip install black isort flake8 mypy pytest
+   ```
 
-  ```bash
-  pip install pyxel          # required to run the visual app
-  pip install black isort flake8 mypy pytest
-  ```
+18: - Keep virtualenvs isolated per branch to avoid dependency drift.
 
-- Run the main app (from repository root):
+19: **Build / Run / Visual tests**
+20: - Run the main Pyxel application:
 
-  ```bash
-  cd interaction
-  python3 main.py
-  ```
+21:   ```bash
+   cd interaction
+   python3 main.py
+   ```
 
-- Run the interactive unittest runner (starts the in-repo visual tests):
+22: - Launch the bundled visual unit test runner (spins up many `*Unittest` scenes):
 
-  ```bash
-  cd interaction
-  python3 unittest.py
-  ```
+23:   ```bash
+   cd interaction
+   python3 unittest.py
+   ```
 
-- Run a single visual "unit" (quick technique agents can use): the codebase does not use pytest or unittest.TestCase — visual tests are classes that expose `init`, `update`, and `draw`. You can run a single test in a quick one-liner (example runs `SelectorUnittest`):
+24: - Execute a single visual test without the runner (example uses `SelectorUnittest`):
 
-  ```bash
-  cd interaction
-  python3 - <<'PY'
+25:   ```bash
+   cd interaction
+   python3 - <<'PY'
 from ux.selector import SelectorUnittest
 import pyxel
-su = SelectorUnittest()
-su.init(None)               # init expects an `enigma` object in general; None is tolerated for many visual tests
+
+su.init(None)  # None is tolerated for many visual tests
 pyxel.run(su.update, su.draw)
 PY
-  ```
+   ```
 
-  - If a particular test requires the `Enigma`/`Translator` objects, construct them the same way the `unittest.py` runner does (see `interaction/unittest.py`).
-  - If you will run single visual tests frequently, add a simple script `scripts/run_test.py` to parameterize which test to run.
+26: - If a test requires `Enigma`, `Translator`, or other artifacts, replicate the initialization performed in `interaction/unittest.py` (it builds shared objects once and passes them in). Use the same method calls so the runtime environment matches production.
+27: - Consider adding `scripts/run_visual_test.py` that accepts a test class name and wraps `pyxel.run` (mirrors the `python3 - <<'PY'` snippet) to standardize single-test execution.
 
+28: **Tests (pytest)**
+29: - Existing pytest modules live under `tests/`; run them with:
 
-**Lint / Format / Static Analysis**
-- Formatting: use `black` with default settings. Run over the whole package:
+30:   ```bash
+   pytest -q
+   ```
 
-  ```bash
-  black interaction
-  ```
+31: - Tests currently cover the `utils` helpers and core artifacts (e.g., Enigma wiring); add tests for pure logic as you refactor, keeping Pyxel UI code out of pytest-friendly modules.
 
-- Import ordering: use `isort` (compatible with `black`).
+32: - When adding visual tests, keep the heavy logic in helper functions under `interaction/utils/` so the visual scene only glues already-tested pieces.
 
-  ```bash
-  isort interaction
-  ```
+33: **Lint / Format / Static analysis**
+34: - Formatting: use `black` with default configuration over the `interaction` package.
 
-- Linting: run `flake8` for style errors. Configure `max-line-length` to 100 if you prefer wider lines.
+35:   ```bash
+   black interaction
+   ```
 
-  ```bash
-  flake8 interaction --max-line-length=100
-  ```
+36: - Imports: run `isort` (default profile) after formatting to keep groups tidy.
 
-- Type checking: use `mypy` for gradual static typing checks. Project is lightly typed — enable strictness incrementally.
+37:   ```bash
+   isort interaction
+   ```
 
-  ```bash
-  mypy interaction --ignore-missing-imports
-  ```
+38: - Linting: run `flake8` and optionally set `--max-line-length=100` if necessitated by readability needs.
 
-- Running tests: there are no pytest-style automated tests in the repo. Visual unit classes are launched directly (see "Run a single visual unit"). If you add pytest tests, run with:
+39:   ```bash
+   flake8 interaction --max-line-length=100
+   ```
 
-  ```bash
-  pytest -q
-  ```
+40: - Type checking: `mypy` ensures annotations align; keep `--ignore-missing-imports` unless you add new typed modules.
 
+41:   ```bash
+   mypy interaction --ignore-missing-imports
+   ```
 
-**Code Style & Conventions (for agents)**
-- Formatting and tooling
-  - Always run `black` and `isort` before committing changes.
-  - Keep line length ~88–100 characters. Prefer readability over cramming.
+42: - Always run lint/format checks (either locally or via automation) before finalizing a change; these tools enforce consistent structure across classes, helpers, and tests.
 
-- The Zen of Python
-  - Follow the principles in "The Zen of Python" (import this) as a lightweight
-    design and style guide for readable, explicit, and maintainable code. The
-    aphorisms are included here for convenience:
-    - Beautiful is better than ugly.
-    - Explicit is better than implicit.
-    - Simple is better than complex.
-    - Complex is better than complicated.
-    - Flat is better than nested.
-    - Sparse is better than dense.
-    - Readability counts.
-    - Special cases aren't special enough to break the rules.
-    - Although practicality beats purity.
-    - Errors should never pass silently.
-    - Unless explicitly silenced.
-    - In the face of ambiguity, refuse the temptation to guess.
-    - There should be one-- and preferably only one --obvious way to do it.
-    - Although that way may not be obvious at first unless you're Dutch.
-    - Now is better than never.
-    - Although never is often better than right now.
-    - If the implementation is hard to explain, it's a bad idea.
-    - If the implementation is easy to explain, it may be a good idea.
-    - Namespaces are one honking great idea -- let's do more of those.
+43: **Code style & conventions**
+44: - Formatting & readability
+45:   - Run `black` + `isort` before pushing and keep line length near 88–100 characters for readability.
+46:   - Break up long expressions across multiple lines with one argument per line when overloaded function calls (Pyxel drawing) occur; follow `black` formatting once complete.
 
+47: - Imports and modules
+48:   - Within `interaction/`, prefer top-level absolute imports (e.g., `from utils.geometry import Point2D`). Keep imports relative to the package root that is in `PYTHONPATH` at runtime.
+49:   - Group imports: standard library first, third-party second, local modules last; leave one blank line between each group.
+50:   - Avoid wildcard imports (no `from module import *`), and keep unused imports out of files to keep `flake8` happy.
 
-- Imports
-  - Use top-level absolute imports relative to the `interaction` package when writing inside the package (the repository places `interaction/` as the package root when running from that directory). Examples seen in codebase:
-    - `from utils.geometry import Point2D` (current pattern used by files in `interaction/`)
-  - Group imports in this order: standard library, third-party, local application. Leave one blank line between groups.
-  - Avoid wildcard imports (`from module import *`).
+51: - Typing & signatures
+52:   - Annotate public functions, methods, and class attributes; include explicit return types (`-> None`, `-> float`, etc.).
+53:   - Avoid overly broad `Any` unless there's no practical alternative; prefer `Point2D`, `List[Word]`, `Sequence[str]`, etc.
+54:   - Never use mutable defaults (`size: Optional[List[int]] = None` + internal fallback) — the repo models this pattern in `interaction/ux/button.py`.
 
-- Types & function signatures
-  - Use type hints for public functions and class attributes. The codebase already uses annotations; keep explicit return types (`-> None`, `-> float`, etc.).
-  - Avoid overly loose `Any` unless unavoidable; prefer specific types (`Point2D`, `List[Word]`, etc.).
+55: - Naming conventions
+56:   - `snake_case` for functions/methods and `snake_case` variable names (matching Python style).
+57:   - `PascalCase` for classes, dataclasses, and enums (e.g., `Selector`, `ButtonMode`).
+58:   - Enum members stay `UPPER_SNAKE_CASE` (current values like `ButtonMode.FRAME`). Keep names descriptive; prefer clarity over abbreviation.
+59:   - Module names are short and descriptive (`maths.py`, `geometry.py`, `selector.py`).
 
-- Naming conventions
-  - Use snake_case for functions, variables, and methods (consistent with Python conventions and existing code).
-  - Use PascalCase for classes (e.g., `Selector`, `Button`, `Oval`).
-  - Enum members should be ALL_CAPS (existing `ButtonMode.FRAME`/`INVISIBLE` follows this).
+60: - Error handling & logging
+61:   - Fail fast on invalid state: raise `ValueError`, `RuntimeError`, or specialized custom exceptions with clear messages.
+62:   - Avoid bare `except:`; catch specific exception types and re-raise if you cannot handle them. Keep the traceback informative for agents.
+63:   - Use `logging` (with `logging.getLogger(__name__)`) for anything important beyond quick debugging prints. The repo still uses `print` in places; leave them when they communicate a human-facing fact, but prefer logging for new instrumentation.
 
-- Mutability and defaults
-  - Do NOT use mutable objects as default parameter values. Example to fix in `interaction/ux/button.py`:
+64: - Pure logic vs Pyxel
+65:   - Keep geometry/math helpers free of Pyxel dependencies so they can be tested headlessly (`tests/` already targets these modules).
+66:   - UI components can reference Pyxel constants (colors, `pyxel.mouse_*`), but ensure their `update`/`draw` remain thin wrappers around data transformations.
+67:   - Avoid module-level side effects that call Pyxel (initialize inside functions/classes) so importing `interaction.utils` does not trigger graphics code.
 
-    ```py
-    # avoid this
-    def __init__(..., size=[30, 30]):
-        ...
+68: - Resource management
+69:   - Load assets (images/sounds) once per relevant module or scene; store them under `interaction/artifacts` or a dedicated `assets/` folder.
+70:   - When reloading resources, clean up previous state (if Pyxel supports removal) or reuse caches with clear semantics.
 
-    # prefer this
-    def __init__(..., size: Optional[List[int]] = None):
-        if size is None:
-            size = [30, 30]
-    ```
+71: - Methods & responsibilities
+72:   - Keep `update` and `draw` methods short and resumable; heavy state manipulation belongs in helpers or in non-Pyxel modules.
+73:   - Use helper methods for geometry, layout, and selection logic instead of cramming everything into `update` loops.
+74:   - Avoid repeated calls to `self.blocks.index(block)` inside loops; store indexes in variables to reduce runtime overhead (noted pattern in `Selector.update_blocks`).
 
-- Small methods and single-responsibility
-  - Keep `update` and `draw` small and focused — they map to Pyxel frame loop. Heavy logic should be factored into helpers.
+75: - Testing-friendly code
+76:   - Pull pure math and transformation logic into `interaction/utils` so that pyro UI code (which requires Pyxel) remains thin.
+77:   - Write pytest fixtures for repeatable data (e.g., `tests/conftest.py` is available if you need shared fixtures).
+78:   - Unit tests should only rely on `tests/` path and not import Pyxel; when Pyxel is needed, guard entry points carefully or mock Pyxel APIs.
 
-- Error handling
-  - Use explicit exceptions and fail fast for invalid internal state. Avoid broad bare `except:`; prefer `except Exception as e:` and re-raise where appropriate.
-  - For agent-run scripts, surface actionable error messages (which test failed, what input was missing).
-  - Use the `logging` module instead of `print` for non-trivial projects; current codebase uses `print` for informative runtime messages — preserve prints in quick patches but prefer `logging` in new code.
+79: **Cursor / Copilot rules**
+80: - Cursor rules: none found in `.cursor/rules/` or `.cursorrules` at the time of writing.
+81: - Copilot rules: none found in `.github/copilot-instructions.md` at the time of writing.
 
-- Side effects and globals
-  - UI code (Pyxel) has global-like side effects (calls `pyxel.init` and `pyxel.run`). When writing library code aim to keep pure logic separate from the visual loop so unit tests can run headless.
+82: **Maintenance notes for agents**
+83: - Watch for dependencies on the repo root being `interaction/`; many imports assume ` interaction/` is in `PYTHONPATH`. When running scripts from the repo root, use:
 
-- Resource/cleanup
-  - When adding resources (images, sounds), ensure they are loaded once during init and cleaned up if reloaded. Keep resource paths under `interaction/artifacts` or a new `assets/` folder.
+84:   ```bash
+   PYTHONPATH=./interaction python3 -c "from utils.geometry import Point2D; print(Point2D(1, 2))"
+   ```
 
+85: - The repo currently uses `print(...)` for runtime feedback; keep those prints if they are needed by humans or tests, but prefer `logging` when adding instrumentation or cleanup steps.
 
-**Testing guidance for agents**
-- Because visual tests require a display and `pyxel.run`, prefer these approaches when adding automated tests:
-  1. Extract pure logic (geometry/math/word transformations) into functions that have no pyxel dependency and write `pytest` unit tests against them.
- 2. Keep visual tests manual (launch with `python3 interaction/unittest.py`) or in CI use headless strategies (Xvfb) if you must automate Pyxel UI tests.
+86: - Tests in `tests/` already cover the majority of pure logic; add new pytest modules when you refactor, and keep them fast by avoiding Pyxel dependencies.
 
+87: **Recommended next steps for maintainers (optional)**
+88: 1. Add explicit `requirements.txt` and `dev-requirements.txt` capturing `pyxel`, `black`, `isort`, `flake8`, `mypy`, `pytest`, and any future utilities.
+89: 2. Add `scripts/run_visual_test.py` (or similar) that accepts a visual test class name and wraps `pyxel.run` so agents can quickly validate selectors, buttons, etc.
+90: 3. Adopt a `pre-commit` configuration that runs `black`, `isort`, and `flake8` to keep CI consistent and avoid style drift.
 
-**Repository-specific notes & gotchas**
-- Many imports assume the working directory is `interaction/` (e.g., `from utils.geometry import GeometryUnitTest`). When running scripts from repo root, set `PYTHONPATH` or `cd interaction` first.
-  - Example: `PYTHONPATH=./interaction python3 -c "from utils.geometry import Point2D; print(Point2D(1,2))"`
-
-- The project currently uses `print(...)` for debug/log messages — do not remove prints without replacing with `logging` if the output is relied on by test runners or by humans.
-
-
-**Cursor / Copilot rules**
-- Cursor rules: none found in `.cursor/rules/` or `.cursorrules`.
-- Copilot rules: none found in `.github/copilot-instructions.md`.
-
-
-**Recommended next steps for maintainers (optional tasks for agents)**
-1. Add an explicit `requirements.txt` and `dev-requirements.txt` listing `pyxel`, `black`, `isort`, `flake8`, `mypy`, and `pytest`.
-2. Add a small script `scripts/run_visual_test.py` that accepts the test class name and runs it (wrap the `pyxel.run` invocation). This makes "run single test" robust.
-3. Add `pre-commit` config to run `black`, `isort`, and `flake8` to keep CI stable.
-
-If you want, I can add `scripts/run_visual_test.py` and a `requirements.txt` as a follow-up change.
+91: - If follow-up help is needed, let me know and I can add the recommended scripts or requirement files.
