@@ -2,7 +2,7 @@ import pyxel
 
 from utils.geometry import GeometryUnitTest
 from artifacts.energy_transmitter import EnergyRingUnittest, EnergyTransmitterUnittest
-from artifacts.butterfly import ButterflyUnittest, ButterflyEnvironmentUnittest
+from nature.butterfly import ButterflyUnittest, ButterflyEnvironmentUnittest
 from artifacts.translator import TranslatorUnittest
 from artifacts.enigma import Enigma
 from artifacts.translator import Translator
