@@ -10,19 +10,21 @@ from pathlib import Path
 from types import ModuleType
 
 
+ALLOWED_MODULE_PREFIXES = ("ux.", "artifacts.", "nature.")
+MIN_SCREEN_SIZE = 64
+MAX_SCREEN_SIZE = 4096
+
+
 def configure_logging() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s"
     )
 
 
-def ensure_interaction_on_path() -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-    interaction_path = repo_root / "interaction"
-    if str(repo_root) not in sys.path:
-        sys.path.insert(0, str(repo_root))
-    if interaction_path.exists() and str(interaction_path) not in sys.path:
-        sys.path.insert(0, str(interaction_path))
+def ensure_src_on_path() -> None:
+    src_path = Path(__file__).resolve().parents[1] / "src"
+    if src_path.exists() and str(src_path) not in sys.path:
+        sys.path.insert(0, str(src_path))
 
 
 def resolve_class(dotted_path: str) -> type:
@@ -31,10 +33,35 @@ def resolve_class(dotted_path: str) -> type:
         raise ValueError(
             "Provide the test class as a dotted path, e.g. module.ClassName"
         )
+    if not module_path.startswith(ALLOWED_MODULE_PREFIXES):
+        raise ValueError(
+            "test class module must start with ux., artifacts., or nature."
+        )
+
     module: ModuleType = importlib.import_module(module_path)
+    module_file = getattr(module, "__file__", None)
+    if module_file is None:
+        raise ImportError(f"module '{module_path}' has no file path")
+
+    src_root = (Path(__file__).resolve().parents[1] / "src").resolve()
+    module_file_path = Path(module_file).resolve()
+    if src_root not in module_file_path.parents and module_file_path != src_root:
+        raise ImportError(f"module '{module_path}' is outside src/")
+
     if not hasattr(module, class_name):
         raise ImportError(f"module '{module_path}' does not export '{class_name}'")
     return getattr(module, class_name)
+
+
+def validate_screen_size(width: int, height: int) -> None:
+    if not (MIN_SCREEN_SIZE <= width <= MAX_SCREEN_SIZE):
+        raise ValueError(
+            f"width must be between {MIN_SCREEN_SIZE} and {MAX_SCREEN_SIZE}"
+        )
+    if not (MIN_SCREEN_SIZE <= height <= MAX_SCREEN_SIZE):
+        raise ValueError(
+            f"height must be between {MIN_SCREEN_SIZE} and {MAX_SCREEN_SIZE}"
+        )
 
 
 def instantiate_test_class(cls: type, width: int, height: int) -> object:
@@ -53,7 +80,7 @@ def main() -> None:
     parser.add_argument(
         "--class",
         dest="test_class",
-        default="interaction.ux.selector.SelectorUnittest",
+        default="ux.selector.SelectorUnittest",
         help="Dotted path to the visual unittest class",
     )
     parser.add_argument("--width", type=int, default=1920, help="Screen width")
@@ -63,7 +90,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    ensure_interaction_on_path()
+    try:
+        validate_screen_size(args.width, args.height)
+    except ValueError as exc:
+        raise SystemExit(f"invalid screen size: {exc}") from exc
+
+    ensure_src_on_path()
 
     try:
         import pyxel
