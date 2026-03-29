@@ -1,50 +1,52 @@
 ---
 risk: low
-tags: [visual-test, ux]
+tags: [visual-test, ux, continue]
 ---
 
 # 计划
 
 ## 问题定义
-- `scripts/run_visual_test.py` 直接使用 `pyxel.run(update, draw)`，没有在每帧清空画布，导致动画帧间殘留。
-- 运行时仍显示默认操作系统鼠标，而不是由 `ux` 模块统一绘制的自定义指针，体验与主程序不一致。
+- 当前 custom cursor 仍是静态十字 + 圆点，无法体现“两个交错线条以不同速度旋转”的动态反馈要求。
+- 需要在尽量少打断人类的前提下完成端到端交付：补齐任务文档产物，并输出可直接用于 PR 的 `pr-body.md`。
 
 ## 验收标准
-1. CLI 每次 draw 之前都会清屏（`pyxel.cls`），不会把上一帧内容保留在画布上。
-2. CLI 隐藏系统鼠标光标，改为在每帧 draw 完成后调用 `ux.cursor` 提供的绘制方法，确保 pointer 由项目 UI 自定义。
-3. 新增的 `ux.cursor` 模块可被其他组件复用，行为描述写入 plan/context，未破坏现有依赖。
+1. `interaction/ux/cursor.py` 的 cursor 渲染为两根交错线条（形成旋转“X”样式），并随时间旋转。
+2. 两根线条旋转速度不同（可通过可读参数区分），肉眼可见相位差变化。
+3. `scripts/run_visual_test.py` 与 `interaction/unittest.py` 都使用 custom cursor（隐藏系统鼠标 + 每帧绘制），不破坏当前 visual test 启动流程。
+4. 产出完整任务文档：`plan.md`、`docs/test-report.md`、`docs/review-code.md`、`docs/report-walkthrough.md`、`docs/pr-body.md`。
 
 ## 假设
-- 所有 visual unittest 都可以接受再次调用 `pyxel.cls(0)`（已有部分场景已在自己的 draw 中清屏）。
-- Pyxel 鼠标 API 无需额外跨平台处理（`pyxel.mouse(False)` 即可关闭系统光标）。
+- `pyxel.frame_count` 可作为轻量时间源，满足 cursor 动画需要。
+- 线段端点计算可使用 Python `math`，无需引入新依赖。
 
 ## 约束
-- 仅可编辑 `scripts/run_visual_test.py` 以及 `interaction/ux` 下新增的 `cursor.py`，并更新 `.legion/tasks/run-visual-test-render` 下文档。
+- 仅可编辑 `scripts/run_visual_test.py`、`interaction/ux/cursor.py`、`interaction/unittest.py`，以及 `.legion/tasks/run-visual-test-render/*` 文档产物。
 - 不改变已有 artifact 逻辑，不新增外部依赖。
 
 ## 风险评估
 - 级别：Low（仅对脚本/辅助模块进行修改，可快速回滚）。
 
 ## 目标
-- 使视觉测试脚本的呈现行为与 `interaction` 主程序一致，提供清晰的帧更新和一体化的指针绘制。
+- 将 visual test 的鼠标呈现升级为“交错双线 + 不同转速”的动态 cursor，并完成一次可直接发 PR 的交付文档闭环。
 
 ## 关键要点
-1. `ux.cursor` 抽象一个简洁的十字/圆点组合指针，接受 xy 并用 pyxel 绘制。
-2. CLI 在 `pyxel.run` 中 wrap user draw，先 `pyxel.cls` 再执行测试类 draw，最后绘制指针。
-3. 鼠标由 `pyxel.mouse(False)` 控制，toggle 并不破坏默认输入逻辑。
+1. 在 `Cursor` 中加入角速度参数，分别驱动两根线段的角度更新。
+2. 将旋转计算封装为小型 helper，保证 `draw` 方法可读、可维护。
+3. 保持 `run_visual_test.py` 接口稳定，仅按需传递时间源（或在 `Cursor` 内部读取 `pyxel.frame_count`）。
 
 ## Scope
-- 允许修改：`scripts/run_visual_test.py`、`interaction/ux`（新增 `cursor.py`）、`.legion/tasks/run-visual-test-render/*`。
+- 允许修改：`scripts/run_visual_test.py`、`interaction/ux/cursor.py`、`interaction/unittest.py`、`.legion/tasks/run-visual-test-render/*`。
 - 禁止修改：其他 artefacts、tests、`.gitignore`、README（除非说明用法变化）。
 
 ## Design Index
-1. Cursor 绘图类设计（颜色/尺寸/绘制 primitives）。
-2. `scripts/run_visual_test.py` 添加 cursor 依赖、关闭系统鼠标、包装 draw 函数。
-3. document plan/context，确保新模块可复用。
+1. 旋转光标设计（两根线段、不同角速度、端点计算公式）。
+2. Cursor API 兼容性（保持 `draw(x, y)` 使用方式）。
+3. 将同一 cursor 接入 `unittest.py` 与 visual test CLI，保证体验一致。
+4. 文档与报告产物闭环（test/review/report/pr-body）。
 
 ## Phase Map
 1. 计划（已完成）。
-2. 实现（修改 script + 新模块）。
-3. 验证（分析/运行 `python scripts/run_visual_test.py` 进行人工检查或简要说明）。
-4. 评审（更新 `.legion/tasks/.../context.md` 记录关键决策）。
-5. 报告（后续可生成 PR body/报告）。
+2. 设计-lite（Low 风险，补充旋转参数与算法）。
+3. 实现（更新 cursor 动画 + 接入点校验）。
+4. 验证（运行 pytest 与静态检查最小集，记录结果）。
+5. 评审与报告（review-code + walkthrough + pr-body）。

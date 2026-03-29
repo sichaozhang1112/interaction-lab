@@ -8,6 +8,7 @@ from artifacts.enigma import Enigma
 from artifacts.translator import Translator
 from artifacts.oscilloscope import OscilloscopeUnittest
 from artifacts.descriptor import DescriptorUnittest
+from ux.cursor import Cursor
 from ux.selector import Selector, SelectorUnittest
 
 
@@ -16,13 +17,14 @@ class Unittest:
         self.width = 1920
         self.height = 1080
         pyxel.init(self.width, self.height, title="Unittest")
-        pyxel.mouse(True)
+        pyxel.mouse(False)
 
         self.unittests = {}
         self.selector = None
         self.enigma = None
         self.translator = None
         self.selected_unittest = ""
+        self.cursor = Cursor()
 
         self._init()
 
@@ -144,6 +146,8 @@ class Unittest:
         self.selector.draw()
 
         self._draw_center_aim()
+
+        self.cursor.draw(pyxel.mouse_x, pyxel.mouse_y)
 
 
 Unittest()
