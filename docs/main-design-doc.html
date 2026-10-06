@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主设计文档 · Interaction Lab</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f7f8;color:#222a30;font:16px/1.8 system-ui,-apple-system,sans-serif;letter-spacing:0}a{color:#196e76;text-underline-offset:3px}header{padding:20px max(24px,calc((100vw - 1200px)/2));background:#182329;color:#fff}header a{color:#a5dad5}header nav{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px}header strong{display:block;font-size:20px;margin-bottom:10px}.layout{max-width:1200px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;padding:36px 24px}aside{position:sticky;top:20px;align-self:start;max-height:90vh;overflow:auto;font-size:13px}aside a{display:block;padding:5px 0;text-decoration:none;color:#53646d}main{min-width:0}h1{font-size:32px;line-height:1.4}h2{font-size:23px;border-top:1px solid #d7dfe3;padding-top:24px;margin-top:36px}h3{font-size:18px}h1,h2,h3{scroll-margin-top:24px}p,li{overflow-wrap:anywhere}pre{overflow:auto;padding:18px;background:#e9eef1;border-radius:4px;font-size:13px}code{font-family:ui-monospace,monospace;background:#e9eef1;padding:2px 4px}pre code{padding:0}blockquote{border-left:3px solid #218c8f;padding:4px 18px;margin-left:0;color:#53646d}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d7dfe3}th{background:#e5ecef}figure{margin:24px 0}figure svg{width:100%;height:auto;display:block;background:#182329;border-radius:4px}figcaption{font-size:13px;color:#64757e;margin-top:8px}.models{display:grid;grid-template-columns:1fr 1fr;gap:16px}.subtitle{color:#64757e}.notice{border-left:3px solid #b98232;padding:8px 16px;background:#f3eadb}.entries a{display:block;padding:22px 0;border-bottom:1px solid #d7dfe3;text-decoration:none}.entries strong{display:block;font-size:21px}.entries span{color:#64757e}footer{margin-top:48px;padding:20px 0;border-top:1px solid #d7dfe3;font-size:13px;color:#64757e}input[type=checkbox]{accent-color:#218c8f}@media(max-width:760px){.layout{grid-template-columns:1fr;gap:12px;padding:24px 18px}aside{position:static;max-height:none;border-bottom:1px solid #d7dfe3;padding-bottom:16px}aside a{display:inline-block;margin-right:14px}h1{font-size:26px}.models{grid-template-columns:1fr}table{display:block;overflow:auto}header{padding:18px}}@media print{header,aside{display:none}.layout{display:block;padding:0}body{background:white}figure,table{break-inside:avoid}a{color:inherit}}</style></head><body><header><strong>Interaction Lab · 文档</strong><nav><a href="index.html">文档首页</a><a href="main-design-doc.html">主设计文档</a><a href="project-plan.html">原型项目规划</a><a href="technical-selection.html">技术选型总结</a><a href="development-plan.html">三维开发计划</a></nav></header><div class="layout"><aside aria-label="目录"><a href="#section-1">🌿 自然元素：原始能量的源头 (Nature)</a><a href="#section-6">⚙️ 人造之物：信息转化的载体 (Artifacts)</a><a href="#section-13">交互场景设计 (Core Interaction Scenes)</a></aside><main><p class="subtitle">自然、装置与三个核心场景</p><figure><svg viewBox="0 0 1000 150" role="img" aria-label="设计主线：自然能量经过仪器转换为可观察的信息。"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#82d6ce"/></marker></defs><rect x="20" y="42" width="214" height="66" rx="4" fill="#23535a"/><text x="127" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">自然输入</text><path d="M237 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="260" y="42" width="214" height="66" rx="4" fill="#36414e"/><text x="367" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">采样与量化</text><path d="M477 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="500" y="42" width="214" height="66" rx="4" fill="#23535a"/><text x="607" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">Enigma 映射</text><path d="M717 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="740" y="42" width="214" height="66" rx="4" fill="#36414e"/><text x="847" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">几何与文字输出</text></svg><figcaption>设计主线：自然能量经过仪器转换为可观察的信息。</figcaption></figure><p>能量 信息 随机</p>
+<h1 id="section-1">🌿 自然元素：原始能量的源头 (Nature)</h1>
+<p>这些是系统中不以人的意志为转移的<strong>动态输入</strong>，它们代表了混沌、高熵和原始的生命力。</p>
+<p>“自然是能量的来源，来自太阳的光，来自星星的闪烁，来自宇宙的低吟。”</p>
+<h3 id="section-2"><strong>Rain / Water (雨落与涟漪)</strong></h3>
+<ul>
+<li><strong>能量特征</strong>：离散的随机脉冲。每一个雨滴落下的坐标 $(x, y)$ 都是一次能量的注入。</li>
+<li><strong>动态表现</strong>：雨水在重力下垂直下落，击中平面后激发起向外扩散的<strong>涟漪（Ripples）</strong>，能量随半径增大而衰减。</li>
+<li><strong>潜台词</strong>：“脚下的雪曾经也是天空中骄傲的云。”</li>
+</ul>
+<h3 id="section-3"><strong>Wave (巨浪)</strong></h3>
+<ul>
+<li><strong>能量特征</strong>：连续的简谐波动。</li>
+<li><strong>动态表现</strong>：由多个正弦波叠加而成的复杂水面，起伏如山峰。它的<strong>振幅</strong>和<strong>周期</strong>决定了系统中背景能量的基调（Base Hum）。</li>
+<li>“天边的浪高得像是一座座山峰。”</li>
+</ul>
+<h3 id="section-4"><strong>Butterfly (蝴蝶群)</strong></h3>
+<ul>
+<li><strong>能量特征</strong>：群体涌现（Emergence）的复杂性。</li>
+<li><strong>动态表现</strong>：基于 <strong>Boids 算法</strong>（分离、对齐、凝聚）飞行的像素集群。它们不是随机乱飞，而是通过个体间的微小扰动产生极具生物感的流动轨迹。</li>
+<li><strong>关联</strong>：蝴蝶扇动翅膀，可能在系统另一端引发信号风暴。</li>
+</ul>
+<h3 id="section-5"><strong>Tree - Branches (分形树)</strong></h3>
+<ul>
+<li><strong>能量特征</strong>：递归的几何生长。</li>
+<li><strong>动态表现</strong>：利用 <strong>L-system</strong> 生成的枝干。每一级分形（Fractal）都是对原始能量的一次有规则的削减和分支，呈现出“局部与整体相似”的数学美感。</li>
+<li>“一个粗糙或零碎的几何形状，可以分成数个部分，且每一部分都（至少近似地）是整体缩小后的形状。”</li>
+</ul>
+<hr>
+<h1 id="section-6">⚙️ 人造之物：信息转化的载体 (Artifacts)</h1>
+<p>这些是玩家可以操作或观察的<strong>精密仪器</strong>，它们负责从自然的“噪声”中提取并固化出有序的信息。</p>
+<h3 id="section-7"><strong>Enigma (密码核心)</strong></h3>
+<ul>
+<li><strong>功能逻辑</strong>：系统的黑盒映射器。在初始化时随机生成一套“能量-信息”对照表。它决定了某种特定的波动模式对应哪一个字符或像素图案。</li>
+<li><strong>地位</strong>：它是整个转化过程的规则制定者。</li>
+</ul>
+<h3 id="section-8"><strong>Dream Catcher (捕梦网)</strong></h3>
+<ul>
+<li><strong>功能逻辑</strong>：能量传感器。它是一个可移动的交互区域（如圆框或网格），负责捕获经过其范围内的自然元素数据（如蝴蝶的速度、雨滴的频率）。</li>
+</ul>
+<h3 id="section-9"><strong>Oscilloscope (示波器)</strong></h3>
+<ul>
+<li><strong>功能逻辑</strong>：波形可视化。利用 <strong>Lissajous 曲线</strong> 公式，将捕获到的自然参数映射为 $x$ 和 $y$ 轴的运动。</li>
+<li><strong>公式</strong>：$x=Asin(at+\delta), y=Bsin(bt)$ 。它能将无序的跳动转化为规则的几何路径。 <strong>Lissajous curve</strong> <a href="https://en.wikipedia.org/wiki/Lissajous_curve">https://en.wikipedia.org/wiki/Lissajous_curve</a></li>
+</ul>
+<h3 id="section-10"><strong>Descriptor (描述符)</strong></h3>
+<ul>
+<li><strong>功能逻辑</strong>：模式识别与投影。当示波器生成的 Lissajous 曲线达到某种对称或闭合状态时，Descriptor 会将其定义为一个具体的像素图标（如：眼睛、心形、抽象符号）。</li>
+</ul>
+<h3 id="section-11"><strong>Translator (翻译器)</strong></h3>
+<ul>
+<li><strong>功能逻辑</strong>：语义输出。将 Enigma 核心解码后的数据最终转化为具体的像素文字。文字是可视化的、有重量的，不仅仅是代码，更是自然能量的“遗言”。</li>
+</ul>
+<h3 id="section-12"><strong>Energy Transmitter (能量传输装置)</strong></h3>
+<ul>
+<li><strong>功能逻辑</strong>：流动的连接。在视觉上表现为连接“自然”与“仪器”的脉冲导线，展示能量从采集到解码的物理流动路径。</li>
+</ul>
+<hr>
+<h2 id="section-13">交互场景设计 (Core Interaction Scenes)</h2>
+<h3 id="section-14">分形共鸣 (Fractal Resonance)</h3>
+<ul>
+<li><strong>自然物 (Nature)</strong>：<strong>L-System 进化树</strong>。树木根据随机风力参数实时改变分形角度，每一级分形代表一次能量的递减。</li>
+<li><strong>人造物 (Artifact)</strong>：<strong>Oscilloscope (示波器)</strong> 与 <strong>Energy Transmitter</strong>。</li>
+<li><strong>交互机制</strong>：<ul>
+<li>玩家通过按键或鼠标调整示波器的基准频率 $a$ 与 $b$。</li>
+<li>当示波器的参数与树木当前的分形递归深度或分叉角度达成数值上的“谐振”时，Lissajous 曲线会从杂乱变为规则的封闭形状。</li>
+<li><strong>信息输出</strong>：共鸣成功时，树尖会“开”出由像素字符组成的文字花朵。</li>
+</ul>
+</li>
+</ul>
+<h3 id="section-15">混沌捕捉 (Chaos Capture)</h3>
+<ul>
+<li><strong>自然物 (Nature)</strong>：<strong>Butterfly (Boids 鸟群算法)</strong>。大量蝴蝶在屏幕上进行群体运动，受避障、对齐和聚集三种力量驱动，产生复杂的涌现行为（Emergence）。</li>
+<li><strong>人造物 (Artifact)</strong>：<strong>Dream Catcher (捕梦网)</strong> 与 <strong>Enigma Core</strong>。</li>
+<li><strong>交互机制</strong>：<ul>
+<li>玩家移动一个圆形的“捕梦网”光标。</li>
+<li>当蝴蝶群穿过捕梦网时，系统实时采样范围内所有蝴蝶的速度矢量 $\vec{v}$。</li>
+<li><strong>Enigma Core</strong> 将这些矢量转化为 0/1 序列，并根据初始化时生成的随机映射表进行解码。</li>
+<li><strong>信息输出</strong>：屏幕边缘的电报机实时打印出由蝴蝶轨迹生成的“自然诗歌”。</li>
+</ul>
+</li>
+</ul>
+<h3 id="section-16">循环之雨 (The Cycle of Rain)</h3>
+<ul>
+<li><strong>自然物 (Nature)</strong>：<strong>Rain &amp; Ripple (雨与涟漪)</strong>。雨滴随机落下，在水面（Wave）产生交互干涉的涟漪。</li>
+<li><strong>人造物 (Artifact)</strong>：<strong>Descriptor (描述符阵列)</strong> 与 <strong>Signal Converter</strong>。</li>
+<li><strong>交互机制</strong>：<ul>
+<li>地表布置了一排传感接收点。</li>
+<li>雨滴击中传感点的频率和位置被转换为正弦波的振幅。</li>
+<li><strong>Descriptor</strong> 收集这些波形，利用 Lissajous 合成技术，在空中投影出代表该场雨“特征码”的复杂几何图案。</li>
+<li><strong>信息输出</strong>：每一个图案代表一段特定时间内的环境状态，玩家可以将其“存档”为一张数字切片。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<footer>Interaction Lab · HTML 图文文档 · 可离线阅读与打印</footer></main></div></body></html>

@@ -1,0 +1,164 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三维开发计划 · Interaction Lab</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f7f8;color:#222a30;font:16px/1.8 system-ui,-apple-system,sans-serif;letter-spacing:0}a{color:#196e76;text-underline-offset:3px}header{padding:20px max(24px,calc((100vw - 1200px)/2));background:#182329;color:#fff}header a{color:#a5dad5}header nav{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px}header strong{display:block;font-size:20px;margin-bottom:10px}.layout{max-width:1200px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;padding:36px 24px}aside{position:sticky;top:20px;align-self:start;max-height:90vh;overflow:auto;font-size:13px}aside a{display:block;padding:5px 0;text-decoration:none;color:#53646d}main{min-width:0}h1{font-size:32px;line-height:1.4}h2{font-size:23px;border-top:1px solid #d7dfe3;padding-top:24px;margin-top:36px}h3{font-size:18px}h1,h2,h3{scroll-margin-top:24px}p,li{overflow-wrap:anywhere}pre{overflow:auto;padding:18px;background:#e9eef1;border-radius:4px;font-size:13px}code{font-family:ui-monospace,monospace;background:#e9eef1;padding:2px 4px}pre code{padding:0}blockquote{border-left:3px solid #218c8f;padding:4px 18px;margin-left:0;color:#53646d}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d7dfe3}th{background:#e5ecef}figure{margin:24px 0}figure svg{width:100%;height:auto;display:block;background:#182329;border-radius:4px}figcaption{font-size:13px;color:#64757e;margin-top:8px}.models{display:grid;grid-template-columns:1fr 1fr;gap:16px}.subtitle{color:#64757e}.notice{border-left:3px solid #b98232;padding:8px 16px;background:#f3eadb}.entries a{display:block;padding:22px 0;border-bottom:1px solid #d7dfe3;text-decoration:none}.entries strong{display:block;font-size:21px}.entries span{color:#64757e}footer{margin-top:48px;padding:20px 0;border-top:1px solid #d7dfe3;font-size:13px;color:#64757e}input[type=checkbox]{accent-color:#218c8f}@media(max-width:760px){.layout{grid-template-columns:1fr;gap:12px;padding:24px 18px}aside{position:static;max-height:none;border-bottom:1px solid #d7dfe3;padding-bottom:16px}aside a{display:inline-block;margin-right:14px}h1{font-size:26px}.models{grid-template-columns:1fr}table{display:block;overflow:auto}header{padding:18px}}@media print{header,aside{display:none}.layout{display:block;padding:0}body{background:white}figure,table{break-inside:avoid}a{color:inherit}}</style></head><body><header><strong>Interaction Lab · 文档</strong><nav><a href="index.html">文档首页</a><a href="main-design-doc.html">主设计文档</a><a href="project-plan.html">原型项目规划</a><a href="technical-selection.html">技术选型总结</a><a href="development-plan.html">三维开发计划</a></nav></header><div class="layout"><aside aria-label="目录"><a href="#section-1">Interaction Lab 三维版本开发计划</a><a href="#section-2">第一阶段交付范围</a><a href="#section-3">M0：确认基线与素材</a><a href="#section-4">M1：Three.js 运行时与模型试镜</a><a href="#section-5">M2：视觉样板与模型精修</a><a href="#section-6">M3：第一条完整互动闭环</a><a href="#section-7">M4：补齐迁移与统一场景接口</a><a href="#section-8">M5：性能、回归与网页发行</a><a href="#section-9">建议代码职责</a><a href="#section-10">近期顺序</a></aside><main><p class="subtitle">从模型试镜到完整交互与网页发行</p><figure><svg viewBox="0 0 1000 150" role="img" aria-label="开发顺序；每阶段通过验收后推进下一阶段。"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#82d6ce"/></marker></defs><rect x="20" y="42" width="166" height="66" rx="4" fill="#23535a"/><text x="103" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">M0 基线</text><path d="M189 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="212" y="42" width="166" height="66" rx="4" fill="#36414e"/><text x="295" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">M1 三维运行时</text><path d="M381 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="404" y="42" width="166" height="66" rx="4" fill="#23535a"/><text x="487" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">M2 视觉样板</text><path d="M573 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="596" y="42" width="166" height="66" rx="4" fill="#36414e"/><text x="679" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">M3 互动闭环</text><path d="M765 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="788" y="42" width="166" height="66" rx="4" fill="#23535a"/><text x="871" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">M4–M5 回归发行</text></svg><figcaption>开发顺序；每阶段通过验收后推进下一阶段。</figcaption></figure><h1 id="section-1">Interaction Lab 三维版本开发计划</h1>
+<p>日期：2026-10-06</p>
+<p>本计划承接 <code>technical-selection.html</code>，不修改 <code>main-design-doc.html</code> 的世界观。开发目标是先交付一个具有完整反馈闭环的三维场景，再扩展其余实验。</p>
+<h2 id="section-2">第一阶段交付范围</h2>
+<p>一棵扭曲低多边形树、一只或一组可扇翅的蝴蝶、红色信号光源、距离雾、相机交互，以及一条“自然输入 → Enigma → 数学可视化”的反馈链。</p>
+<p>现有 visual unittest 作为开发与回归入口保留；玩家默认进入完整场景。首阶段不要求同时完成雨、水波和分形共鸣三个最终场景。</p>
+<h2 id="section-3">M0：确认基线与素材</h2>
+<p>状态：模型样件与预览已建立；项目整合待做。</p>
+<ul>
+<li><input disabled="" type="checkbox"> 读取 TS 项目当前文件与本地约定，重新运行类型检查、测试和构建。</li>
+<li><input disabled="" type="checkbox"> 将模型、生成脚本和说明整合进 TS 项目，保留当前 Python 原型参考。</li>
+<li><input disabled="" type="checkbox"> 建立素材登记表，记录来源、许可、节点、三角面数和版本。</li>
+<li><input disabled="" type="checkbox"> 检查 GLB 导入、法线、背面、原点及近距离轮廓。</li>
+<li><input disabled="" type="checkbox"> 确定一台主要桌面设备与一台移动设备作为性能验收基准。</li>
+</ul>
+<p>验收：新环境可以安装和运行项目；两个模型正确导入；模型来源与再生成步骤可追溯。</p>
+<h2 id="section-4">M1：Three.js 运行时与模型试镜</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 将 Three.js 和匹配的类型依赖安装到 TS 项目，通过本地构建加载。</li>
+<li><input disabled="" type="checkbox"> 创建渲染运行时，管理相机、尺寸、像素密度、时间步长和暂停状态。</li>
+<li><input disabled="" type="checkbox"> 创建资源加载与缓存入口，提供加载失败反馈与重试。</li>
+<li><input disabled="" type="checkbox"> 接入树和蝴蝶，统一尺度，使用 OrbitControls 验证拖拽和缩放。</li>
+<li><input disabled="" type="checkbox"> 接入基于时间的扇翅动画，保证不同刷新率下速度一致。</li>
+<li><input disabled="" type="checkbox"> 加入调试指标：帧时间、draw calls、三角面数、资源加载错误。</li>
+<li><input disabled="" type="checkbox"> 在场景卸载时清理事件、动画循环和归属本场景的 GPU 资源。</li>
+</ul>
+<p>验收：模型完整可见；旋转与缩放有效；改变窗口尺寸不会裁掉主体；反复切换不会积累动画循环或资源；正式项目运行不依赖 CDN。</p>
+<h2 id="section-5">M2：视觉样板与模型精修</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 固定一组构图与相机范围，先完成灰雾、暗色树和红色边缘光。</li>
+<li><input disabled="" type="checkbox"> 对比近景、中景、远景，调整树干连续性、分叉比例与剪影。</li>
+<li><input disabled="" type="checkbox"> 调整蝴蝶翅膀轮廓、色块和扇翅幅度，避免三角面遮挡主体。</li>
+<li><input disabled="" type="checkbox"> 增加少量背景树或岩石，建立深度层次。</li>
+<li><input disabled="" type="checkbox"> 逐项试验光晕、颜色漂移和轻微噪声，检查轮廓与性能。</li>
+<li><input disabled="" type="checkbox"> 提供画质和减少动态效果选项；效果强度有界限。</li>
+</ul>
+<p>验收：用户确认视觉样板；实体网格与空间关系清晰；桌面与移动画面无 UI 遮挡；模型无需复杂贴图即可成立。</p>
+<h2 id="section-6">M3：第一条完整互动闭环</h2>
+<p>建议先做“混沌捕捉”的小场景，因为蝴蝶、Enigma、Translator 和 Descriptor 已有原型。</p>
+<ul>
+<li><input disabled="" type="checkbox"> 将真实指针坐标和三维拾取接入输入系统。</li>
+<li><input disabled="" type="checkbox"> 明确相机拖拽与捕获操作的区分，避免同一手势冲突。</li>
+<li><input disabled="" type="checkbox"> 完善蝴蝶飞行、停驻和转向；先恢复原型行为，再单独评估 Boids。</li>
+<li><input disabled="" type="checkbox"> 创建捕获区域，将区域内蝴蝶运动量化为能量输入。</li>
+<li><input disabled="" type="checkbox"> 将 Enigma 的映射结果送入曲线、符号或文字输出。</li>
+<li><input disabled="" type="checkbox"> 让视觉输出解释一次成功采样，并允许持续重复操作。</li>
+<li><input disabled="" type="checkbox"> 增加主动启用声音、静音和音量设置，声音初始化失败不阻断场景。</li>
+</ul>
+<p>验收：用户输入能稳定改变自然对象并产生对应信息输出；数据链路有纯逻辑测试；输入、相机与反馈无冲突。</p>
+<h2 id="section-7">M4：补齐迁移与统一场景接口</h2>
+<p>当前已有九个场景入口，但不代表行为完全迁移。按以下清单补齐：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>重点验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Oscilloscope</td>
+<td>能量映射、参数边界、曲线采样与实时输入</td>
+</tr>
+<tr>
+<td>Descriptor</td>
+<td>字符向量投影、网格边界，包括能量 36 的向量表示</td>
+</tr>
+<tr>
+<td>Translator</td>
+<td>字形布局、不支持字符处理、重叠与缩放</td>
+</tr>
+<tr>
+<td>Butterfly</td>
+<td>指针触碰、起飞、循环路径、结束与停驻</td>
+</tr>
+<tr>
+<td>Butterfly Environment</td>
+<td>停驻点吸引、目标切换与自适应布局</td>
+</tr>
+<tr>
+<td>Energy Ring</td>
+<td>目标队列、升降方向、衰减与时间步长</td>
+</tr>
+<tr>
+<td>Energy Transmitter</td>
+<td>键盘输入、沿路径传播、空路径与短路径</td>
+</tr>
+<tr>
+<td>Selector</td>
+<td>折叠、上下翻页、边界页、选择与实际指针操作</td>
+</tr>
+<tr>
+<td>Geometry</td>
+<td>旋转、椭圆与三维数学曲线的关系</td>
+</tr>
+</tbody></table>
+<ul>
+<li><input disabled="" type="checkbox"> 将场景生命周期统一为加载、进入、更新、离开和销毁。</li>
+<li><input disabled="" type="checkbox"> 将场景注册与独立实现拆开，避免单文件持续膨胀。</li>
+<li><input disabled="" type="checkbox"> 区分玩家界面与开发回归界面。</li>
+<li><input disabled="" type="checkbox"> 为有意改变的 Python 行为补充说明，不机械复制已知缺陷。</li>
+</ul>
+<p>验收：每个场景均可独立启动和退出；关键交互可复验；所有未对齐项都有明确处理结果。</p>
+<h2 id="section-8">M5：性能、回归与网页发行</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 执行类型检查、Vitest 与生产构建。</li>
+<li><input disabled="" type="checkbox"> 使用浏览器验证模型加载、相机、缩放、输入、场景切换及错误状态。</li>
+<li><input disabled="" type="checkbox"> 检查桌面和移动截图、非空渲染、动画变化以及控件遮挡。</li>
+<li><input disabled="" type="checkbox"> 在选定设备上测量帧时间和内存，调整像素密度、实例数量和后期效果。</li>
+<li><input disabled="" type="checkbox"> 首轮目标：选定桌面设备接近稳定 60 FPS；移动设备至少稳定 30 FPS，未达到时启用低画质方案。</li>
+<li><input disabled="" type="checkbox"> 在 HTTPS 环境验证资源路径、刷新、声音启用和全屏操作。</li>
+<li><input disabled="" type="checkbox"> 提供用户可直接打开的演示地址和简短开发运行说明。</li>
+</ul>
+<p>验收：上述测试与实际设备检查通过；失败资源有反馈；页面可通过链接进入。桌面安装包在此阶段完成后按需求另立任务。</p>
+<h2 id="section-9">建议代码职责</h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/core/</code></td>
+<td>纯数学、Enigma 与可测模拟逻辑</td>
+</tr>
+<tr>
+<td><code>src/runtime/</code></td>
+<td>渲染循环、相机、输入与资源生命周期</td>
+</tr>
+<tr>
+<td><code>src/scenes/</code></td>
+<td>场景注册及独立场景编排</td>
+</tr>
+<tr>
+<td><code>src/artifacts/</code></td>
+<td>仪器逻辑与三维可视化适配</td>
+</tr>
+<tr>
+<td><code>src/nature/</code></td>
+<td>蝴蝶、树与后续自然系统</td>
+</tr>
+<tr>
+<td><code>src/ui/</code></td>
+<td>React 界面与设置</td>
+</tr>
+<tr>
+<td><code>public/models/</code></td>
+<td>发行用 GLB</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>模型生成与资源检查</td>
+</tr>
+</tbody></table>
+<p>这是职责划分目标，不要求一次性重构所有现有文件。每个里程碑完成后记录实际验证结果与剩余问题，再进入下一阶段。</p>
+<h2 id="section-10">近期顺序</h2>
+<ol>
+<li>完成 M0，将两个 GLB 接入正式 TS 项目。</li>
+<li>完成 M1，得到真实可旋转的三维运行时。</li>
+<li>完成 M2，确认一张可以作为后续场景基准的视觉样板。</li>
+<li>完成 M3，交付第一条可重复的玩家交互闭环。</li>
+</ol>
+<p>工期在 M1 完成后结合实际设备性能和模型精修量估算；当前不承诺未经验证的日期。</p>
+<footer>Interaction Lab · HTML 图文文档 · 可离线阅读与打印</footer></main></div></body></html>

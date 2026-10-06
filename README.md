@@ -28,16 +28,16 @@ InteractionLab 是一个基于 Pyxel 的「能量—信息—随机」交互实�
 
 - **Rain / Water（雨落与涟漪）**
   - 离散随机脉冲输入；雨滴触发局部响应并扩散衰减。
-  - 设计来源：`docs/main-design-doc.md`
+  - 设计来源：[主设计文档](docs/main-design-doc.html)
 - **Wave（巨浪）**
   - 连续简谐背景能量，作为系统基底节奏。
-  - 设计来源：`docs/main-design-doc.md`
+  - 设计来源：[主设计文档](docs/main-design-doc.html)
 - **Butterfly（蝴蝶群）**
   - 基于 Boids 的群体涌现行为。
   - 当前实现入口：`src/nature/butterfly.py`
 - **Tree / Branches（分形树）**
   - L-system 风格的递归几何生长与分叉。
-  - 设计来源：`docs/main-design-doc.md`
+  - 设计来源：[主设计文档](docs/main-design-doc.html)
 
 > 说明：README 对 Nature 的定义以主设计文档为准；具体代码实现进度可通过 `src/unittest.py` 与视觉测试脚本查看。
 
@@ -92,7 +92,7 @@ InteractionLab 是一个基于 Pyxel 的「能量—信息—随机」交互实�
 - **实现入口路径**：
   - `src/artifacts/descriptor.py`
   - `src/unittest.py`
-  - 设计参考：`docs/main-design-doc.md`
+  - 设计参考：[主设计文档](docs/main-design-doc.html)
 
 ---
 
@@ -142,4 +142,5 @@ pytest -q
   - `black src`
   - `isort src`
   - `pytest -q`
-- 文档叙事以 `docs/main-design-doc.md` 为设计真源，README 负责对外映射「概念 ↔ 代码入口 ↔ 运行命令」。
+- 文档入口：[HTML 图文文档](docs/index.html)。
+- 文档叙事以 `docs/main-design-doc.html` 为设计真源，README 负责对外映射「概念 ↔ 代码入口 ↔ 运行命令」。

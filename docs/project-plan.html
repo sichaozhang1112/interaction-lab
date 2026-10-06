@@ -1,0 +1,189 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原型项目规划 · Interaction Lab</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f7f8;color:#222a30;font:16px/1.8 system-ui,-apple-system,sans-serif;letter-spacing:0}a{color:#196e76;text-underline-offset:3px}header{padding:20px max(24px,calc((100vw - 1200px)/2));background:#182329;color:#fff}header a{color:#a5dad5}header nav{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px}header strong{display:block;font-size:20px;margin-bottom:10px}.layout{max-width:1200px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;padding:36px 24px}aside{position:sticky;top:20px;align-self:start;max-height:90vh;overflow:auto;font-size:13px}aside a{display:block;padding:5px 0;text-decoration:none;color:#53646d}main{min-width:0}h1{font-size:32px;line-height:1.4}h2{font-size:23px;border-top:1px solid #d7dfe3;padding-top:24px;margin-top:36px}h3{font-size:18px}h1,h2,h3{scroll-margin-top:24px}p,li{overflow-wrap:anywhere}pre{overflow:auto;padding:18px;background:#e9eef1;border-radius:4px;font-size:13px}code{font-family:ui-monospace,monospace;background:#e9eef1;padding:2px 4px}pre code{padding:0}blockquote{border-left:3px solid #218c8f;padding:4px 18px;margin-left:0;color:#53646d}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d7dfe3}th{background:#e5ecef}figure{margin:24px 0}figure svg{width:100%;height:auto;display:block;background:#182329;border-radius:4px}figcaption{font-size:13px;color:#64757e;margin-top:8px}.models{display:grid;grid-template-columns:1fr 1fr;gap:16px}.subtitle{color:#64757e}.notice{border-left:3px solid #b98232;padding:8px 16px;background:#f3eadb}.entries a{display:block;padding:22px 0;border-bottom:1px solid #d7dfe3;text-decoration:none}.entries strong{display:block;font-size:21px}.entries span{color:#64757e}footer{margin-top:48px;padding:20px 0;border-top:1px solid #d7dfe3;font-size:13px;color:#64757e}input[type=checkbox]{accent-color:#218c8f}@media(max-width:760px){.layout{grid-template-columns:1fr;gap:12px;padding:24px 18px}aside{position:static;max-height:none;border-bottom:1px solid #d7dfe3;padding-bottom:16px}aside a{display:inline-block;margin-right:14px}h1{font-size:26px}.models{grid-template-columns:1fr}table{display:block;overflow:auto}header{padding:18px}}@media print{header,aside{display:none}.layout{display:block;padding:0}body{background:white}figure,table{break-inside:avoid}a{color:inherit}}</style></head><body><header><strong>Interaction Lab · 文档</strong><nav><a href="index.html">文档首页</a><a href="main-design-doc.html">主设计文档</a><a href="project-plan.html">原型项目规划</a><a href="technical-selection.html">技术选型总结</a><a href="development-plan.html">三维开发计划</a></nav></header><div class="layout"><aside aria-label="目录"><a href="#section-1">项目规划（Project Plan）</a><a href="#section-2">1. 规划目标</a><a href="#section-3">2. 当前基础能力（基线）</a><a href="#section-6">3. 总体实施策略</a><a href="#section-7">4. 里程碑与交付</a><a href="#section-8">M1：基础对齐（1 周）</a><a href="#section-12">M2：场景 MVP（2–3 周）</a><a href="#section-16">M3：质量加固（1–2 周）</a><a href="#section-20">M4：可扩展化（2 周）</a><a href="#section-24">5. 工作流与责任分层</a><a href="#section-28">6. 风险与缓解</a><a href="#section-29">7. 验证与发布节奏</a><a href="#section-30">8. 近期执行清单（Next Actions）</a><a href="#section-31">9. 变更记录</a></aside><main><p class="subtitle">Python 原型阶段的里程碑记录</p><p class="notice">这是原型阶段的历史规划。当前三维版本执行顺序以 <a href="development-plan.html">三维开发计划</a> 为准，原文工期与路径记录保留。</p><figure><svg viewBox="0 0 1000 150" role="img" aria-label="设计主线：自然能量经过仪器转换为可观察的信息。"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#82d6ce"/></marker></defs><rect x="20" y="42" width="214" height="66" rx="4" fill="#23535a"/><text x="127" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">自然输入</text><path d="M237 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="260" y="42" width="214" height="66" rx="4" fill="#36414e"/><text x="367" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">采样与量化</text><path d="M477 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="500" y="42" width="214" height="66" rx="4" fill="#23535a"/><text x="607" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">Enigma 映射</text><path d="M717 75h20" stroke="#82d6ce" stroke-width="2" marker-end="url(#arrow)"/><rect x="740" y="42" width="214" height="66" rx="4" fill="#36414e"/><text x="847" y="82" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="17">几何与文字输出</text></svg><figcaption>设计主线：自然能量经过仪器转换为可观察的信息。</figcaption></figure><h1 id="section-1">项目规划（Project Plan）</h1>
+<blockquote>
+<p>本文档用于把 <code>main-design-doc.html</code> 的概念设计转化为可执行计划。
+约束：不改动世界观设定，不替代主设计文档，仅补充落地路径与交付标准。</p>
+</blockquote>
+<h2 id="section-2">1. 规划目标</h2>
+<p>在现有代码基础（<code>interaction/artifacts</code>、<code>interaction/ux</code>、<code>interaction/utils</code>、<code>tests</code>）上，分阶段实现：</p>
+<ol>
+<li>概念可演示：核心场景可运行、可交互、可讲述。</li>
+<li>结构可迭代：模块边界清晰，新增场景成本可控。</li>
+<li>质量可回归：关键逻辑可测试、关键视觉路径可复验。</li>
+</ol>
+<hr>
+<h2 id="section-3">2. 当前基础能力（基线）</h2>
+<h3 id="section-4">已具备</h3>
+<ul>
+<li>编码核心：<code>Enigma</code>（字符 ↔ 能量）</li>
+<li>可视化组件：<code>Translator</code>、<code>Descriptor</code>、<code>Oscilloscope</code>、<code>EnergyTransmitter</code>、<code>Butterfly</code></li>
+<li>交互控件：<code>interaction/ux/</code></li>
+<li>纯逻辑工具：<code>interaction/utils/</code></li>
+<li>运行方式：<ul>
+<li>主程序：<code>python3 interaction/main.py</code></li>
+<li>可视化测试集合：<code>python3 interaction/unittest.py</code></li>
+<li>单场景测试：<code>python3 scripts/run_visual_test.py --class &lt;module.Class&gt;</code></li>
+</ul>
+</li>
+</ul>
+<h3 id="section-5">主要缺口</h3>
+<ul>
+<li>缺少“场景级编排层”（多个 artifact 协同驱动）</li>
+<li>缺少统一“场景验收口径”（何为完成、如何验证）</li>
+<li>缺少从“叙事概念”到“工程任务”的里程碑拆解</li>
+</ul>
+<hr>
+<h2 id="section-6">3. 总体实施策略</h2>
+<p>采用 <strong>“一条主线 + 三个场景 + 两条保障线”</strong>：</p>
+<ul>
+<li>主线：统一“输入能量 → 映射解码 → 视觉输出”数据链路</li>
+<li>三个场景：分形共鸣 / 混沌捕捉 / 循环之雨（与主设计文档一致）</li>
+<li>两条保障线：测试回归（pytest + visual unittest）与文档维护（设计/规划同步）</li>
+</ul>
+<hr>
+<h2 id="section-7">4. 里程碑与交付</h2>
+<h2 id="section-8">M1：基础对齐（1 周）</h2>
+<h3 id="section-9">目标</h3>
+<p>将概念、代码、测试入口统一到同一术语与结构，形成稳定起跑线。</p>
+<h3 id="section-10">交付物</h3>
+<ul>
+<li>场景映射表（概念实体 ↔ 代码模块）</li>
+<li>统一运行说明（主程序 + visual unittest + 单场景）</li>
+<li>核心术语表（Energy、Signal、Descriptor、Resonance 等）</li>
+</ul>
+<h3 id="section-11">验收标准</h3>
+<ul>
+<li>新成员可在 30 分钟内跑通 1 个场景 demo</li>
+<li>文档术语前后一致，无冲突定义</li>
+</ul>
+<h2 id="section-12">M2：场景 MVP（2–3 周）</h2>
+<h3 id="section-13">目标</h3>
+<p>实现三个核心场景的“可交互最小版本”，每个场景至少有 1 条完整反馈闭环。</p>
+<h3 id="section-14">场景任务拆解</h3>
+<ol>
+<li><p><strong>分形共鸣（Fractal Resonance）</strong></p>
+<ul>
+<li>输入：分形参数/风力扰动</li>
+<li>处理：与示波器参数形成谐振判定</li>
+<li>输出：规则图形 + 文本/符号反馈</li>
+</ul>
+</li>
+<li><p><strong>混沌捕捉（Chaos Capture）</strong></p>
+<ul>
+<li>输入：捕梦网范围内蝴蝶群速度矢量</li>
+<li>处理：Enigma 量化与解码</li>
+<li>输出：实时文字流（“自然诗歌”）</li>
+</ul>
+</li>
+<li><p><strong>循环之雨（The Cycle of Rain）</strong></p>
+<ul>
+<li>输入：雨滴击中点频率/位置</li>
+<li>处理：波形聚合 + Descriptor 投影</li>
+<li>输出：可存档的“特征图案”</li>
+</ul>
+</li>
+</ol>
+<h3 id="section-15">验收标准</h3>
+<ul>
+<li>三个场景均可独立启动并持续运行</li>
+<li>场景输入变化可稳定触发视觉变化</li>
+<li>每个场景至少 1 个演示脚本/入口</li>
+</ul>
+<h2 id="section-16">M3：质量加固（1–2 周）</h2>
+<h3 id="section-17">目标</h3>
+<p>建立最小回归体系，降低后续迭代风险。</p>
+<h3 id="section-18">交付物</h3>
+<ul>
+<li>纯逻辑新增/补强 pytest</li>
+<li>visual unittest 清单与人工回归步骤</li>
+<li>基础质量流程文档（format/lint/type/test）</li>
+</ul>
+<h3 id="section-19">验收标准</h3>
+<ul>
+<li><code>pytest -q</code> 通过</li>
+<li>关键 visual unittest 可运行且无崩溃</li>
+<li>主要逻辑改动均有对应验证路径</li>
+</ul>
+<h2 id="section-20">M4：可扩展化（2 周）</h2>
+<h3 id="section-21">目标</h3>
+<p>降低新增场景和新增 artifact 的接入成本。</p>
+<h3 id="section-22">交付物</h3>
+<ul>
+<li>统一场景接口（初始化、更新、渲染、输入）</li>
+<li>场景配置模板（参数默认值、调试开关）</li>
+<li>新场景接入指南（开发手册）</li>
+</ul>
+<h3 id="section-23">验收标准</h3>
+<ul>
+<li>新增一个实验场景不超过 1 个工作日的接入成本（不含美术）</li>
+<li>场景模板复用率可观（至少 2 个场景复用）</li>
+</ul>
+<hr>
+<h2 id="section-24">5. 工作流与责任分层</h2>
+<h3 id="section-25">Workstream A：交互与叙事体验</h3>
+<ul>
+<li>负责：场景脚本、反馈节奏、交互手感</li>
+<li>输出：场景流程图、状态表、反馈规范</li>
+</ul>
+<h3 id="section-26">Workstream B：核心引擎与模块实现</h3>
+<ul>
+<li>负责：artifacts 协作、数据流、性能与稳定</li>
+<li>输出：模块接口、实现代码、性能观察记录</li>
+</ul>
+<h3 id="section-27">Workstream C：质量与工具链</h3>
+<ul>
+<li>负责：pytest、visual unittest、lint/format/type-check 流程</li>
+<li>输出：测试报告、回归清单、故障定位指引</li>
+</ul>
+<hr>
+<h2 id="section-28">6. 风险与缓解</h2>
+<ol>
+<li><p><strong>概念强、规则弱</strong>：叙事优秀但实现口径不统一</p>
+<ul>
+<li>缓解：每个场景必须有“输入-处理-输出”三段式定义</li>
+</ul>
+</li>
+<li><p><strong>视觉效果可见但不可测</strong></p>
+<ul>
+<li>缓解：将判定逻辑下沉到 <code>utils</code> 或可单测函数</li>
+</ul>
+</li>
+<li><p><strong>多模块联动导致调试成本升高</strong></p>
+<ul>
+<li>缓解：引入场景级日志与可开关 debug overlay</li>
+</ul>
+</li>
+<li><p><strong>功能膨胀导致节奏失控</strong></p>
+<ul>
+<li>缓解：严格区分 MVP 与增强项，按里程碑冻结范围</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="section-29">7. 验证与发布节奏</h2>
+<p>每个里程碑结束时执行：</p>
+<ol>
+<li>功能演示：至少 1 次端到端场景演示</li>
+<li>自动化检查：<code>pytest -q</code></li>
+<li>视觉回归：运行关键 <code>*Unittest</code> 场景</li>
+<li>文档更新：同步 <code>main-design-doc.html</code>（概念）与本规划文档（执行）</li>
+</ol>
+<p>发布建议：</p>
+<ul>
+<li>小步提交、每周可演示</li>
+<li>以“场景可运行性”作为阶段完成定义，而非代码行数</li>
+</ul>
+<hr>
+<h2 id="section-30">8. 近期执行清单（Next Actions）</h2>
+<ol>
+<li>建立场景映射表（概念实体 ↔ 代码文件）</li>
+<li>为三个核心场景分别创建 MVP 任务卡（输入/处理/输出/验收）</li>
+<li>补齐关键逻辑 pytest 缺口</li>
+<li>固化 visual unittest 回归清单</li>
+<li>形成首轮里程碑报告（M1 完成判定）</li>
+</ol>
+<hr>
+<h2 id="section-31">9. 变更记录</h2>
+<ul>
+<li>2026-03-29：创建首版项目规划文档（不改动 <code>main-design-doc.html</code>）</li>
+</ul>
+<footer>Interaction Lab · HTML 图文文档 · 可离线阅读与打印</footer></main></div></body></html>

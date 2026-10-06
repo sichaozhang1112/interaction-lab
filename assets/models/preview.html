@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interaction Lab Models</title>
+<style>
+html,body{margin:0;height:100%;background:#777b80;font:14px system-ui;color:white}canvas{display:block}nav{position:fixed;top:16px;left:16px;display:flex;gap:8px}button{border:1px solid #aaa;background:#24272b;color:white;padding:10px 16px;border-radius:4px;cursor:pointer}button[aria-pressed=true]{border-color:#ff355b}#status{position:fixed;bottom:16px;left:16px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<nav><button data-model="twisted-tree" aria-pressed="true">Tree</button><button data-model="low-poly-butterfly" aria-pressed="false">Butterfly</button></nav><div id="status"></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color('#777b80');
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));document.body.append(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(40,1,.01,100);camera.position.set(7,4,9);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xddeeff,0x51414a,2));
+const rim=new THREE.DirectionalLight(0xff274b,4);rim.position.set(-3,3,-4);scene.add(rim);
+const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(4,7,6);scene.add(key);
+const loader=new GLTFLoader();let current=null,token=0,left=null,right=null;
+async function load(name){
+  const id=++token;const status=document.querySelector('#status');status.textContent='Loading...';
+  try{
+    const gltf=await loader.loadAsync(`./${name}.glb`);if(id!==token)return;
+    if(current)scene.remove(current);current=gltf.scene;scene.add(current);
+    const box=new THREE.Box3().setFromObject(current),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+    controls.target.copy(center);const radius=Math.max(size.x,size.y,size.z);
+    camera.position.copy(center).add(new THREE.Vector3(radius*.95,radius*.4,radius*1.5));controls.update();
+    left=current.getObjectByName('LeftWingPivot');right=current.getObjectByName('RightWingPivot');
+    status.textContent='';document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===name)));
+  }catch(error){status.textContent=error.message;}
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>load(b.dataset.model));
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();
+renderer.setAnimationLoop(time=>{if(left&&right){const angle=.25+Math.sin(time*.005)*.55;left.rotation.y=angle;right.rotation.y=-angle;}controls.update();renderer.render(scene,camera);});
+load('twisted-tree');
+</script>
+</html>
