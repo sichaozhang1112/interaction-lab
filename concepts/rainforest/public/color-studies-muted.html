@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>雨林 · 四组色彩小样</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f0ea;
+        color: #343c3e;
+        font:
+          14px system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        max-width: 1180px;
+        margin: auto;
+        padding: 26px 30px 24px;
+      }
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: #858581;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        margin: 12px 0 22px;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 500;
+        letter-spacing: 2px;
+        margin: 0;
+      }
+      header p {
+        font-size: 12px;
+        color: #737a78;
+        margin: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      article {
+        background: #fff;
+        border: 1px solid #deded6;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .scene {
+        display: block;
+        line-height: 0;
+      }
+      .scene img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: contain;
+      }
+      .info {
+        padding: 14px 16px 12px;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 500;
+        margin: 0 0 7px;
+      }
+      h2 span {
+        font-size: 12px;
+        color: #93998f;
+        padding-right: 9px;
+      }
+      .info p {
+        font-size: 12px;
+        color: #737a78;
+        margin: 0 0 12px;
+      }
+      .swatches {
+        display: flex;
+        gap: 8px;
+      }
+      .swatch {
+        flex: 1;
+        min-width: 0;
+      }
+      .chip {
+        height: 17px;
+        display: block;
+        border-radius: 2px;
+        margin-bottom: 5px;
+      }
+      .swatch small {
+        font-size: 9px;
+        color: #78817e;
+        display: block;
+      }
+      .swatch code {
+        font-size: 9px;
+        color: #939b98;
+      }
+      .note {
+        font-size: 11px;
+        color: #858d88;
+        margin: 18px 0 0;
+      }
+      .scene:hover img {
+        filter: brightness(1.035);
+      }
+      @media (max-width: 700px) {
+        main {
+          padding: 22px 16px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          display: block;
+        }
+        header p {
+          margin-top: 10px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">INTERACTION LAB / COLOR STUDIES</div>
+      <header>
+        <h1>雨林 · 四组色彩小样</h1>
+        <p>同一个视角，四种氛围。点击画面可进入对应配色。</p>
+      </header>
+      <div class="grid">
+        <article>
+          <a class="scene" href="/?palette=mist" aria-label="进入雾蓝杏粉雨林"
+            ><img src="/palettes/mist.jpg" alt="雾蓝树冠和水面，杏粉花朵的雨林"
+          /></a>
+          <div class="info">
+            <h2><span>A</span>雾蓝 · 杏粉</h2>
+            <p>冷静、轻盈。让花朵成为柔和的暖色标点。</p>
+            <div class="swatches">
+              <div class="swatch">
+                <i class="chip" style="background: #99acba"></i><small>雾</small
+                ><code>#99ACBA</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #638695"></i
+                ><small>树叶</small><code>#638695</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #404d60"></i
+                ><small>树干</small><code>#404D60</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #7cabb7"></i
+                ><small>溪水</small><code>#7CABB7</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #e8a69b"></i><small>花</small
+                ><code>#E8A69B</code>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article>
+          <a class="scene" href="/?palette=coral" aria-label="进入墨绿珊瑚雨林"
+            ><img src="/palettes/coral.jpg" alt="墨绿树冠，珊瑚花朵的雨林"
+          /></a>
+          <div class="info">
+            <h2><span>B</span>墨绿 · 珊瑚</h2>
+            <p>深邃、湿润。保留自然感，压低黄绿，用珊瑚色点亮。</p>
+            <div class="swatches">
+              <div class="swatch">
+                <i class="chip" style="background: #3c6864"></i><small>雾</small
+                ><code>#3C6864</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #256758"></i
+                ><small>树叶</small><code>#256758</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #243c3b"></i
+                ><small>树干</small><code>#243C3B</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #477f7b"></i
+                ><small>溪水</small><code>#477F7B</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #e68178"></i><small>花</small
+                ><code>#E68178</code>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article>
+          <a class="scene" href="/?palette=dusk" aria-label="进入紫灰琥珀雨林"
+            ><img src="/palettes/dusk.jpg" alt="紫灰森林和琥珀花朵的雨林"
+          /></a>
+          <div class="info">
+            <h2><span>C</span>紫灰 · 琥珀</h2>
+            <p>梦境、暮色。用低饱和紫灰做空间，琥珀色带出生命。</p>
+            <div class="swatches">
+              <div class="swatch">
+                <i class="chip" style="background: #8c829c"></i><small>雾</small
+                ><code>#8C829C</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #74647b"></i
+                ><small>树叶</small><code>#74647B</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #393448"></i
+                ><small>树干</small><code>#393448</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #8b839e"></i
+                ><small>溪水</small><code>#8B839E</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #dc9658"></i><small>花</small
+                ><code>#DC9658</code>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article>
+          <a
+            class="scene"
+            href="/?palette=celadon"
+            aria-label="进入青瓷奶油雨林"
+            ><img
+              src="/palettes/celadon.jpg"
+              alt="浅青瓷森林和奶油色花朵的雨林"
+          /></a>
+          <div class="info">
+            <h2><span>D</span>青瓷 · 奶油</h2>
+            <p>明亮、舒缓。浅鼠尾草绿与奶油白，像一座清晨花园。</p>
+            <div class="swatches">
+              <div class="swatch">
+                <i class="chip" style="background: #b1c5b9"></i><small>雾</small
+                ><code>#B1C5B9</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #83a393"></i
+                ><small>树叶</small><code>#83A393</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #58635e"></i
+                ><small>树干</small><code>#58635E</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #a3c5be"></i
+                ><small>溪水</small><code>#A3C5BE</code>
+              </div>
+              <div class="swatch">
+                <i class="chip" style="background: #eee0b8"></i><small>花</small
+                ><code>#EEE0B8</code>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="note">
+        色块是材质基色；场景中的明暗会受到光照与雾影响。先选整体氛围，再细调花色和对比度。
+      </p>
+    </main>
+  </body>
+</html>

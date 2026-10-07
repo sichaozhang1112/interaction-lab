@@ -1,163 +1,334 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="浏览器作为入口，几何作为语言。工具服务于体验，而不是相反。"><title>技术选型 · Interaction Lab</title><link rel="stylesheet" href="assets/editorial.css"></head><body><header><a class="brand" href="index.html">Interaction Lab</a><nav aria-label="文档导航"><a href="index.html">目录</a><a href="main-design-doc.html">主设计文档</a><a href="technical-selection.html" aria-current="page">技术选型</a></nav></header><main><section class="masthead"><div class="eyebrow">FIELD NOTES / 自然交互实验室 / 02</div><h1>技术选型</h1><p class="lead">浏览器作为入口，几何作为语言。工具服务于体验，而不是相反。</p><div class="edition"><span>NATURE · GEOMETRY · CHANCE</span></div></section><div class="layout"><aside aria-label="本页目录"><span>CONTENTS / 本页</span><a href="#section-2">目标与决策</a><a href="#section-3">工具与职责</a><a href="#section-4">为什么选择这条路线</a><a href="#section-5">运行与打开方式</a><a href="#section-6">视觉与模型规范</a><a href="#section-7">当前证据与边界</a><a href="#section-8">主要风险与应对</a><a href="#section-9">官方参考</a><a href="#model-studies">模型图版</a></aside><article>
-
-<h2 id="section-2">目标与决策</h2>
-<p>将 Python/Pyxel 原型发展成浏览器中的三维交互体验。保留“自然能量 → 采样与映射 → 几何与语义输出”的设计主线，以低多边形模型、数学曲线、雾与克制的迷幻动效建立统一视觉语言。</p>
-<p>主方案：<strong>TypeScript + Vite + Three.js + React，浏览器优先，GLB 模型工作流。</strong></p>
-<p>Python 仓库保留为原型与设计参考。同级 interaction-lab-ts 目录已按决定删除；当前保留文档与模型样件。TypeScript 是拟采用的路线，尚无正式运行项目，后续先确认目录和最小范围，再逐步建立。</p>
-<h2 id="section-3">工具与职责</h2>
-<table>
-<thead>
-<tr>
-<th>范围</th>
-<th>选择</th>
-<th>职责</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>语言</td>
-<td>TypeScript</td>
-<td>数学、状态机、输入、场景逻辑与类型约束</td>
-</tr>
-<tr>
-<td>构建</td>
-<td>Vite</td>
-<td>开发服务、模块管理与静态网站构建</td>
-</tr>
-<tr>
-<td>三维渲染</td>
-<td>Three.js</td>
-<td>网格、相机、光照、雾、曲线、粒子与后期效果</td>
-</tr>
-<tr>
-<td>界面</td>
-<td>React</td>
-<td>开始界面、设置、场景选择与开发面板</td>
-</tr>
-<tr>
-<td>模型交换</td>
-<td>glTF 2.0 / GLB</td>
-<td>模型、材质、节点层级及后续动画资源</td>
-</tr>
-<tr>
-<td>模型生成</td>
-<td>Node.js 程序化脚本</td>
-<td>可重复生成分枝、折面与参数化模型</td>
-</tr>
-<tr>
-<td>美术精修</td>
-<td>Blender，可选</td>
-<td>手工优化轮廓、拓扑、材质和动画；不是玩家或当前开发的必装工具</td>
-</tr>
-<tr>
-<td>单元测试</td>
-<td>Vitest</td>
-<td>纯逻辑、状态机、能量映射与资源处理</td>
-</tr>
-<tr>
-<td>浏览器验证</td>
-<td>Playwright</td>
-<td>输入、场景切换、加载、桌面和移动端视觉回归</td>
-</tr>
-<tr>
-<td>声音</td>
-<td>Web Audio API</td>
-<td>后续环境音、信号反馈与音量控制</td>
-</tr>
-<tr>
-<td>桌面发行</td>
-<td>Tauri，延后评估</td>
-<td>在确认离线或展览需求后制作独立安装包</td>
-</tr>
-</tbody></table>
-<p>React 不承担逐帧模拟。Three.js 场景对象和模拟状态由运行时管理，React 通过明确的命令和状态接口与之通信。</p>
-<h2 id="section-4">为什么选择这条路线</h2>
-<ul>
-<li>与现有 TS 项目衔接，几何、编码和模拟逻辑可继续使用。</li>
-<li>模型、数学曲线与着色器可以共享同一个三维空间。</li>
-<li>玩家通过链接进入，便于演示、分享和迭代。</li>
-<li>Three.js 提供 GLTFLoader 与 OrbitControls，可接入真实模型并实现相机旋转和缩放。</li>
-<li>当前阶段维持单应用结构；出现多个独立应用或明确的共享包需求后再讨论 monorepo。</li>
-</ul>
-<p>备选方案：Godot 适用于未来强调角色移动、物理碰撞、关卡编辑的完整游戏；Babylon.js 适用于希望使用更多集成引擎功能的 TS 团队。当前以程序化视觉与交互实验为主，因此选择 Three.js。若后续玩法改变，应重新评估。</p>
-<h2 id="section-5">运行与打开方式</h2>
-<p>开发：在 TS 项目内运行 Vite，通过本地 HTTP 地址打开。</p>
-<p>发行：构建静态网站，通过 HTTPS 链接进入。首次主动点击“进入”后初始化声音，提供全屏、音量与画质设置。模型、脚本和纹理随构建部署，正式版不依赖运行时 CDN。</p>
-<p>桌面与离线：网页版本稳定后，根据明确需求评估 Tauri 或离线缓存。PWA、原生移动应用、VR 暂不作为首阶段交付。</p>
-<h2 id="section-6">视觉与模型规范</h2>
-<p>参考 PolyFauna 的空间探索与抽象生命感，以及用户提供的枯树图：扭曲粗枝、清楚的剪影、灰色距离雾、红色侧光和分层空间。</p>
-<ul>
-<li>低多边形的质量以轮廓、折面和运动为准，不以面数越少越好为准。</li>
-<li>树使用连续实体枝干与逐渐变细的分叉；蝴蝶使用独立左右翅膀节点。</li>
-<li>数学曲线、描述符和能量脉冲应参与交互，不只作为背景装饰。</li>
-<li>优先纯色材质，后期确有必要时再增加纹理。</li>
-<li>采用 glTF 的 Y 轴向上；模型尺度、朝向、地面或旋转原点在导入时统一。</li>
-<li>核心模型原点固定：树位于根部，蝴蝶位于身体中心，翅膀围绕身体轴旋转。</li>
-<li>保留源脚本或源文件；外部素材登记作者、来源、许可和修改记录。</li>
-<li>迷幻效果以缓慢变形、颜色变化、空间层次和柔和光晕为主，提供减少动态效果选项。</li>
-</ul>
-<h2 id="section-7">当前证据与边界</h2>
-<p>已生成真实 GLB 样件：</p>
-<table>
-<thead>
-<tr>
-<th>文件</th>
-<th>当前内容</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>assets/models/twisted-tree.glb</code></td>
-<td>约 2,508 个三角面，连续分枝、根部，单网格</td>
-</tr>
-<tr>
-<td><code>assets/models/low-poly-butterfly.glb</code></td>
-<td>176 个三角面，身体与独立左右翅膀节点</td>
-</tr>
-<tr>
-<td><code>assets/models/preview.html</code></td>
-<td>Three.js 模型预览、轨道相机、缩放、脚本驱动扇翅</td>
-</tr>
-<tr>
-<td><code>scripts/generate_low_poly_models.mjs</code></td>
-<td>可重复生成模型的 Node.js 源脚本</td>
-</tr>
-</tbody></table>
-<p>GLB 文件头、缓冲区长度与基础几何数据已检查；用户已确认预览方案可行。这不是完整 glTF 合规、性能或美术验收。预览目前通过 CDN 加载 Three.js；蝴蝶动画写在预览代码中，GLB 内没有动画片段。</p>
-<p>此前 TS 试验中的九个场景入口与 17 项测试记录仅作历史参考；该目录已删除，不能视为当前能力。重新实施时应以现存 Python 原型建立基线，逐项验证迁移。</p>
-<p>旧 Canvas mockup 中的树是二维剪影，拖拽主要改变偏移；它只能作为风格草图，不能替代三维场景验收。</p>
-<h2 id="section-8">主要风险与应对</h2>
-<table>
-<thead>
-<tr>
-<th>风险</th>
-<th>应对</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>模型单独好看，进入场景后失去轮廓</td>
-<td>固定相机、光照和雾，进行模型试镜与近远距离检查</td>
-</tr>
-<tr>
-<td>后期效果掩盖几何或拖慢设备</td>
-<td>先完成基础材质；每次只增加一个效果并测量帧时间</td>
-</tr>
-<tr>
-<td>TS 迁移入口存在，但交互不完整</td>
-<td>逐项比对 Python 行为，记录修复与有意调整</td>
-</tr>
-<tr>
-<td>动画速度依赖显示刷新率</td>
-<td>使用秒为单位的时间步长，而非画面帧号驱动状态</td>
-</tr>
-<tr>
-<td>模型或场景切换泄漏 GPU 资源</td>
-<td>明确缓存、共享资源归属和销毁生命周期</td>
-</tr>
-</tbody></table>
-<h2 id="section-9">官方参考</h2>
-<ul>
-<li>Three.js OrbitControls：<a href="https://threejs.org/docs/pages/OrbitControls.html">https://threejs.org/docs/pages/OrbitControls.html</a></li>
-<li>Three.js GLTFLoader：<a href="https://threejs.org/docs/pages/GLTFLoader.html">https://threejs.org/docs/pages/GLTFLoader.html</a></li>
-<li>Blender：<a href="https://www.blender.org/download/">https://www.blender.org/download/</a></li>
-<li>Tauri 分发：<a href="https://tauri.app/distribute/">https://tauri.app/distribute/</a></li>
-</ul>
-<h2 id="model-studies">模型图版</h2><div class="models"><figure><img src="assets/tree.png" alt="现有扭曲树 GLB 的几何投影"><figcaption>扭曲树 / 2,508 三角面 · <a href="../assets/models/twisted-tree.glb">GLB 文件</a></figcaption></figure><figure><img src="assets/butterfly.png" alt="现有蝴蝶 GLB 的几何投影"><figcaption>蝴蝶 / 176 三角面 · <a href="../assets/models/low-poly-butterfly.glb">GLB 文件</a></figcaption></figure></div></article></div></main><footer><span>INTERACTION LAB / 能量 · 信息 · 随机</span><span>离线图文档案 / 设计提案不代表已实现功能</span></footer></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="浏览器作为入口，几何作为语言。工具服务于体验，而不是相反。"
+    />
+    <title>技术选型 · Interaction Lab</title>
+    <link rel="stylesheet" href="assets/editorial.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="index.html">Interaction Lab</a>
+      <nav aria-label="文档导航">
+        <a href="index.html">目录</a
+        ><a href="main-design-doc.html">主设计文档</a
+        ><a href="technical-selection.html" aria-current="page">技术选型</a
+        ><a href="development-plan.html">开发计划</a
+        ><a href="art-direction.html">美术风格探索</a>
+      </nav>
+    </header>
+    <main>
+      <section class="masthead">
+        <div class="eyebrow">FIELD NOTES / 自然交互实验室 / 02</div>
+        <h1>技术选型</h1>
+        <p class="lead">
+          浏览器作为入口，几何作为语言。工具服务于体验，而不是相反。
+        </p>
+        <div class="edition"><span>NATURE · GEOMETRY · CHANCE</span></div>
+      </section>
+      <div class="layout">
+        <aside aria-label="本页目录">
+          <span>CONTENTS / 本页</span><a href="#section-2">目标与决策</a
+          ><a href="#section-3">工具与职责</a
+          ><a href="#section-4">为什么选择这条路线</a
+          ><a href="#section-5">运行与打开方式</a
+          ><a href="#section-6">视觉与模型规范</a
+          ><a href="#section-7">当前证据与边界</a
+          ><a href="#section-8">主要风险与应对</a
+          ><a href="#section-9">官方参考</a
+          ><a href="#model-studies">模型图版</a>
+        </aside>
+        <article>
+          <h2 id="section-2">目标与决策</h2>
+          <p>
+            将 Python/Pyxel 原型发展成浏览器中的三维交互体验。保留“自然能量 →
+            采样与映射 →
+            几何与语义输出”的设计主线，以低多边形模型、数学曲线、雾与克制的迷幻动效建立统一视觉语言。
+          </p>
+          <p>
+            主方案：<strong
+              >TypeScript + Vite + Three.js + React，浏览器优先，GLB
+              模型工作流。</strong
+            >
+          </p>
+          <p>
+            Python 仓库保留为原型与设计参考。同级 interaction-lab-ts
+            目录已按决定删除；当前保留文档与模型样件。TypeScript
+            是拟采用的路线，尚无正式运行项目，后续先确认目录和最小范围，再逐步建立。
+          </p>
+          <h2 id="section-3">工具与职责</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>范围</th>
+                <th>选择</th>
+                <th>职责</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>语言</td>
+                <td>TypeScript</td>
+                <td>数学、状态机、输入、场景逻辑与类型约束</td>
+              </tr>
+              <tr>
+                <td>构建</td>
+                <td>Vite</td>
+                <td>开发服务、模块管理与静态网站构建</td>
+              </tr>
+              <tr>
+                <td>三维渲染</td>
+                <td>Three.js</td>
+                <td>网格、相机、光照、雾、曲线、粒子与后期效果</td>
+              </tr>
+              <tr>
+                <td>界面</td>
+                <td>React</td>
+                <td>开始界面、设置、场景选择与开发面板</td>
+              </tr>
+              <tr>
+                <td>模型交换</td>
+                <td>glTF 2.0 / GLB</td>
+                <td>模型、材质、节点层级及后续动画资源</td>
+              </tr>
+              <tr>
+                <td>模型生成</td>
+                <td>Node.js 程序化脚本</td>
+                <td>可重复生成分枝、折面与参数化模型</td>
+              </tr>
+              <tr>
+                <td>美术精修</td>
+                <td>Blender，可选</td>
+                <td>
+                  手工优化轮廓、拓扑、材质和动画；不是玩家或当前开发的必装工具
+                </td>
+              </tr>
+              <tr>
+                <td>单元测试</td>
+                <td>Vitest</td>
+                <td>纯逻辑、状态机、能量映射与资源处理</td>
+              </tr>
+              <tr>
+                <td>浏览器验证</td>
+                <td>Playwright</td>
+                <td>输入、场景切换、加载、桌面和移动端视觉回归</td>
+              </tr>
+              <tr>
+                <td>声音</td>
+                <td>Web Audio API</td>
+                <td>后续环境音、信号反馈与音量控制</td>
+              </tr>
+              <tr>
+                <td>桌面发行</td>
+                <td>Tauri，延后评估</td>
+                <td>在确认离线或展览需求后制作独立安装包</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            React 不承担逐帧模拟。Three.js 场景对象和模拟状态由运行时管理，React
+            通过明确的命令和状态接口与之通信。
+          </p>
+          <h2 id="section-4">为什么选择这条路线</h2>
+          <ul>
+            <li>与现有 TS 项目衔接，几何、编码和模拟逻辑可继续使用。</li>
+            <li>模型、数学曲线与着色器可以共享同一个三维空间。</li>
+            <li>玩家通过链接进入，便于演示、分享和迭代。</li>
+            <li>
+              Three.js 提供 GLTFLoader 与
+              OrbitControls，可接入真实模型并实现相机旋转和缩放。
+            </li>
+            <li>
+              当前阶段维持单应用结构；出现多个独立应用或明确的共享包需求后再讨论
+              monorepo。
+            </li>
+          </ul>
+          <p>
+            备选方案：Godot
+            适用于未来强调角色移动、物理碰撞、关卡编辑的完整游戏；Babylon.js
+            适用于希望使用更多集成引擎功能的 TS
+            团队。当前以程序化视觉与交互实验为主，因此选择
+            Three.js。若后续玩法改变，应重新评估。
+          </p>
+          <h2 id="section-5">运行与打开方式</h2>
+          <p>开发：在 TS 项目内运行 Vite，通过本地 HTTP 地址打开。</p>
+          <p>
+            发行：构建静态网站，通过 HTTPS
+            链接进入。首次主动点击“进入”后初始化声音，提供全屏、音量与画质设置。模型、脚本和纹理随构建部署，正式版不依赖运行时
+            CDN。
+          </p>
+          <p>
+            桌面与离线：网页版本稳定后，根据明确需求评估 Tauri
+            或离线缓存。PWA、原生移动应用、VR 暂不作为首阶段交付。
+          </p>
+          <h2 id="section-6">视觉与模型规范</h2>
+          <p class="notice">
+            以下保留早期技术提案。本轮单树已认可的造型与氛围、参考分工及尚待探索事项，见<a
+              href="art-direction.html"
+              >美术风格探索</a
+            >；不要将早期灰雾、红色侧光等设想视为已经确认的全场景规范。
+          </p>
+          <p>
+            参考 PolyFauna
+            的空间探索与抽象生命感，以及用户提供的枯树图：扭曲粗枝、清楚的剪影、灰色距离雾、红色侧光和分层空间。
+          </p>
+          <ul>
+            <li>
+              低多边形的质量以轮廓、折面和运动为准，不以面数越少越好为准。
+            </li>
+            <li>
+              树使用连续实体枝干与逐渐变细的分叉；蝴蝶使用独立左右翅膀节点。
+            </li>
+            <li>数学曲线、描述符和能量脉冲应参与交互，不只作为背景装饰。</li>
+            <li>优先纯色材质，后期确有必要时再增加纹理。</li>
+            <li>
+              采用 glTF 的 Y
+              轴向上；模型尺度、朝向、地面或旋转原点在导入时统一。
+            </li>
+            <li>
+              核心模型原点固定：树位于根部，蝴蝶位于身体中心，翅膀围绕身体轴旋转。
+            </li>
+            <li>
+              保留源脚本或源文件；外部素材登记作者、来源、许可和修改记录。
+            </li>
+            <li>
+              迷幻效果以缓慢变形、颜色变化、空间层次和柔和光晕为主，提供减少动态效果选项。
+            </li>
+          </ul>
+          <h2 id="section-7">当前证据与边界</h2>
+          <p>
+            2026-10-07 补充：<code>concepts/rainforest/</code> 已有独立 Vite /
+            Three.js 美术试验与真实白树
+            GLB，不代表正式交互项目已经完成。新样件数据、验证与启动方式见<a
+              href="art-direction.html#asset"
+              >美术探索：资产与预览</a
+            >。下表保留较早的模型样件记录。
+          </p>
+          <p>已生成真实 GLB 样件：</p>
+          <table>
+            <thead>
+              <tr>
+                <th>文件</th>
+                <th>当前内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>assets/models/twisted-tree.glb</code></td>
+                <td>约 2,508 个三角面，连续分枝、根部，单网格</td>
+              </tr>
+              <tr>
+                <td><code>assets/models/low-poly-butterfly.glb</code></td>
+                <td>176 个三角面，身体与独立左右翅膀节点</td>
+              </tr>
+              <tr>
+                <td><code>assets/models/preview.html</code></td>
+                <td>Three.js 模型预览、轨道相机、缩放、脚本驱动扇翅</td>
+              </tr>
+              <tr>
+                <td><code>scripts/generate_low_poly_models.mjs</code></td>
+                <td>可重复生成模型的 Node.js 源脚本</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            GLB
+            文件头、缓冲区长度与基础几何数据已检查；用户已确认预览方案可行。这不是完整
+            glTF 合规、性能或美术验收。预览目前通过 CDN 加载
+            Three.js；蝴蝶动画写在预览代码中，GLB 内没有动画片段。
+          </p>
+          <p>
+            此前 TS 试验中的九个场景入口与 17
+            项测试记录仅作历史参考；该目录已删除，不能视为当前能力。重新实施时应以现存
+            Python 原型建立基线，逐项验证迁移。
+          </p>
+          <p>
+            旧 Canvas mockup
+            中的树是二维剪影，拖拽主要改变偏移；它只能作为风格草图，不能替代三维场景验收。
+          </p>
+          <h2 id="section-8">主要风险与应对</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>风险</th>
+                <th>应对</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>模型单独好看，进入场景后失去轮廓</td>
+                <td>固定相机、光照和雾，进行模型试镜与近远距离检查</td>
+              </tr>
+              <tr>
+                <td>后期效果掩盖几何或拖慢设备</td>
+                <td>先完成基础材质；每次只增加一个效果并测量帧时间</td>
+              </tr>
+              <tr>
+                <td>TS 迁移入口存在，但交互不完整</td>
+                <td>逐项比对 Python 行为，记录修复与有意调整</td>
+              </tr>
+              <tr>
+                <td>动画速度依赖显示刷新率</td>
+                <td>使用秒为单位的时间步长，而非画面帧号驱动状态</td>
+              </tr>
+              <tr>
+                <td>模型或场景切换泄漏 GPU 资源</td>
+                <td>明确缓存、共享资源归属和销毁生命周期</td>
+              </tr>
+            </tbody>
+          </table>
+          <h2 id="section-9">官方参考</h2>
+          <ul>
+            <li>
+              Three.js OrbitControls：<a
+                href="https://threejs.org/docs/pages/OrbitControls.html"
+                >https://threejs.org/docs/pages/OrbitControls.html</a
+              >
+            </li>
+            <li>
+              Three.js GLTFLoader：<a
+                href="https://threejs.org/docs/pages/GLTFLoader.html"
+                >https://threejs.org/docs/pages/GLTFLoader.html</a
+              >
+            </li>
+            <li>
+              Blender：<a href="https://www.blender.org/download/"
+                >https://www.blender.org/download/</a
+              >
+            </li>
+            <li>
+              Tauri 分发：<a href="https://tauri.app/distribute/"
+                >https://tauri.app/distribute/</a
+              >
+            </li>
+          </ul>
+          <h2 id="model-studies">模型图版</h2>
+          <div class="models">
+            <figure>
+              <img src="assets/tree.png" alt="现有扭曲树 GLB 的几何投影" />
+              <figcaption>
+                扭曲树 / 2,508 三角面 ·
+                <a href="../assets/models/twisted-tree.glb">GLB 文件</a>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="assets/butterfly.png" alt="现有蝴蝶 GLB 的几何投影" />
+              <figcaption>
+                蝴蝶 / 176 三角面 ·
+                <a href="../assets/models/low-poly-butterfly.glb">GLB 文件</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <span>INTERACTION LAB / 能量 · 信息 · 随机</span
+      ><span>离线图文档案 / 设计提案不代表已实现功能</span>
+    </footer>
+  </body>
+</html>

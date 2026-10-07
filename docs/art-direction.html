@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Interaction Lab 美术风格探索：从 Firewatch、Polyfauna 与 Time is an Illusion，到黑底灰白树木概念稿和真实 GLB 样件。"
+    />
+    <title>美术风格探索 · Interaction Lab</title>
+    <link rel="stylesheet" href="assets/editorial.css" />
+    <link rel="stylesheet" href="assets/art-direction.css" />
+  </head>
+  <body class="art-direction">
+    <header>
+      <a class="brand" href="index.html">Interaction Lab</a>
+      <nav aria-label="文档导航">
+        <a href="index.html">目录</a
+        ><a href="main-design-doc.html">主设计文档</a
+        ><a href="technical-selection.html">技术选型</a
+        ><a href="development-plan.html">开发计划</a
+        ><a href="art-direction.html" aria-current="page">美术风格探索</a>
+      </nav>
+    </header>
+    <main>
+      <section class="masthead">
+        <div class="eyebrow">FIELD NOTES / 自然交互实验室 / 04</div>
+        <h1>美术风格探索</h1>
+        <p class="lead">
+          清楚的自然形体，略微陌生的生长姿态。以黑底灰白实体与细微彩色边缘，寻找安静、孤独而温柔怪异的梦境感。
+        </p>
+        <div class="edition">
+          <span>ART DIRECTION / 单树方向已获认可 · 全场景继续探索</span
+          ><span>2026.10.07</span>
+        </div>
+      </section>
+      <div class="art-board" id="visual-study">
+        <figure>
+          <a
+            class="image-frame"
+            href="assets/art-direction/dream-tree-concept-v2.png"
+            aria-label="查看完整的第二版树木概念稿"
+            ><img
+              class="concept-image"
+              src="assets/art-direction/dream-tree-concept-v2.png"
+              width="1024"
+              height="1536"
+              alt="已认可的第二版概念稿：黑底灰白树体，扭转粗干、板根、分层树冠及青红边缘偏移"
+          /></a>
+          <figcaption>
+            <strong>01 / 已认可的概念稿</strong>通过 imagegen
+            生成的第二版视觉设计。第一版叶片与树皮过密，第二版简化后获用户“很好”的反馈，并被指定为建模依据。它是图像设计稿，不是可编辑三维模型。
+          </figcaption>
+        </figure>
+        <figure>
+          <a
+            class="image-frame"
+            href="assets/art-direction/dream-tree-model-front.jpg"
+            aria-label="查看完整的模型浏览器截图"
+            ><img
+              class="model-image"
+              src="assets/art-direction/dream-tree-model-front.jpg"
+              width="891"
+              height="898"
+              alt="真实 GLB 的浏览器正面预览：灰白枝干与多边形叶片，底部有重置、色偏调节及下载控件"
+          /></a>
+          <figcaption>
+            <strong>02 / 实际三维样件</strong>浏览器实际载入
+            <code>dream-tree.glb</code>
+            的截图。模型支持旋转观察；灰白实体来自几何与材质，黑底、光照和青红色偏来自预览渲染。
+          </figcaption>
+        </figure>
+      </div>
+      <p class="image-note">
+        两图取景不同，图版用于比较方向与造型；点击可查看完整原图。概念稿与模型截图均保存在仓库，可离线阅读。
+      </p>
+      <div class="layout">
+        <aside aria-label="本页目录">
+          <span>CONTENTS / 本页</span><a href="#direction">当前结论与范围</a
+          ><a href="#references">参考与分工</a
+          ><a href="#tree-language">树木视觉约束</a
+          ><a href="#visual-study">概念稿 → 模型实景</a
+          ><a href="#asset">资产与预览</a><a href="#status">已确认与待探索</a
+          ><a href="#sources">来源与关联文档</a>
+        </aside>
+        <article>
+          <h2 id="direction">当前结论与范围</h2>
+          <p>
+            本轮先用视觉概念确认方向，再将获得认可的设计转为真实资产。自然主题包含树、花、鸟、蝴蝶与蜘蛛织网，仍服务于“自然扰动
+            → 感知与传递 → 几何与信息”的设计主线。
+          </p>
+          <blockquote>
+            “类似 time
+            的黑色底，白色模型，但是边缘有这种色彩偏移的特效。模型的形状和精细度和
+            Firewatch 一样。”
+          </blockquote>
+          <p>
+            这条表达已在单棵树的探索中获得用户认可：以 Firewatch
+            的形体概括和适中精细程度为基础，吸收 Polyfauna 的陌生生命感，再以
+            Time is an Illusion 的黑底、灰白主体和克制色偏建立氛围。
+          </p>
+          <p class="notice">
+            <strong>确认范围是单树美术方向与样件。</strong
+            >热带雨林是此前的试验场景，不是已经定稿的全局视觉。全场景配色、动效节奏、物种之间的一致性与资产预算仍需继续验证。
+          </p>
+
+          <h2 id="references">参考与分工</h2>
+          <p>
+            以下是本项目对参考作品的美术分析与取舍，不是原作发布的官方规范，也不要求复制其中某个场景。
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">参考</th>
+                <th scope="col">本项目提取的方向</th>
+                <th scope="col">当前定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <a
+                    href="https://www.pcgamer.com/firewatch-gallery-a-colorful-tour-of-shoshone-national-forest/"
+                    >Firewatch</a
+                  >
+                </th>
+                <td>
+                  概括自然形体；保留清晰轮廓、色块与构图，依靠遮挡和明暗建立空间层次。造型有细节，但不过度细碎。
+                </td>
+                <td>
+                  已认可。负责形状语言与适中的精细程度；不等于照搬其完整配色。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="https://www.universaleverything.com/design/polyfauna"
+                    >Polyfauna</a
+                  >
+                </th>
+                <td>
+                  抽象生命、略微陌生的自然形态，以及缓慢、不可预测的变化。
+                </td>
+                <td>
+                  已认可。负责生长姿态与生命感；具体动画方式和速度尚未定稿。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="https://www.gcores.com/games/67500"
+                    >Time is an Illusion</a
+                  >
+                </th>
+                <td>
+                  黑灰背景、灰白形体、细微彩色边缘错位与重影，安静、孤独而温柔怪异的梦境感。
+                </td>
+                <td>
+                  后来加入的核心氛围参考。黑底白模和边缘色偏已进入单树预览。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            <strong>探索过但未选为主方向：</strong>Kena
+            的动画电影式自然、纸雕／立体绘本。这两项用于比较表现方式，不列入当前核心组合。
+          </p>
+          <h3>Time is an Illusion：观察依据</h3>
+          <p>
+            此前已阅读其机核作品页，并查看封面与场景截图。该页属于 BOOOM2021
+            作品，叙事包含时间循环、友人幻象、金黄郁金香与巨大鸟。视觉记录包括黑灰背景、灰白形体、细线描边、青红／黄色边缘偏移，以及封面中轻微的重影和柔光。参见<a
+              href="https://www.gcores.com/games/67500"
+              >作品页</a
+            >与<a
+              href="https://image.gcores.com/e4d28c48-c960-4ddd-9af2-d237be9038dc.png"
+              >原始封面</a
+            >。
+          </p>
+          <p class="source">
+            上述判断来自页面、封面和截图观察；尚未以试玩验证整套音效、动态节奏或交互机制。
+          </p>
+
+          <h2 id="tree-language">树木视觉约束</h2>
+          <p>
+            以下约束来自已认可的第二版树木概念稿，用于这棵树的建模与后续同方向试验，暂不扩展为全项目的硬性资产规范。
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">层面</th>
+                <th scope="col">应保留的特征</th>
+                <th scope="col">判断方式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">主干与根部</th>
+                <td>
+                  粗壮、连续扭转的主干；自然衔接且逐渐变细的主要分叉；向地面展开的板根。
+                </td>
+                <td>
+                  从正面与侧面检查体量、转折和连接，避免用独立细杆拼出骨架感。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">树冠</th>
+                <td>非对称、分层、疏密变化清楚；枝条之间存在可读的负空间。</td>
+                <td>
+                  先看整体剪影和空隙，再判断叶群数量；不把所有枝条遮成一个实心团块。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">叶片与精细度</th>
+                <td>
+                  每片叶子可辨识，较大、简化的多边形薄片，树体保留适度折面。
+                </td>
+                <td>
+                  不用球体或石块代替叶群；避免细碎叶片、写实树皮和过密表面噪声。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">材质与氛围</th>
+                <td>
+                  哑光白／冷灰实体，灰阶明暗表现体积；黑底与细微青红边缘。
+                </td>
+                <td>关闭色偏后仍能读出完整模型。氛围效果不能代替几何质量。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2 id="asset">资产与预览</h2>
+          <p>
+            当前样件根据单张概念图重建，背面和纵深按参考补全，并非精确多视图扫描。真实文件与记录如下；路径均相对仓库根目录。
+          </p>
+          <ul class="asset-links">
+            <li>
+              <a
+                href="../concepts/rainforest/public/models/dream-tree.glb"
+                download
+                >下载真实 GLB</a
+              >
+              — <code>concepts/rainforest/public/models/dream-tree.glb</code>
+            </li>
+            <li>
+              <a href="../concepts/rainforest/tree-asset/generate.mjs"
+                >生成源脚本</a
+              >与<a href="../concepts/rainforest/tree-asset/skeleton.mjs"
+                >造型控制点</a
+              >
+              — <code>concepts/rainforest/tree-asset/</code>
+            </li>
+            <li>
+              <a href="../concepts/rainforest/tree-asset/README.md"
+                >完整使用与生成说明</a
+              >；<a href="../concepts/rainforest/tree-asset/stats.json"
+                >生成统计</a
+              >；<a href="../concepts/rainforest/tree-asset/validation.json"
+                >几何验证记录</a
+              >
+            </li>
+            <li>
+              <a href="../concepts/rainforest/tree.html" download
+                >预览入口源码（HTML，需 Vite 服务）</a
+              >：<code>concepts/rainforest/tree.html</code>；渲染实现：<a
+                href="../concepts/rainforest/src/tree-preview.ts"
+                ><code>src/tree-preview.ts</code></a
+              >。请通过下面的 Vite 服务打开，勿将源码 HTML
+              当作可直接双击运行的离线页面。
+            </li>
+          </ul>
+          <table class="asset-spec">
+            <caption>
+              当前产物数据 · 核对 stats.json、validation.json 与 GLB
+              文件，2026-10-07
+            </caption>
+            <tbody>
+              <tr>
+                <th scope="row">叶片与组织</th>
+                <td>902 片几何叶片，28 个具名叶群；共 30 个网格、2 个材质</td>
+              </tr>
+              <tr>
+                <th scope="row">顶点 / 三角面</th>
+                <td>118,028 / 131,970；部分顶点因折面法线拆分</td>
+              </tr>
+              <tr>
+                <th scope="row">文件大小</th>
+                <td>4,438,032 字节，约 4.23 MiB；无图片、无纹理</td>
+              </tr>
+              <tr>
+                <th scope="row">坐标与尺度</th>
+                <td>
+                  米制，Y 向上，正面朝 +Z，根部原点 (0, 0, 0)；约 8.32 × 11.02 ×
+                  3.97 m（宽 × 高 × 深）
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">已完成检查</th>
+                <td>
+                  主干、板根与主要分支为一个连通整体；无无效数值或退化三角面。几何验证、构建、格式检查通过，实际浏览器中检查了载入、旋转、缩放、重置及色偏开关／强度。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <h3>启动本地预览</h3>
+          <p>
+            在仓库根目录的终端运行；依赖与完整重建步骤见<a
+              href="../concepts/rainforest/tree-asset/README.md"
+              >样件说明</a
+            >。
+          </p>
+          <pre><code>cd concepts/rainforest
+npm ci
+npm run dev -- --port 5174</code></pre>
+          <p>
+            服务启动后，在终端实际输出的本地 HTTP 地址后加上
+            <code>/tree.html</code>。若 5174 被占用，以 Vite
+            输出的端口为准。固定端口仅是开发会话地址，不是永久文档或发布链接；通过
+            <code>file://</code> 打开预览源码不能代替模块服务。
+          </p>
+          <h3>模型与渲染的边界</h3>
+          <p>
+            <strong>GLB 保存真实几何与灰白实体材质。</strong
+            >黑底、灯光和青红色偏属于预览渲染；色偏是可关闭、可调节的后处理，不是
+            GLB 自带特效。模型当前没有骨骼、风动画或
+            LOD，细枝与叶柄通过几何重叠连接主体。
+          </p>
+          <p class="notice">
+            这是<strong>单树展示样件</strong>。约 13
+            万三角面和当前验证结果，不等于已经完成移动端或整片森林的优化；批量复用前仍需制定面数、实例化、LOD、内存与帧时间预算。
+          </p>
+
+          <h2 id="status">已确认与待探索</h2>
+          <div class="status-grid">
+            <section>
+              <div class="record-label">CONFIRMED / 本轮已确认</div>
+              <h3>可作为下一轮依据</h3>
+              <ul>
+                <li>
+                  Firewatch 与 Polyfauna 是认可的参考；Time is an Illusion
+                  补充黑底灰白与细微色偏的氛围。
+                </li>
+                <li>
+                  第二版树木概念稿已获认可，并作为真实建模的主要造型依据。
+                </li>
+                <li>
+                  单树样件采用实体模型和哑光灰白材质，提供可旋转、缩放及关闭效果的检查方式。
+                </li>
+              </ul>
+            </section>
+            <section>
+              <div class="record-label">OPEN / 尚待场景验证</div>
+              <h3>不能提前写成规范</h3>
+              <ul>
+                <li>整片场景的最终配色、明暗分配、镜头与空间层次。</li>
+                <li>树、花、鸟、蝴蝶、蛛网及信息几何之间的统一语言。</li>
+                <li>生长、扰动、色偏和重影的幅度、速度及可访问性设置。</li>
+                <li>资产精细度、远近层级、批量性能预算与复用标准。</li>
+              </ul>
+            </section>
+          </div>
+          <p>
+            <strong>后续可尝试的场景方向：</strong
+            >让少量花朵或信号承担明亮色点，并观察它们是否有助于理解“扰动 → 感知
+            →
+            信息”。这是设计建议，尚未成为用户确认的配色规则。下一轮可用小范围组合场景验证，再决定是否扩展到整片环境。
+          </p>
+
+          <h2 id="sources">来源与关联文档</h2>
+          <ul>
+            <li>
+              <a
+                href="https://www.pcgamer.com/firewatch-gallery-a-colorful-tour-of-shoshone-national-forest/"
+                >Firewatch 图集 / PC Gamer</a
+              >：本轮形体、构图与层次比较的图像参考。
+            </li>
+            <li>
+              <a href="https://www.universaleverything.com/design/polyfauna"
+                >Polyfauna / Universal Everything 创作者页面</a
+              >：原探索链接为
+              <code>/experience-design/polyfauna</code>，此处采用当前可访问的
+              <code>/design/polyfauna</code>。
+            </li>
+            <li>
+              <a href="https://www.gcores.com/games/67500"
+                >Time is an Illusion / 机核作品页</a
+              >：本轮此前阅读记录及封面、场景截图的来源；<a
+                href="https://image.gcores.com/e4d28c48-c960-4ddd-9af2-d237be9038dc.png"
+                >封面原图</a
+              >。
+            </li>
+            <li>
+              图版左侧：imagegen
+              第二版概念稿；图版右侧：仓库中真实模型的浏览器截图。两者用途不同，未将概念图当作模型证明。
+            </li>
+          </ul>
+          <p>
+            关联阅读：<a href="main-design-doc.html">主设计文档</a> ·
+            <a href="technical-selection.html#section-6"
+              >技术选型：视觉与模型</a
+            >
+            · <a href="development-plan.html">开发计划</a>。
+          </p>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <span>INTERACTION LAB / 能量 · 信息 · 随机</span
+      ><span>美术探索记录 / 单树方向获认可不代表全场景已定稿</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>白树 · 模型预览</title>
+  </head>
+  <body>
+    <main id="tree-preview" aria-label="可旋转的白树三维模型">
+      <div id="tree-status" role="status">正在载入白树…</div>
+      <header><span>白树</span><small>拖动旋转 · 滚轮缩放</small></header>
+      <footer>
+        <button id="reset-view">重置视角</button
+        ><label
+          ><input
+            id="chromatic-toggle"
+            type="checkbox"
+            checked
+          />边缘色偏</label
+        ><input
+          id="chromatic-strength"
+          type="range"
+          min="0"
+          max="2"
+          step="0.1"
+          value="0.7"
+          aria-label="色偏强度"
+        /><a href="/models/dream-tree.glb" download>下载 GLB</a>
+      </footer>
+    </main>
+    <script type="module" src="/src/tree-preview.ts"></script>
+  </body>
+</html>

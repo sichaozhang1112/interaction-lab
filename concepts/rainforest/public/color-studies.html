@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>鲜活雨林 · 艺术家配色研究</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3efe5;
+        color: #202b2b;
+        font:
+          14px system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        max-width: 1580px;
+        margin: auto;
+        padding: 30px 32px 24px;
+      }
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: #64716a;
+      }
+      .masthead {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 30px;
+        margin: 14px 0 25px;
+      }
+      h1 {
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        margin: 0 0 10px;
+      }
+      .lead {
+        font-size: 12px;
+        color: #626f68;
+        line-height: 1.8;
+        margin: 0;
+      }
+      .badge {
+        font: 10px monospace;
+        border-top: 2px solid #ee6d36;
+        padding-top: 9px;
+        white-space: nowrap;
+        color: #69776e;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px 20px;
+      }
+      article {
+        background: #fffdf8;
+        border: 1px solid #dddcd1;
+        overflow: hidden;
+      }
+      .scene {
+        display: block;
+        line-height: 0;
+        position: relative;
+      }
+      .scene img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: contain;
+      }
+      .number {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        background: #fff5d8;
+        padding: 7px 9px;
+        font: 11px monospace;
+        color: #1d3837;
+      }
+      .info {
+        padding: 15px 16px 16px;
+      }
+      h2 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 6px;
+      }
+      h2 span {
+        font-size: 12px;
+        font-weight: 400;
+        color: #65746e;
+        padding-left: 8px;
+      }
+      .relationship {
+        font-size: 11px;
+        color: #a25031;
+        letter-spacing: 1px;
+        margin: 0 0 8px;
+      }
+      .desc {
+        font-size: 12px;
+        color: #5b6b63;
+        line-height: 1.7;
+        margin: 0 0 12px;
+        min-height: 41px;
+      }
+      .swatches {
+        display: flex;
+        gap: 4px;
+        margin: 0 0 12px;
+      }
+      .swatches i {
+        display: block;
+        flex: 1;
+        height: 19px;
+      }
+      .source {
+        display: block;
+        font-size: 10px;
+        line-height: 1.6;
+        color: #737a71;
+        text-decoration: none;
+        border-top: 1px solid #e8e4d9;
+        padding-top: 9px;
+      }
+      .source:hover {
+        text-decoration: underline;
+      }
+      .source b {
+        font-weight: 500;
+        color: #444f48;
+      }
+      .note {
+        font-size: 11px;
+        color: #68766c;
+        line-height: 1.8;
+        margin: 20px 0 0;
+      }
+      .scene:hover img {
+        filter: brightness(1.04);
+      }
+      @media (max-width: 1000px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 22px 16px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .masthead {
+          display: block;
+        }
+        .badge {
+          display: none;
+        }
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">
+        INTERACTION LAB / ARTIST COLOR STUDIES / ROUND 02
+      </div>
+      <header class="masthead">
+        <div>
+          <h1>六位艺术家，六种森林色彩。</h1>
+          <p class="lead">
+            从具体作品中寻找色彩关系，再转译到同一座雨林。点击画面看动态效果，点击作品名看参考原作。
+          </p>
+        </div>
+        <div class="badge">VIVID · ALIVE · IN FULL COLOR</div>
+      </header>
+      <p class="lead" style="margin-bottom: 20px">
+        <a href="/contemporary-colors.html" style="color: inherit"
+          >查看新一轮：四位当代艺术家的配色 →</a
+        >
+      </p>
+      <div class="grid">
+        <article>
+          <a
+            class="scene"
+            href="/?palette=hockney"
+            aria-label="查看霍克尼配色雨林"
+            ><img
+              src="/palettes/hockney.jpg"
+              alt="盛夏的曲线：鲜绿 × 紫蓝 × 橙红"
+            /><span class="number">01</span></a
+          >
+          <div class="info">
+            <h2>霍克尼<span>盛夏的曲线</span></h2>
+            <p class="relationship">鲜绿 × 紫蓝 × 橙红</p>
+            <p class="desc">
+              让树干和溪流偏紫蓝，亮绿树冠与橙色花朵形成跳跃的冷暖关系。
+            </p>
+            <div class="swatches">
+              <i title="#60b817" style="background: #60b817"></i
+              ><i title="#294fa9" style="background: #294fa9"></i
+              ><i title="#423197" style="background: #423197"></i
+              ><i title="#7970d4" style="background: #7970d4"></i
+              ><i title="#ff6b24" style="background: #ff6b24"></i
+              ><i title="#f23979" style="background: #f23979"></i>
+            </div>
+            <a
+              class="source"
+              href="https://www.thedavidhockneyfoundation.org/artwork/2051"
+              target="_blank"
+              rel="noopener noreferrer"
+              >参考作品 ↗<br /><b>Garrowby Hill, 1998</b></a
+            >
+          </div>
+        </article>
+        <article>
+          <a
+            class="scene"
+            href="/?palette=rousseau"
+            aria-label="查看卢梭配色雨林"
+            ><img
+              src="/palettes/rousseau.jpg"
+              alt="热带花园：浓绿 × 草黄 × 朱红"
+            /><span class="number">02</span></a
+          >
+          <div class="info">
+            <h2>卢梭<span>热带花园</span></h2>
+            <p class="relationship">浓绿 × 草黄 × 朱红</p>
+            <p class="desc">
+              用多层深浅绿建立繁茂感，粉红与朱红花朵穿插其中，最接近热带生命力。
+            </p>
+            <div class="swatches">
+              <i title="#176331" style="background: #176331"></i
+              ><i title="#379536" style="background: #379536"></i
+              ><i title="#b6cf52" style="background: #b6cf52"></i
+              ><i title="#238e93" style="background: #238e93"></i
+              ><i title="#ff7332" style="background: #ff7332"></i
+              ><i title="#f195aa" style="background: #f195aa"></i>
+            </div>
+            <a
+              class="source"
+              href="https://www.moma.org/collection/works/79277"
+              target="_blank"
+              rel="noopener noreferrer"
+              >参考作品 ↗<br /><b>The Dream, 1910</b></a
+            >
+          </div>
+        </article>
+        <article>
+          <a
+            class="scene"
+            href="/?palette=matisse"
+            aria-label="查看马蒂斯配色雨林"
+            ><img
+              src="/palettes/matisse.jpg"
+              alt="热带剪纸：钴蓝 × 橙黄 × 叶绿"
+            /><span class="number">03</span></a
+          >
+          <div class="info">
+            <h2>马蒂斯<span>热带剪纸</span></h2>
+            <p class="relationship">钴蓝 × 橙黄 × 叶绿</p>
+            <p class="desc">
+              把蓝、绿、橙当作清晰色块，借暖色背景衬出蓝色植物与红花。
+            </p>
+            <div class="swatches">
+              <i title="#174eaa" style="background: #174eaa"></i
+              ><i title="#08794b" style="background: #08794b"></i
+              ><i title="#f19a15" style="background: #f19a15"></i
+              ><i title="#de7040" style="background: #de7040"></i
+              ><i title="#f04825" style="background: #f04825"></i
+              ><i title="#ffbf12" style="background: #ffbf12"></i>
+            </div>
+            <a
+              class="source"
+              href="https://shop.tate.org.uk/henri-matisse-the-snail/matisse1414.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              >参考作品 ↗<br /><b>The Snail, 1953</b></a
+            >
+          </div>
+        </article>
+        <article>
+          <a class="scene" href="/?palette=derain" aria-label="查看德兰配色雨林"
+            ><img
+              src="/palettes/derain.jpg"
+              alt="橙光与蓝影：橙金 × 钴蓝 × 玫红"
+            /><span class="number">04</span></a
+          >
+          <div class="info">
+            <h2>德兰<span>橙光与蓝影</span></h2>
+            <p class="relationship">橙金 × 钴蓝 × 玫红</p>
+            <p class="desc">
+              以暖橙树冠对照钴蓝树干，再用粉红溪流形成第三个色彩层次。
+            </p>
+            <div class="swatches">
+              <i title="#e96c20" style="background: #e96c20"></i
+              ><i title="#edab22" style="background: #edab22"></i
+              ><i title="#198d80" style="background: #198d80"></i
+              ><i title="#244ba6" style="background: #244ba6"></i
+              ><i title="#eb738e" style="background: #eb738e"></i
+              ><i title="#265ac5" style="background: #265ac5"></i>
+            </div>
+            <a
+              class="source"
+              href="https://www.nga.gov/artworks/61249-charing-cross-bridge-london"
+              target="_blank"
+              rel="noopener noreferrer"
+              >参考作品 ↗<br /><b>Charing Cross Bridge, London, 1906</b></a
+            >
+          </div>
+        </article>
+        <article>
+          <a
+            class="scene"
+            href="/?palette=kirchner"
+            aria-label="查看基希纳配色雨林"
+            ><img
+              src="/palettes/kirchner.jpg"
+              alt="电光花林：洋红 × 酸绿 × 深紫"
+            /><span class="number">05</span></a
+          >
+          <div class="info">
+            <h2>基希纳<span>电光花林</span></h2>
+            <p class="relationship">洋红 × 酸绿 × 深紫</p>
+            <p class="desc">
+              扩大绿与粉的反差，让深紫树干稳定画面，尝试更强烈的迷幻活力。
+            </p>
+            <div class="swatches">
+              <i title="#ec79aa" style="background: #ec79aa"></i
+              ><i title="#13876b" style="background: #13876b"></i
+              ><i title="#a7c632" style="background: #a7c632"></i
+              ><i title="#392254" style="background: #392254"></i
+              ><i title="#ac3985" style="background: #ac3985"></i
+              ><i title="#ffac24" style="background: #ffac24"></i>
+            </div>
+            <a
+              class="source"
+              href="https://www.moma.org/collection/works/78426"
+              target="_blank"
+              rel="noopener noreferrer"
+              >参考作品 ↗<br /><b>Street, Dresden, 1908 / reworked 1919</b></a
+            >
+          </div>
+        </article>
+        <article>
+          <a
+            class="scene"
+            href="/?palette=okeeffe"
+            aria-label="查看欧姬芙配色雨林"
+            ><img
+              src="/palettes/okeeffe.jpg"
+              alt="蓝绿深呼吸：群青 × 翡翠 × 湖蓝"
+            /><span class="number">06</span></a
+          >
+          <div class="info">
+            <h2>欧姬芙<span>蓝绿深呼吸</span></h2>
+            <p class="relationship">群青 × 翡翠 × 湖蓝</p>
+            <p class="desc">
+              从深蓝到翡翠绿拉开冷色层次，用少量黄绿与白花表现湿润、清澈的生命感。
+            </p>
+            <div class="swatches">
+              <i title="#123a91" style="background: #123a91"></i
+              ><i title="#167e70" style="background: #167e70"></i
+              ><i title="#39b778" style="background: #39b778"></i
+              ><i title="#2168c6" style="background: #2168c6"></i
+              ><i title="#18bcca" style="background: #18bcca"></i
+              ><i title="#f5f6e3" style="background: #f5f6e3"></i>
+            </div>
+            <a
+              class="source"
+              href="https://www.nga.gov/artworks/70179-jack-pulpit-no-iv"
+              target="_blank"
+              rel="noopener noreferrer"
+              >参考作品 ↗<br /><b>Jack-in-the-Pulpit No. IV, 1930</b></a
+            >
+          </div>
+        </article>
+      </div>
+      <p class="note">
+        以上是基于作品色彩关系的原创转译；色值为本场景重新配制，并非原作精确取色。六组使用相同构图与动画时刻，统一降低灰雾与泛白高光，让色彩对比更清楚。
+      </p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "format": "glTF 2.0 / GLB",
+  "meshes": 30,
+  "materials": 2,
+  "vertices": 118028,
+  "triangles": 131970,
+  "degenerateTriangles": 0,
+  "woodyConnectedComponents": 1,
+  "maximumNormalError": 4.803386766116802e-8,
+  "images": 0,
+  "textures": 0,
+  "bytes": 4438032,
+  "bounds": {
+    "min": [-4.204327583312988, 0, -2.069999933242798],
+    "max": [4.114182472229004, 11.018587112426758, 1.9016438722610474]
+  }
+}

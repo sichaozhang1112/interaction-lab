@@ -1,0 +1,105 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: #103f3d;
+  color: #fff4d9;
+  font-family: Arial, "PingFang SC", sans-serif;
+}
+.garden-shell {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #275e50, #103d38 70%);
+}
+.garden-stage {
+  position: relative;
+  width: min(100vw, 150dvh);
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+.garden-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.garden-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 18px;
+  border-radius: 30px;
+  border: 1px solid #f5eccc36;
+  background: #123f38b8;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 2px 18px #10342a20;
+}
+.garden-controls span {
+  font-family: "Songti SC", serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+  white-space: nowrap;
+}
+.garden-controls button {
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff0cd;
+  color: #214839;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.garden-controls button:hover {
+  background: #fff8e9;
+}
+.garden-controls button:focus-visible {
+  outline: 2px solid #f49887;
+  outline-offset: 4px;
+}
+.garden-controls button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.garden-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #143f36;
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+.garden-loading[hidden] {
+  display: none;
+}
+.color-sample .garden-controls {
+  display: none;
+}
+@media (max-width: 600px) {
+  .garden-controls {
+    bottom: 10px;
+    padding: 5px 6px 5px 12px;
+    gap: 8px;
+  }
+  .garden-controls span {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .garden-controls button {
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+}
