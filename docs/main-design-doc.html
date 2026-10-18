@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主设计文档 · Interaction Lab</title><link rel="stylesheet" href="assets/editorial.css"></head><body><header><a class="brand" href="index.html">Interaction Lab</a><nav aria-label="文档导航"><a href="index.html">目录</a><a href="main-design-doc.html" aria-current="page">主设计文档</a><a href="technical-selection.html">技术选型</a></nav></header><main><section class="masthead"><div class="eyebrow">FIELD NOTES / 自然交互实验室 / 01</div><h1>主设计文档</h1><div class="edition"><span>NATURE · GEOMETRY · CHANCE</span></div></section><div class="layout"><aside aria-label="本页目录"><span>CONTENTS / 本页</span><a href="#section-1">自然元素：原始能量的源头 (Nature)</a><a href="#section-6">人造之物：信息转化的载体 (Artifacts)</a></aside><article><h2 id="section-1">自然元素：原始能量的源头 (Nature)</h2>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主设计文档 · Interaction Lab</title><link rel="stylesheet" href="styles/editorial.css"></head><body><header><a class="brand" href="index.html">Interaction Lab</a><nav aria-label="文档导航"><a href="index.html">目录</a><a href="main-design-doc.html" aria-current="page">主设计文档</a><a href="technical-selection.html">技术选型</a></nav></header><main><section class="masthead"><div class="eyebrow">FIELD NOTES / 自然交互实验室 / 01</div><h1>主设计文档</h1><div class="edition"><span>NATURE · GEOMETRY · CHANCE</span></div></section><div class="layout"><aside aria-label="本页目录"><span>CONTENTS / 本页</span><a href="#section-1">自然元素：原始能量的源头 (Nature)</a><a href="#section-6">人造之物：信息转化的载体 (Artifacts)</a></aside><article><h2 id="section-1">自然元素：原始能量的源头 (Nature)</h2>
 <p>这些是系统中不以人的意志为转移的<strong>动态输入</strong>，它们代表了混沌、高熵和原始的生命力。</p>
 <p>“自然是能量的来源，来自太阳的光，来自星星的闪烁，来自宇宙的低吟。”</p>
 <h3 id="section-2"><strong>Rain / Water (雨落与涟漪)</strong></h3>
@@ -19,7 +19,7 @@
 <li><strong>动态表现</strong>：基于 <strong>Boids 算法</strong>（分离、对齐、凝聚）飞行的低多边形集群（原型采用像素表现）。它们不是随机乱飞，而是通过个体间的微小扰动产生极具生物感的流动轨迹。</li>
 <li><strong>关联</strong>：蝴蝶扇动翅膀，可能在系统另一端引发信号风暴。</li>
 </ul>
-<p><a href="nature/butterfly.html">子设计文档：蝴蝶运动</a></p>
+<p><a href="butterfly.html">子设计文档：蝴蝶运动</a></p>
 <h3 id="section-5"><strong>Tree - Branches (分形树)</strong></h3>
 <ul>
 <li><strong>能量特征</strong>：递归的几何生长。</li>
@@ -33,7 +33,7 @@
 <li><strong>动态表现</strong>：蛛网在环境与生命活动的共同作用下形成、形变与重组。它既是空间中的几何结构，也是承载自然信号的感知网络。</li>
 <li><strong>关联</strong>：蛛网可视作自然中的 Dream Catcher，将分散的扰动汇集为信号，并与示波器的曲线、Descriptor 的几何表达产生联系。</li>
 </ul>
-<p><a href="nature/spider-web.html">子设计文档：蜘蛛与蛛网</a></p>
+<p><a href="spider-web.html">子设计文档：蜘蛛与蛛网</a></p>
 <h2 id="section-6">人造之物：信息转化的载体 (Artifacts)</h2>
 <p>这些是玩家可以操作或观察的<strong>精密仪器</strong>，它们负责从自然的“噪声”中提取并固化出有序的信息。</p>
 <h3 id="section-7"><strong>Enigma (密码核心)</strong></h3>
@@ -41,7 +41,7 @@
 <li><strong>功能逻辑</strong>：系统的黑盒映射器。在初始化时随机生成一套“能量-信息”对照表。它决定了某种特定的波动模式对应哪一个字符或像素图案。</li>
 <li><strong>地位</strong>：它是整个转化过程的规则制定者。</li>
 </ul>
-<p><a href="artifacts/enigma.html">子设计文档：Enigma · 密码核心</a></p>
+<p><a href="enigma.html">子设计文档：Enigma · 密码核心</a></p>
 <h3 id="section-8"><strong>Dream Catcher (捕梦网)</strong></h3>
 <ul>
 <li><strong>功能逻辑</strong>：能量传感器。它是一个可移动的交互区域（如圆框或网格），负责捕获经过其范围内的自然元素数据（如蝴蝶的速度、雨滴的频率）。</li>
@@ -51,21 +51,21 @@
 <li><strong>功能逻辑</strong>：波形可视化。利用 <strong>Lissajous 曲线</strong> 公式，将捕获到的自然参数映射为 <i>x</i> 和 <i>y</i> 轴的运动。</li>
 <li><strong>公式</strong>：<code>x = A sin(at + δ), y = B sin(bt)</code> 。它能将无序的跳动转化为规则的几何路径。 <strong>Lissajous curve</strong> <a href="https://en.wikipedia.org/wiki/Lissajous_curve">https://en.wikipedia.org/wiki/Lissajous_curve</a></li>
 </ul>
-<p><a href="artifacts/oscilloscope.html">子设计文档：示波器</a></p>
+<p><a href="oscilloscope.html">子设计文档：示波器</a></p>
 <h3 id="section-10"><strong>Descriptor (描述符)</strong></h3>
 <ul>
 <li><strong>功能逻辑</strong>：模式识别与投影。当示波器生成的 Lissajous 曲线达到某种对称或闭合状态时，Descriptor 会将其定义为一个具体的像素图标（如：眼睛、心形、抽象符号）。</li>
 </ul>
-<p><a href="artifacts/descriptor.html">子设计文档：Descriptor · 描述符</a></p>
+<p><a href="descriptor.html">子设计文档：Descriptor · 描述符</a></p>
 <h3 id="section-11"><strong>Translator (翻译器)</strong></h3>
 <ul>
 <li><strong>功能逻辑</strong>：语义输出。将 Enigma 核心解码后的数据最终转化为具体的像素文字。文字是可视化的、有重量的，不仅仅是代码，更是自然能量的“遗言”。</li>
 </ul>
-<p><a href="artifacts/translator.html">子设计文档：Translator · 翻译器</a></p>
+<p><a href="translator.html">子设计文档：Translator · 翻译器</a></p>
 <h3 id="section-12"><strong>Energy Transmitter (能量传输装置)</strong></h3>
 <ul>
 <li><strong>功能逻辑</strong>：流动的连接。在视觉上表现为连接“自然”与“仪器”的脉冲导线，展示能量从采集到解码的物理流动路径。</li>
 </ul>
-<p><a href="artifacts/energy-transmitter.html">子设计文档：Energy Transmitter · 能量传输装置</a></p>
+<p><a href="energy-transmitter.html">子设计文档：Energy Transmitter · 能量传输装置</a></p>
 <hr/>
 </article></div></main><footer><span>INTERACTION LAB / 能量 · 信息 · 随机</span><span>离线图文档案 / 设计提案不代表已实现功能</span></footer></body></html>

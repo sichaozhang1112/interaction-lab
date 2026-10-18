@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Energy Transmitter · 能量传输装置 · Interaction Lab</title><link rel="stylesheet" href="styles/editorial.css"></head>
+<body>
+<header><a class="brand" href="index.html">Interaction Lab</a><nav aria-label="文档导航"><a href="index.html">目录</a><a href="main-design-doc.html">主设计文档</a><a href="technical-selection.html">技术选型</a></nav></header>
+<main><section class="masthead"><p class="eyebrow"><a href="main-design-doc.html#section-12">人造之物</a> / 子设计文档</p><h1>Energy Transmitter · 能量传输装置</h1></section>
+<div class="layout"><aside aria-label="本页目录"><span>CONTENTS / 本页</span><a href="#concept">概念</a><a href="#behavior">现有行为</a><a href="#representation">数据与表现</a><a href="#boundaries">当前边界</a><a href="#evidence">代码与验证入口</a></aside><article>
+<p class="source">依据当前 Python / Pyxel 原型源码整理。实现描述与未来设计设想分开记录，不代表三维版本已经实现。</p>
+
+<h2 id="concept">概念</h2><p>能量传输装置把沿路径推进的输入表现为一系列椭圆环的扩张与收缩。当前实现关注信号经过空间的视觉节奏，不是守恒的物理能量传播模型。</p>
+<h2 id="behavior">现有行为</h2><ol class="steps"><li>路径点采样</li><li>沿路径放置能量环</li><li>输入加入传播队列</li><li>逐次更新传到下一环</li><li>能量环依序响应目标</li><li>队列结束后回落至零</li></ol><p>路径按累计距离约 5 像素进行降采样，并保留末端。每个环垂直于局部路径方向，长短轴比例为 1 : 0.3，容量沿路径按正弦变化。</p><p>每个输入在一次更新中传给下一个环，每个环独立维护目标能量队列。默认环更新比例为 0.5，按全局帧计数每两帧调整一个单位；队列处理完后回落到零。</p>
+<h2 id="representation">演示输入</h2><p>视觉演示创建五条圆形路径与三条直线路径。字母键 A–Z 映射为 1–26，数字键 0–9 映射为 27–36，并同时注入所有路径。</p><p>这个键盘映射直接写在演示类里，没有调用 Enigma。它与 Enigma 默认数字排列不同，更不等于带种子的 Enigma 映射。</p>
+<h2 id="boundaries">当前边界</h2><ul><li>传递按环索引逐次推进，不按真实距离和时间求解波速。</li><li>能量环的缩放及回落是视觉规则，不代表物理衰减或能量守恒。</li><li>空路径会在读取首点时失败；单点路径的方向向量为零，没有明确的有效切线处理。</li><li>当前没有自然对象到仪器的自动接线或数据路由。</li></ul>
+<h2 id="evidence">代码与验证入口</h2><p><code>EnergyTransmitterUnittest</code> 已注册；同文件的 <code>EnergyRingUnittest</code> 已实现，但独立入口被注释。现有 pytest 没有覆盖目标队列、传播顺序和路径边界。本页来自源码核对，未运行视觉演示。</p>
+<p>源码：<a href="../archive/pyxel/src/artifacts/energy_transmitter.py">artifacts/energy_transmitter.py</a> · <a href="../archive/pyxel/src/unittest.py">视觉测试入口</a></p>
+<p><a href="main-design-doc.html#section-12">返回主设计文档对应条目</a></p>
+</article></div></main><footer><span>INTERACTION LAB / 能量 · 信息 · 随机</span><span>原型实现 / 子设计文档</span></footer>
+</body></html>

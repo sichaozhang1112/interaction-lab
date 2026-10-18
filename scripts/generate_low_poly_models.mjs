@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const output = fileURLToPath(new URL('../assets/models/', import.meta.url));
+const output = fileURLToPath(new URL('../assets/explorations/low-poly-models/', import.meta.url));
 mkdirSync(output, { recursive: true });
 let seed = 581;
 const random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);

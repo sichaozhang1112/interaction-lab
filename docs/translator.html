@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Translator · 翻译器 · Interaction Lab</title><link rel="stylesheet" href="styles/editorial.css"></head>
+<body>
+<header><a class="brand" href="index.html">Interaction Lab</a><nav aria-label="文档导航"><a href="index.html">目录</a><a href="main-design-doc.html">主设计文档</a><a href="technical-selection.html">技术选型</a></nav></header>
+<main><section class="masthead"><p class="eyebrow"><a href="main-design-doc.html#section-11">人造之物</a> / 子设计文档</p><h1>Translator · 翻译器</h1></section>
+<div class="layout"><aside aria-label="本页目录"><span>CONTENTS / 本页</span><a href="#concept">概念</a><a href="#behavior">现有行为</a><a href="#representation">数据与表现</a><a href="#boundaries">当前边界</a><a href="#evidence">代码与验证入口</a></aside><article>
+<p class="source">依据当前 Python / Pyxel 原型源码整理。实现描述与未来设计设想分开记录，不代表三维版本已经实现。</p>
+
+<h2 id="concept">概念</h2><p>Translator 在文字与几何字形之间提供转换接口。这里的“翻译”是编码与视觉表达，不是自然语言翻译，也不是根据自然信号创作文字。</p>
+<h2 id="behavior">现有行为</h2><p>输入文字被包装成 Word，每个可编码字符经 Enigma 变为二维整数向量。字符支持范围由 Enigma 决定：英文字母与数字，小写字母按大写编码；不能编码的字符会被跳过并记录警告。</p><p>Translator 支持单个文字与列表转换。反向接口返回 Word 保存的原始文字，不会从几何图形重新识别字符。因此，被跳过的标点和空格仍可能出现在返回的原文中。</p>
+<h2 id="representation">几何字形</h2><p>向量的两个分量分别乘以 π/6，形成从字符中心发出的两条线段，默认使用红、绿两色。多个字符水平排列，可设置左侧位置或整词中心；尺寸保存为浮点数。</p><p>若相邻字符的中心或线段端点重合，绘制圆圈作标记。这里只比较相邻字符的三个关键点，并非一般线段交点检测。</p>
+<h2 id="boundaries">当前边界</h2><ul><li>没有中文编码、自动换行或复杂文本排版。</li><li>没有从自然数据到语义文字的自动生成链路。</li><li>字形依赖共享的 Enigma 映射；默认映射固定，传入种子时才进行可重复的打乱。</li></ul>
+<h2 id="evidence">代码与验证入口</h2><p><code>TranslatorUnittest</code> 已实现，每次绘制生成 15 行随机文字，但其独立入口当前在 <code>src/unittest.py</code> 中被注释。Translator 仍被菜单、示波器按钮等组件使用。</p><p>现有 Descriptor 测试间接使用 Translator；没有专门验证字形布局、字符丢弃与反向返回行为的 pytest。本页未运行独立视觉演示。</p>
+<p>源码：<a href="../archive/pyxel/src/artifacts/translator.py">artifacts/translator.py</a> · <a href="../archive/pyxel/src/unittest.py">视觉测试入口</a></p>
+<p><a href="main-design-doc.html#section-11">返回主设计文档对应条目</a></p>
+</article></div></main><footer><span>INTERACTION LAB / 能量 · 信息 · 随机</span><span>原型实现 / 子设计文档</span></footer>
+</body></html>
