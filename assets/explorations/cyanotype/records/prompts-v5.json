@@ -1,0 +1,6 @@
+{
+  "method": "built-in image_gen",
+  "inputs": ["../photo-damage/drops-round-v4.png", "../landscapes/cloud-review-e.png"],
+  "output": "../photo-damage/drops-round-v5.png",
+  "prompt": "Use case: precise-object-edit. Image 1 is the edit target: blue photograph with three circular bleached stains and diffuse blue halos. Image 2 is the ORIGINAL undamaged photograph, use it to restore underlying details. Change ONLY the opacity of the interiors of the three stains in image 1. Instead of opaque white centers, make the centers translucent milky pale blue, approximately 55 percent white wash and 45 percent original photographic image visible. Underlying flower stems, petals, houses, horizon and cloud detail must remain distinctly visible THROUGH each stain, although faded and low contrast. There should be NO blank pure-white patch anywhere inside the stains. Preserve exactly three stain positions, diameters, broad softly diffused feathered edges and faint darker blue outer pigment halos from image 1. Keep the rest of the photograph entirely unchanged: sky, clouds, field, composition, blue color. Flat chemical damage to photographic emulsion, not glass beads or lens bokeh, no highlights or refraction. Do not make a transparent-background PNG; transparency is visible photo detail through the pale stains."
+}

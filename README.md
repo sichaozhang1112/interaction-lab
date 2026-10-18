@@ -1,146 +1,61 @@
 # InteractionLab
 
-InteractionLab 是一个基于 Pyxel 的「能量—信息—随机」交互实验：
-自然系统持续产生高熵输入（Nature），人造装置负责采样、可视化、识别与翻译（Artifacts），最终在交互场景中形成可观察、可操控、可输出的数字诗性体验。
+自然形态、信息装置与交互场景的视觉实验。当前采用 TypeScript、Three.js 和 Vite；Pyxel 原型已归档，不再作为开发入口。
 
----
+项目目前处于前期探索阶段，尚无成品。已有场景、模型和效果图用于验证设计方向，不代表正式游戏实现。
 
-## 1) 项目概念与设计主轴
+## 目录
 
-项目叙事采用三段式结构：
+- `docs/`：设计文档，文档在第一层；`styles/` 仅存页面样式。
+- `explorations/rainforest/`：当前 Three.js 项目，包含森林、树木几何、生长与蓝晒实验。
+- `explorations/low-poly-models/`：早期低多边形样件预览页面。
+- `assets/explorations/`：所有前期探索素材，暂无成品资产。
+- `scripts/`：模型生成等辅助脚本。
+- `archive/pyxel/`：历史 Python / Pyxel 源代码、测试和运行脚本，仅作参考。
 
-1. **Nature（自然元素）**：提供不可预测但可采样的动态能量。
-2. **Artifacts（人造装置）**：把噪声转为结构、把结构转为语义。
-3. **Core Interaction Scenes（核心交互场景）**：在玩家操作下完成能量到信息的闭环。
-
-代码结构映射：
-
-- **自然层**：`src/nature/`
-- **装置层**：`src/artifacts/`
-- **交互与渲染层**：`src/ux/`、`src/main.py`、`src/unittest.py`
-- **脚本与自动化入口**：`scripts/run_visual_test.py`、`tests/`
-
----
-
-## 2) Nature：原始能量输入
-
-> 关键词：混沌、涌现、递归、生长
-
-- **Rain / Water（雨落与涟漪）**
-  - 离散随机脉冲输入；雨滴触发局部响应并扩散衰减。
-  - 设计来源：[主设计文档](docs/main-design-doc.html)
-- **Wave（巨浪）**
-  - 连续简谐背景能量，作为系统基底节奏。
-  - 设计来源：[主设计文档](docs/main-design-doc.html)
-- **Butterfly（蝴蝶群）**
-  - 基于 Boids 的群体涌现行为。
-  - 当前实现入口：`src/nature/butterfly.py`
-- **Tree / Branches（分形树）**
-  - L-system 风格的递归几何生长与分叉。
-  - 设计来源：[主设计文档](docs/main-design-doc.html)
-
-> 说明：README 对 Nature 的定义以主设计文档为准；具体代码实现进度可通过 `src/unittest.py` 与视觉测试脚本查看。
-
----
-
-## 3) Artifacts：信息转化装置
-
-> 关键词：采样、映射、识别、翻译、传输
-
-- **Enigma（密码核心）**：随机映射与解码规则核心
-  - `src/artifacts/enigma.py`
-- **Dream Catcher（捕梦网）**：交互捕获区域（概念装置，场景中体现）
-  - 关联入口：`src/ux/`、`src/unittest.py`
-- **Oscilloscope（示波器）**：波形/参数可视化（Lissajous 相关）
-  - `src/artifacts/oscilloscope.py`
-- **Descriptor（描述符）**：模式识别与投影
-  - `src/artifacts/descriptor.py`
-- **Translator（翻译器）**：语义输出（像素文字）
-  - `src/artifacts/translator.py`
-- **Energy Transmitter（能量传输装置）**：自然与装置之间的可视连接
-  - `src/artifacts/energy_transmitter.py`
-
----
-
-## 4) Core Interaction Scenes：三个核心交互场景
-
-### A. 分形共鸣（Fractal Resonance）
-
-- **Nature**：分形树（Tree / Branches）
-- **Artifacts**：Oscilloscope + Energy Transmitter
-- **交互目标**：调节参数达成谐振，从杂乱波形进入封闭结构并触发信息输出
-- **实现入口路径**：
-  - `src/artifacts/oscilloscope.py`
-  - `src/artifacts/energy_transmitter.py`
-  - `src/unittest.py`
-
-### B. 混沌捕捉（Chaos Capture）
-
-- **Nature**：Butterfly（Boids 群体）
-- **Artifacts**：Dream Catcher + Enigma Core
-- **交互目标**：在捕获范围内采样速度向量并解码为序列化信息
-- **实现入口路径**：
-  - `src/nature/butterfly.py`
-  - `src/artifacts/enigma.py`
-  - `src/unittest.py`
-
-### C. 循环之雨（The Cycle of Rain）
-
-- **Nature**：Rain & Ripple + Wave
-- **Artifacts**：Descriptor（设计文档中含 Signal Converter 概念）
-- **交互目标**：将时空采样信号转为可存档的几何特征码
-- **实现入口路径**：
-  - `src/artifacts/descriptor.py`
-  - `src/unittest.py`
-  - 设计参考：[主设计文档](docs/main-design-doc.html)
-
----
-
-## 5) 运行与验证命令
-
-### 环境准备（Python 3.10+）
+## 运行当前项目
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+cd explorations/rainforest
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5189
 ```
 
-### 运行主程序
+树木场景：<http://127.0.0.1:5189/cyanotype.html>；森林场景：<http://127.0.0.1:5189/>。若端口已占用，请使用启动日志提供的地址，验证时同步设置 `TREE_URL`。
+
+以上命令均在 `explorations/rainforest/` 执行；仓库根目录没有 npm 项目。环境版本应满足该项目锁定的 Vite 和 TypeScript 依赖要求。
+
+## 验证
 
 ```bash
-python3 src/main.py
+npm run build
+npx prettier --check ../../README.md ../../AGENTS.md
+npx esbuild tests/growing-tree.test.ts --bundle --platform=node --format=esm --outfile=/tmp/interaction-lab-growing-tree-test.mjs
+node /tmp/interaction-lab-growing-tree-test.mjs
+TREE_URL=http://127.0.0.1:5189/cyanotype.html node tests/cyanotype-browser.cjs
 ```
 
-### 运行视觉测试总入口
+构建包含 TypeScript 检查。浏览器测试需先启动服务器，并提供 Playwright、pngjs 和 Chrome；这些工具目前不在项目依赖清单内，可用 `NODE_PATH` 指定已有模块目录。几何测试使用 Vite 依赖树中的 esbuild。修改代码时，对实际变更文件运行 Prettier 检查。
 
-```bash
-python3 src/unittest.py
-```
+更详细的实验记录见 [场景说明](explorations/rainforest/README.md)。
 
-### 运行单个视觉测试（CLI）
+设计文档入口：[目录](docs/index.html)、[美术方向](docs/art-direction.html)。
 
-```bash
-python3 scripts/run_visual_test.py --class artifacts.translator.TranslatorUnittest
-```
+## 前期探索素材分类
 
-可选参数：`--width`、`--height`、`--seed`
+- `art-references/`：艺术家作品、跨风格参考和早期美术方向。
+- `cyanotype/`：蓝晒探索，分为场景 `landscapes/`、单色变化 `color-variants/`、照片损伤 `photo-damage/`、手写 `handwriting/`、植物 `botanical/` 和生成记录 `records/`；`vendor/` 保留相关工具许可。
+- `tree-generation/`：树形生成方法参考、树皮实验和树模型截图。
+- `rainforest/`：森林与植物构图探索；`visual-studies/` 存概念图与提示词记录，`screenshots/` 存验证截图，`runtime/` 存演示运行素材（模型、绘画分层、配色参考、蓝晒树皮及工具许可）。
+- `low-poly-models/`：早期低多边形树和蝴蝶样件，预览页在 `explorations/low-poly-models/`。
+- `early-concepts/`：早期整体场景、树与蝴蝶概念素材。
 
-### 运行 pytest 回归
+以上目录均位于 `assets/explorations/`。实验代码与可运行页面放在根目录 `explorations/`，不与素材或正式文档混放。Vite 从集中素材目录提供静态资源，构建时复制到产物中；不需要维护重复素材。
 
-```bash
-pytest -q
-```
+## 整理约定
 
----
-
-## 6) 开发约定（简洁版）
-
-- 保持 **Pyxel 场景薄、纯逻辑厚**：把可测试逻辑下沉到 `src/utils/` 或 artifacts 内部纯函数。
-- 新增/修改视觉组件时，优先补充或复用 `*Unittest` 场景，并可通过 `scripts/run_visual_test.py` 单独验证。
-- 代码提交前至少执行：
-  - `black src`
-  - `isort src`
-  - `pytest -q`
-- 文档入口：[HTML 图文文档](docs/index.html)。
-- 文档叙事以 `docs/main-design-doc.html` 为设计真源，README 负责对外映射「概念 ↔ 代码入口 ↔ 运行命令」。
+- 设计文档放在 `docs/` 第一层；图片、模型和实验页面不放入 docs。
+- 新素材按探索方向放入 `assets/explorations/`，随素材保留来源、许可和生成记录。
+- 运行素材目录为 `assets/explorations/rainforest/runtime/`，由 Vite 的 `publicDir` 映射；URL 如 `/models/`、`/cyanotype/` 保持不变。
+- 移动文件时同步检查文档链接、图片、锚点、代码加载路径及模型导出路径。
+- `node_modules/`、`dist/` 和本地缓存不是源文件，不提交。旧 Pyxel 归档不随日常实验开发改动。
