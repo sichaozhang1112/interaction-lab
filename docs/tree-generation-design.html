@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="蓝晒树木的三维生成设计：树形、分叉连接、树皮凹凸、生长与图文参考。"
+    />
+    <title>蓝晒树木生成设计 · Interaction Lab</title>
+    <link rel="stylesheet" href="assets/editorial.css" />
+    <link rel="stylesheet" href="assets/tree-design.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="index.html">Interaction Lab</a>
+      <nav aria-label="文档导航">
+        <a href="index.html">目录</a
+        ><a href="art-direction.html">美术风格探索</a
+        ><a href="tree-generation-design.html" aria-current="page"
+          >树木生成设计</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section class="masthead">
+        <div class="eyebrow">DESIGN / 04 / 2026-10-09</div>
+        <h1>蓝晒树木生成设计</h1>
+        <p class="lead">
+          固定仰视镜头下，生成有自然枝干、树皮凹凸和可控生长的三维树。
+        </p>
+        <p class="source">
+          状态：待验证方案。现有原型已实现网格生长，但树形与材质未通过视觉评审。下文不代表已完成的效果。
+        </p>
+      </section>
+      <div class="layout">
+        <aside aria-label="本页目录">
+          <span>CONTENTS / 本页</span>
+          <a href="#comparison">01 目标与差距</a><a href="#shape">02 树形生成</a
+          ><a href="#junction">03 分叉与表面</a><a href="#bark">04 树皮材质</a
+          ><a href="#growth">05 生长系统</a><a href="#delivery">06 实现与验收</a
+          ><a href="#sources">07 来源与图片</a>
+        </aside>
+        <article>
+          <h2 id="comparison">01 目标与差距</h2>
+          <div class="comparison">
+            <figure>
+              <a href="assets/memory-studies/tree.png"
+                ><img
+                  src="assets/memory-studies/tree.png"
+                  alt="目标效果图：近处粗壮树干向远处弯曲，细枝成簇向四周展开"
+              /></a>
+              <figcaption>
+                <strong>A / 目标效果图</strong
+                >项目此前生成的蓝晒探索图。用作构图与质感目标，不作为真实树种或植物结构的证据。
+              </figcaption>
+            </figure>
+            <figure>
+              <a href="assets/tree-design/current-prototype.png"
+                ><img
+                  src="assets/tree-design/current-prototype.png"
+                  alt="当前三维原型：重复分叉、尖锥状粗枝和颜色斑点"
+              /></a>
+              <figcaption>
+                <strong>B / 当前原型</strong
+                >用户评审截图。已验证生长逻辑，但管状枝干、重复分叉与平面斑点不满足目标。
+              </figcaption>
+            </figure>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>观察项</th>
+                <th>效果图特征</th>
+                <th>需要改变</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>镜头与主干</td>
+                <td>贴近主干仰望，近粗远细，树冠延伸出画面</td>
+                <td>
+                  先锁定镜头，再确定主干走向；不以完整展示整棵树为构图目标
+                </td>
+              </tr>
+              <tr>
+                <td>大枝</td>
+                <td>弯曲、局部扭转，粗细变化不均，前后遮挡明确</td>
+                <td>主干与关键大枝单独造型，避免等距分叉和快速收尖</td>
+              </tr>
+              <tr>
+                <td>细枝</td>
+                <td>有成簇密度和空隙，不同区域方向不同</td>
+                <td>按树冠空间生成，避免复制相同分叉节奏</td>
+              </tr>
+              <tr>
+                <td>表面</td>
+                <td>块状起伏、裂缝和沿树干延伸的纹理</td>
+                <td>几何与法线共同形成体积，颜色不承担全部细节</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="decision">
+            <strong>设计选择：</strong
+            >人工控制主干骨架，算法补充细枝；先做中性灰模与树皮近景，再加入蓝晒转换。提高枝条数量本身不是验收指标。
+          </p>
+
+          <h2 id="shape">02 树形生成</h2>
+          <h3>主干和大枝：人工约束，程序化细化</h3>
+          <figure class="reference">
+            <a href="assets/tree-design/speedtree-workflow.jpg"
+              ><img
+                src="assets/tree-design/speedtree-workflow.jpg"
+                alt="SpeedTree 官方流程图：Tree、Trunk、Boughs、Branches 与叶片的生成层级"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              SpeedTree
+              官方建模流程图。展示从主干到大枝、细枝的层级；不是我们的模型，也不是焊接效果对照图。<a
+                href="https://docs9.speedtree.com/modeler/doku.php?id=kcmodelingapproach"
+                >原文与图片来源</a
+              >。
+            </figcaption>
+          </figure>
+          <p>
+            SpeedTree
+            将程序化建模与手工编辑结合。对本项目，建议先定义主干及少量关键大枝的三维引导曲线，并从固定相机检查投影轮廓；随机变化只作用于允许变化的范围，不能冲掉已经确认的姿态。
+          </p>
+          <p>
+            曲线之外还需要半径曲线、截面形状与扭转量。主干保持承重感，大枝逐渐变细；不能把每根枝条都简化成从粗圆柱迅速收束到尖点。
+          </p>
+
+          <h3>细枝：空间占据算法</h3>
+          <div class="reference-row">
+            <figure>
+              <a href="assets/tree-design/space-colonization.png"
+                ><img
+                  src="assets/tree-design/space-colonization.png"
+                  alt="空间占据算法图1：树冠吸引点、骨架延伸、节点处理和最终表面"
+                  loading="lazy"
+              /></a>
+              <figcaption>
+                Runions、Lane、Prusinkiewicz，2007，Figure 1，PDF 第 2
+                页图像区域。<a
+                  href="https://algorithmicbotany.org/papers/colonization.egwnp2007.html"
+                  >论文与完整图注</a
+                >。
+              </figcaption>
+            </figure>
+            <div>
+              <p>
+                图中 a–c 展示吸引点与骨架延伸，d–f 展示骨架处理，g 为表面构建，h
+                为添加植物器官。
+              </p>
+              <p>
+                <strong>项目用法：</strong
+                >围绕已确认的大枝布置多个不均匀的树冠区域。枝梢向附近尚未占据的空间延伸，到达后移除对应吸引点，形成有空隙和密度变化的细枝群。
+              </p>
+              <p>
+                <strong>边界：</strong
+                >空间占据不自动保证目标构图，也不等同于完整的植物生理模拟。树冠约束、最小间距和分叉角度仍需调试。
+              </p>
+            </div>
+          </div>
+          <h3>现成实现：EZ-Tree</h3>
+          <p>
+            <a href="https://github.com/dgreenheck/ez-tree">EZ-Tree</a> 是
+            JavaScript / Three.js
+            的程序化树生成器，可参考其分枝参数、网格与树皮材质组织；也有<a
+              href="https://eztree.dev"
+              >在线编辑器</a
+            >。本项目暂不直接采用默认树形。接入前要确认能否保留枝条拓扑和出生信息；导出静态
+            GLB 不等于获得持续生长能力。
+          </p>
+
+          <h2 id="junction">03 分叉与表面</h2>
+          <p>
+            当前原型把独立管状网格插在一起。下一版需要处理子枝根部的扩展、父枝局部形状以及连接区域的法线连续性。SpeedTree
+            的
+            <a
+              href="https://docs8.speedtree.com/modeler/doku.php?id=branch_generator"
+              >Welding</a
+            >
+            提供了将分枝融合到父枝的参考做法。
+          </p>
+          <ol class="pipeline" aria-label="拟采用的表面构建流程">
+            <li><b>骨架</b><span>中心线与半径</span></li>
+            <li><b>截面</b><span>非正圆与缓慢扭转</span></li>
+            <li><b>分叉</b><span>扩展根部与过渡面</span></li>
+            <li><b>表面</b><span>沟槽、法线与 UV</span></li>
+          </ol>
+          <p class="source">上图为项目拟定流程，不是外部算法原图。</p>
+          <p>
+            先做一个主干加两根子枝的局部样件，验证连接，再扩展到整树。近景主干采用连续过渡面；远处细枝可以使用简化连接。生长期间，过渡区域也要随父子枝粗细更新，避免裂缝和突然出现的鼓包。
+          </p>
+
+          <h2 id="bark">04 树皮材质</h2>
+          <p>
+            下面三张图来自同一套
+            <a href="https://polyhaven.com/a/bark_platanus">Bark Platanus</a>
+            材质。它们分别记录颜色、表面方向和高度。这里只用来说明材质分工，不据此认定目标树种，也不把这套树皮直接作为最终选择。
+          </p>
+          <div class="material-grid">
+            <figure>
+              <a href="assets/tree-design/bark-color.jpg"
+                ><img
+                  src="assets/tree-design/bark-color.jpg"
+                  alt="Bark Platanus 树皮颜色贴图"
+                  loading="lazy"
+              /></a>
+              <figcaption>
+                <strong>颜色 / Diffuse</strong
+                >表面色差。不能改变轮廓或产生真实凸起。
+              </figcaption>
+            </figure>
+            <figure>
+              <a href="assets/tree-design/bark-normal.jpg"
+                ><img
+                  src="assets/tree-design/bark-normal.jpg"
+                  alt="同一树皮的紫蓝色法线贴图"
+                  loading="lazy"
+              /></a>
+              <figcaption>
+                <strong>法线 / Normal</strong
+                >改变细节受光。适合细裂纹，不改变几何外形。
+              </figcaption>
+            </figure>
+            <figure>
+              <a href="assets/tree-design/bark-height.jpg"
+                ><img
+                  src="assets/tree-design/bark-height.jpg"
+                  alt="同一树皮的灰度高度贴图"
+                  loading="lazy"
+              /></a>
+              <figcaption>
+                <strong>高度 / Displacement</strong
+                >可驱动顶点位移。效果受网格密度限制。
+              </figcaption>
+            </figure>
+          </div>
+          <p class="source">
+            素材：Dimitrios Savva / Poly
+            Haven，CC0。展示原始贴图全幅；并非本项目渲染。贴图作用参见
+            <a href="https://threejs.org/docs/pages/MeshStandardMaterial.html"
+              >Three.js 材质文档</a
+            >。
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>尺度</th>
+                <th>拟采用方式</th>
+                <th>检查内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>大形</td>
+                <td>不规则截面、几何隆起与沟槽</td>
+                <td>灰模中也能看到起伏，轮廓不是平滑圆管</td>
+              </tr>
+              <tr>
+                <td>中小细节</td>
+                <td>匹配的高度与法线贴图，沿枝干展开 UV</td>
+                <td>侧光下有裂缝层次；连接处无明显接缝或拉伸</td>
+              </tr>
+              <tr>
+                <td>印相</td>
+                <td>在结构明暗之后做蓝白映射与纸面颗粒</td>
+                <td>保留凹凸，不压成纯白剪影，也不变成迷彩斑点</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            近景主干优先分配几何细节，远枝降低细分。高度贴图需配合法线或重算法线；让纹理固定在枝条的生长坐标上，避免拉长时树皮游动。生产用高度数据应保留足够精度，本文
+            JPG 仅供展示。
+          </p>
+
+          <h2 id="growth">05 生长系统</h2>
+          <figure class="reference">
+            <a href="assets/tree-design/self-organizing-trees.png"
+              ><img
+                src="assets/tree-design/self-organizing-trees.png"
+                alt="自组织树木论文图1：使用该方法生成的树木景观"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              Pałubicki 等，2009，Figure
+              1：自组织树木的合成景观，非照片、非本项目效果。<a
+                href="https://algorithmicbotany.org/papers/selforg.sig2009.html"
+                >论文来源</a
+              >。
+            </figcaption>
+          </figure>
+          <p>
+            该研究用芽与枝条对光照或空间的竞争，以及内部信号机制生成树形，并展示生长动画。这是后续“环境影响生长”的参考，不是下一版必须一次实现的完整系统。
+          </p>
+          <h3>两阶段实现</h3>
+          <ul>
+            <li>
+              <strong>视觉验证：</strong
+              >预先确定骨架，按出生时序延伸与增粗。暂停、回放和固定随机种子用于比较同一棵树。
+            </li>
+            <li>
+              <strong>持续生长：</strong
+              >保留活跃芽点，在运行中追加节点；新增节点不重新随机生成旧枝。达到预算时进入休眠或采用细节简化，不能承诺无限网格。
+            </li>
+          </ul>
+          <p>
+            枝条数据至少保留
+            <code>id</code
+            >、<code>parentId</code>、连接位置、中心线、半径、出生时间和芽点状态。渲染网格与这些数据分离，方便更换表面算法而不丢掉生长逻辑。
+          </p>
+          <p class="decision">
+            <strong>固定视角约束：</strong
+            >只有手动拖动才小幅调整镜头；不加自动摆动、图片回弹或持续漂移。树木变化来自生长，不来自整张画面变形。
+          </p>
+
+          <h2 id="delivery">06 实现与验收</h2>
+          <p>
+            先确认成熟树的形状和表面，再接回生长。每一步单独评审，不用蓝晒颜色掩盖灰模问题。
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>阶段</th>
+                <th>交付</th>
+                <th>通过条件</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1 灰模</td>
+                <td>固定仰视镜头；主干、大枝、细枝轮廓</td>
+                <td>近粗远细、方向和留白接近目标；无规则梳齿状分叉</td>
+              </tr>
+              <tr>
+                <td>2 局部样件</td>
+                <td>主干近景与一个 Y 形分叉；侧光检查</td>
+                <td>轮廓有起伏；分叉连续；纹理方向与尺度一致</td>
+              </tr>
+              <tr>
+                <td>3 蓝晒</td>
+                <td>同一模型的灰模、自然受光与蓝晒对照</td>
+                <td>表面体积仍可读；细枝不糊成块；纸面颗粒不替代树皮</td>
+              </tr>
+              <tr>
+                <td>4 生长</td>
+                <td>多个阶段截图与连续动画</td>
+                <td>
+                  子枝不悬空；分叉不裂开；树皮不滑动；新增枝不导致旧枝跳变
+                </td>
+              </tr>
+              <tr>
+                <td>5 运行预算</td>
+                <td>桌面与实体手机的帧时、顶点数、绘制调用测量</td>
+                <td>根据实测制定预算；远枝可简化，近景主干不牺牲到光滑管状</td>
+              </tr>
+            </tbody>
+          </table>
+          <h3>实现边界</h3>
+          <p>
+            沿用 Three.js 场景，替换当前规则分枝与颜色噪声材质。SpeedTree
+            用于方法参考，不假设已购买或接入；EZ-Tree
+            先做适配评估。若主干造型无法稳定达到目标，可在 Blender
+            中制作关键骨架或表面样件，但导入时仍须保留生长所需数据。
+          </p>
+          <p>
+            单张效果图不能唯一恢复完整三维结构。固定视角允许优先匹配可见部分，但仍需要为小幅镜头调整建立合理深度。最终采用的树皮类型、近景细分量和分叉网格方式，待灰模与局部样件评审后确定。
+          </p>
+
+          <h2 id="sources">07 来源与图片</h2>
+          <p>
+            外部图像用于研究与设计评审，不是游戏交付资产。论文与 SpeedTree
+            图像版权归原作者或权利人；公开发布或再分发时需另行核对适用权限。Poly
+            Haven 下载的材质资产采用 CC0，区别于其网站截图与示例渲染。
+          </p>
+          <ol class="sources">
+            <li>
+              <a href="art-direction.html#study-plants"
+                >项目美术文档：植物形态</a
+              >。目标图为此前生成的探索素材；当前版本截图来自本次用户评审。
+            </li>
+            <li>
+              <a
+                href="https://docs9.speedtree.com/modeler/doku.php?id=kcmodelingapproach"
+                >SpeedTree Modeling Approach</a
+              >。配图：<a
+                href="https://docs9.speedtree.com/modeler/lib/exe/fetch.php?media=approach_procedural.jpg"
+                >官方生成层级图</a
+              >。人工编辑与程序化工作流参考。
+            </li>
+            <li>
+              <a
+                href="https://docs8.speedtree.com/modeler/doku.php?id=branch_generator"
+                >SpeedTree Branch Generator</a
+              >。Welding、表面、位移与生长映射参考。
+            </li>
+            <li>
+              <a
+                href="https://algorithmicbotany.org/papers/colonization.egwnp2007.html"
+                >Modeling Trees with a Space Colonization Algorithm</a
+              >。Runions、Lane、Prusinkiewicz，2007。图取自作者公开 PDF 第 2 页
+              Figure 1，仅截取图像区域；Eurographics。
+            </li>
+            <li>
+              <a
+                href="https://algorithmicbotany.org/papers/selforg.sig2009.html"
+                >Self-organizing Tree Models for Image Synthesis</a
+              >。Pałubicki 等，2009，ACM TOG 28(3)。图取自作者公开 PDF 第 1 页
+              Figure 1，仅截取图像区域。
+            </li>
+            <li>
+              <a href="https://github.com/dgreenheck/ez-tree"
+                >EZ-Tree / Dan Greenheck</a
+              >。Three.js 实现参考；仓库标注
+              MIT，采用代码时保留许可并单独核查素材许可。
+            </li>
+            <li>
+              <a href="https://polyhaven.com/a/bark_platanus"
+                >Bark Platanus / Dimitrios Savva</a
+              >。三张图片为官方 1K JPG 颜色、OpenGL 法线与高度资产。<a
+                href="https://polyhaven.com/license"
+                >许可说明</a
+              >。
+            </li>
+            <li>
+              <a href="https://threejs.org/docs/pages/MeshStandardMaterial.html"
+                >Three.js MeshStandardMaterial</a
+              >。颜色、法线与位移功能的技术依据。
+            </li>
+          </ol>
+          <p class="source">
+            资料核对日期：2026-10-09。图片保存于
+            assets/tree-design；正文及配图可离线查看，外部参考链接需联网。
+          </p>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <span>INTERACTION LAB / TREE GENERATION</span
+      ><span>设计方案 / 待灰模与材质样件验证</span>
+    </footer>
+  </body>
+</html>

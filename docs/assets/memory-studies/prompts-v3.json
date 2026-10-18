@@ -1,0 +1,72 @@
+{
+  "method": "built-in image_gen",
+  "base": "cloud-review-e.png",
+  "prompts": [
+    {
+      "id": "houses-v3",
+      "prompt": "Use case: lighting-weather. Image 1 is scene/layout target, image 2 is approved photographic style and sky reference. Recreate image 1 as a real early-2000s CCD photograph toned monochrome Prussian blue, matching image 2's smooth photographic sky and gentle grain. Preserve image 1 landscape layout, buildings, trees, poles/wires or basketball court and hoop. COMPLETELY REMOVE the embossed wormlike botanical swirling texture from sky. Use a few natural irregular cumulus clouds with flat slightly gray bases and softly lit uneven tops, ordinary weather, real scattering and atmospheric perspective. No paper or canvas texture anywhere. Moderate optical clarity, no Gaussian blur, no dramatic fantasy clouds. Keep landscape 4:3. No text.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/houses-v2.png",
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png"
+      ]
+    },
+    {
+      "id": "clouds-v3",
+      "prompt": "Use case: lighting-weather. Image 1 is scene/layout target, image 2 is approved photographic style and sky reference. Recreate image 1 as a real early-2000s CCD photograph toned monochrome Prussian blue, matching image 2's smooth photographic sky and gentle grain. Preserve image 1 landscape layout, buildings, trees, poles/wires or basketball court and hoop. COMPLETELY REMOVE the embossed wormlike botanical swirling texture from sky. Use a few natural irregular cumulus clouds with flat slightly gray bases and softly lit uneven tops, ordinary weather, real scattering and atmospheric perspective. No paper or canvas texture anywhere. Moderate optical clarity, no Gaussian blur, no dramatic fantasy clouds. Keep landscape 4:3. No text.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/clouds-v2.png",
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png"
+      ]
+    },
+    {
+      "id": "moss-v3",
+      "prompt": "Use case: style-transfer. Change ONLY the monochrome ink hue in this photograph to muted moss green, white highlights. Keep identical photographic clouds, smooth sky, landscape, buildings, flowers, framing, focus and tonal structure. No patterned paper or canvas texture, no extra details, no text.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png"
+      ]
+    },
+    {
+      "id": "rose-v3",
+      "prompt": "Use case: style-transfer. Change ONLY the monochrome ink hue in this photograph to faded carmine rose, white highlights. Keep identical photographic clouds, smooth sky, landscape, buildings, flowers, framing, focus and tonal structure. No patterned paper or canvas texture, no extra details, no text.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png"
+      ]
+    },
+    {
+      "id": "violet-v3",
+      "prompt": "Use case: style-transfer. Change ONLY the monochrome ink hue in this photograph to muted violet ink, white highlights. Keep identical photographic clouds, smooth sky, landscape, buildings, flowers, framing, focus and tonal structure. No patterned paper or canvas texture, no extra details, no text.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png"
+      ]
+    },
+    {
+      "id": "drops-round-v3",
+      "prompt": "Use case: compositing. Image 1 is the edit target. Preserve photograph EXACTLY including smooth sky, natural clouds, blue tone, houses, flower field and framing, except the specified overlay. Do not add embossed patterns, paper texture or painterly grain. Add three separated regular circular liquid bleach marks of varied sizes across the lower half. Nearly white centers erase 95% of photo, subtle blue tide rings and lightly feathered edges, cover about 25% of image. Chemical bleaching of a flat photo, not glossy water drops.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png"
+      ]
+    },
+    {
+      "id": "drops-trails-v3",
+      "prompt": "Use case: compositing. Image 1 is the edit target. Preserve photograph EXACTLY including smooth sky, natural clouds, blue tone, houses, flower field and framing, except the specified overlay. Do not add embossed patterns, paper texture or painterly grain. Add three vertical liquid bleach trails entering from top, narrow straight stems ending in regular rounded teardrop bulbs near flower field. Nearly white exposed paper and 95% image loss, lightly feathered blue boundary. Cover about 25% of image. Flat photo chemical bleaching, not glass water beads.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png"
+      ]
+    },
+    {
+      "id": "drops-overlap-v3",
+      "prompt": "Use case: compositing. Image 1 is the edit target. Preserve photograph EXACTLY including smooth sky, natural clouds, blue tone, houses, flower field and framing, except the specified overlay. Do not add embossed patterns, paper texture or painterly grain. Add overlapping regular circular liquid bleach stains clustered across lower right, merging into a smooth scalloped patch. About 30% of image affected, nearly white centers, faint surviving plant images, thin pale blue rings. Flat photo chemically bleached, not glossy glass drops.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png"
+      ]
+    },
+    {
+      "id": "handwriting-v3",
+      "prompt": "Use case: compositing. Image 1 is the edit target. Preserve photograph EXACTLY including smooth sky, natural clouds, blue tone, houses, flower field and framing, except the specified overlay. Do not add embossed patterns, paper texture or painterly grain. Add small white connected slanted cursive annotation in open upper left sky: exactly 'Field study' on first line and 'No. 01' on second. Use second input only as penmanship style: antique botanical specimen handwriting, uneven stroke thickness, organic connected letterforms and slight baseline variation. Do not add other words. Modest size.",
+      "inputs": [
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/cloud-review-e.png",
+        "/Users/ganah/Documents/Projects/interaction-lab/docs/assets/memory-studies/handwriting-reference.png"
+      ]
+    }
+  ]
+}
