@@ -1,0 +1,6 @@
+{
+  "method": "built-in image_gen",
+  "input": "drops-round-v3.png",
+  "output": "drops-round-v4.png",
+  "prompt": "Use case: precise-object-edit. Edit supplied cyanotype photograph with three separated circular bleached liquid stains. Keep the photograph, sky and clouds, buildings, flower field, composition, blue palette, three stain locations and approximate core sizes unchanged. Change ONLY stain edges: replace their current relatively abrupt ragged/crystalline fringes with visibly BROAD soft liquid diffusion halos. White erased center transitions through milky translucent pale blue into original deep blue over a broad annulus about 20-30% of each circle radius. Underlying flowers remain partially visible through the outer halo and become progressively washed out toward the center. Include subtle irregular capillary bleeding, softly undulating circular contour, a faint diffuse darker blue pigment accumulation at the far outer rim, not a hard outlined ring. Actual wet photographic emulsion bleeding and ink dispersing into absorbent paper, not glowing orbs, not bokeh, not fog pasted on top. Keep circles separated and circular overall. No new stains or trails, no text, no overall photo blur, no repeating texture."
+}

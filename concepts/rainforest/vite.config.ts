@@ -66,7 +66,11 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
-      input: { rainforest: "index.html", tree: "tree.html" },
+      input: {
+        rainforest: "index.html",
+        tree: "tree.html",
+        cyanotype: "cyanotype.html",
+      },
       output: { manualChunks: { three: ["three"] } },
     },
   },

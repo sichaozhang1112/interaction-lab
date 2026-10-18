@@ -1,0 +1,77 @@
+{
+  "date": "2026-10-09",
+  "method": "built-in image_gen",
+  "referenceDirectory": "../art-direction",
+  "assets": [
+    {
+      "id": "flower",
+      "file": "flower.png",
+      "prompt": "Use case: style-transfer. Create a NEW landscape background study using the attached prior cyanotype image ONLY as a texture and memory-mood reference. Make one full-bleed horizontal 4:3 photographic image, no panels. Scene: a very ordinary sprawling field of small cosmos and wildflowers on the outskirts of a town, a low distant tree line and a tiny unremarkable house, expansive cloud-filled summer sky. View at human eye level, casually framed, like an early-2000s family miniDV still or inexpensive CCD camera memory. Strong optical softness, imperfect focus, halation, low-resolution memory feel, gentle sensor noise, compressed distant detail, overexposed cloud highlights. Tonal cyanotype monochrome Prussian blue and pale paper white, delicate uneven photographic exposure, not a sharp digital illustration or etched botanical picture. Soft and elusive but actual flowers, house and horizon should be legible. The atmosphere is mundane, nostalgic, hazy and quietly alive. Background layer ONLY: remove all butterflies, tracking marks, arrows, grids, numbers, handwriting and text; no photo frame, no tape, no collage. Keep the middle sky open for potential later overlays. Do not replicate original reference composition.",
+      "parent": null,
+      "generatedSource": "exec-6c0fb3af-1ae9-406a-987e-bdb69f52f1e0.png"
+    },
+    {
+      "id": "houses",
+      "file": "houses.png",
+      "prompt": "Use case: style-transfer. Create one new full-bleed 4:3 horizontal photographic background. Attached image is only a cyanotype mood reference; do not reproduce it. An ordinary small white house and two low homes at the edge of a dense woodland, seen from an empty weedy roadside, a utility pole at a slight angle, distant summer clouds. Everyday East Asian small-town outskirts, unremarkable and personal, a faded memory from a family miniDV camcorder or inexpensive early CCD compact. Deliberately soft defocused edges, slight accidental motion blur, blown pale highlights, uneven exposure, coarse sensor noise, faint horizontal video texture; not cinematic, not polished, no high-detail rendering. Prussian blue monochrome photographic print with paper-white highlights, hazy, melancholic but gentle. Houses occupy lower middle third; plenty of cloudy empty sky. No people, butterflies, labels, tracking marks, grid, date stamp or text. One image, no frame.",
+      "parent": null,
+      "generatedSource": "exec-678b3872-1d9a-4166-9837-e200ea717ad7.png"
+    },
+    {
+      "id": "clouds",
+      "file": "clouds.png",
+      "prompt": "Use case: style-transfer. Create one new full-bleed 4:3 horizontal photographic memory image. Attached prior image is texture reference only. Scene: the edge of a quiet school playground after school, low wire fence, dark distant trees, faint flat roof and a corner of an empty basketball court at bottom; towering ordinary summer clouds fill two thirds of frame. Casual slightly tilted early-2000s miniDV home-video still, truly optically soft, sensor bloom, blurred fine detail, faint scanline feel, lightly noisy CCD shadows, imperfect exposure and nostalgic photographic ambiguity. Monochrome washed Prussian blue and paper white as an aged cyanotype. Keep a few darker tree silhouettes and subtle pale cloud contours. No people, butterflies, artificial tracking overlays, typography, timestamp, film perforations or collage frame. Atmospheric everyday space, not spectacular landscape photography.",
+      "parent": null,
+      "generatedSource": "exec-fc1a130c-0b1a-41c7-9a83-4f5551f27a52.png"
+    },
+    {
+      "id": "tree",
+      "file": "tree.png",
+      "prompt": "Use case: stylized-concept. Generate a new original vivid botanical cyanotype composition, portrait 3:4. Reference 1 is Georgia O'Keeffe The Lawrence Tree for embodied upward-looking viewpoint and sweeping living branch gestures ONLY; reference 2 is Anna Atkins Dictyota dichotoma for luminous contact-print cyanotype material ONLY. Do not copy either composition exactly. Look up from beneath a living pine tree: a thick sinuous trunk curves from the lower left toward the center and sends expressive tapering branches overhead; feathery pine sprays stretch toward light, responding to a gentle breeze. Delicate translucent branch overlaps, varied weight, living asymmetry, supple rhythm, openings of rich Prussian blue sky between pale luminous white branches. Cyanotype photographic contact-print texture, subtle washed emulsion, living botanical movement rather than a rigid diagram, not generic white branching lightning. Deep blue and pale white only. Tree remains recognizably alive and natural with branch weight and organic relationships. No text, no labels, no artificial grid, no frame.",
+      "parent": null,
+      "generatedSource": "exec-57a13043-7370-464f-973a-1eceeb4d8add.png"
+    },
+    {
+      "id": "fronds",
+      "file": "fronds.png",
+      "prompt": "Use case: stylized-concept. Create one new original portrait 3:4 botanical cyanotype image. Use the attached Anna Atkins Dictyota dichotoma as reference for real cyanotype light imprints, branching botanical structure and delicate density variations, not as a traced silhouette. A small group of living ribbon-like branching seaweed and tender fern-like shoots, growing and curling upward with visibly supple tips, asymmetrical swaying stems, overlapping translucent membranes, a few tightly curled young tips contrasted with unfurled branches. Organic living movement should be the emotional center: reaching, unfolding, bending toward light, not a flattened dead specimen or symmetrical tree diagram. Rich Prussian-blue field with luminous milky white and paler blue contact shadows, irregular emulsion grain, detailed but spacious negative space, tactile old photographic print. No text or botanical labels, no geometric overlays, no border, no frame.",
+      "parent": null,
+      "generatedSource": "exec-aefc111a-d67a-432f-b8d1-371418c99d17.png"
+    },
+    {
+      "id": "moss",
+      "file": "moss.png",
+      "prompt": "Use case: style-transfer. EDIT the attached flower-field photograph. Preserve the exact framing, 4:3 landscape aspect, house, tree line, cloud shapes and all flower placement, optical blur, noise and photographic texture. One full-bleed image. No collage, frame, extra objects, text, butterflies or digital graphics. Change ONLY its blue monochrome toning to a single aged moss/viridian green ink and chalky pale highlights. Entire image should be green monochrome, like an old faded green-toned photographic print. Deep forest-green shadows, restrained olive-green midtones, paper-white highlights; no blue, no multicolor tint. Keep old CCD photographic feel.",
+      "parent": "flower.png",
+      "generatedSource": "exec-a4c94a97-60c7-4b6d-86a8-db24aef11dc0.png"
+    },
+    {
+      "id": "rose",
+      "file": "rose.png",
+      "prompt": "Use case: style-transfer. EDIT the attached flower-field photograph. Preserve the exact framing, 4:3 landscape aspect, house, tree line, cloud shapes and all flower placement, optical blur, noise and photographic texture. One full-bleed image. No collage, frame, extra objects, text, butterflies or digital graphics. Change ONLY its blue monochrome toning to a single faded deep carmine / dusty raspberry-red ink and pale pink-white highlights. Entire scene remains monochrome, like an old sun-faded red photographic print or early color-copy memory. Burgundy shadow values, muted rose midtones, paper-white highlights. No blue, no natural multicolor objects, no sepia. Preserve hazy CCD feel.",
+      "parent": "flower.png",
+      "generatedSource": "exec-ec3bb3f8-7b6e-4cb3-87f0-afce1c065689.png"
+    },
+    {
+      "id": "violet",
+      "file": "violet.png",
+      "prompt": "Use case: style-transfer. EDIT the attached flower-field photograph. Preserve the exact framing, 4:3 landscape aspect, house, tree line, cloud shapes and all flower placement, optical blur, noise and photographic texture. One full-bleed image. No collage, frame, extra objects, text, butterflies or digital graphics. Change ONLY its blue monochrome toning to one old mimeograph violet-plum ink and pale lavender-white highlights. Entire scene monochrome purple, aged ink slightly faded, dark aubergine shadows. Analog photographic print, no gradient overlay or multiple hues, no blue cyanotype, no sharpness increase.",
+      "parent": "flower.png",
+      "generatedSource": "exec-ab221d15-e638-4213-a0ac-9d14a4b5bfc7.png"
+    },
+    {
+      "id": "bleached",
+      "file": "bleached.png",
+      "prompt": "Use case: precise-object-edit. EDIT attached cyanotype flower-field photograph. Preserve EXACT entire original scene and framing, flowers, house, clouds, blue tone and photographic texture, no reframing. Add one localized irregular area of physical photographic emulsion bleaching caused by liquid falling onto the print: a broad milky off-white translucent bloom in the right-middle sky, feathered capillary tide edges, a couple smaller merging droplet halos and one subtle downward run toward the right flowers. Roughly 22 percent of the image loses contrast and partially disappears, some underlying cloud/flower details still faintly visible through the damaged patch. It must look like dried liquid chemically washed out the photograph, not fog in the landscape, not paint, not a perfectly circular stain, not a white graphic sticker or opaque puddle. Keep the left two thirds clearly unchanged. One 4:3 landscape full-bleed image, no text, frame or collage.",
+      "parent": "flower.png",
+      "generatedSource": "exec-56bcebb6-7ed4-47e8-a0a7-47ece15a9841.png"
+    },
+    {
+      "id": "handwriting",
+      "file": "handwriting.png",
+      "prompt": "Use case: precise-object-edit. EDIT attached cyanotype flower-field photograph. Preserve EXACT background scene, blue tone, house, cloud arrangement, flowers and 4:3 framing. Add small intimate naturally imperfect handwritten Chinese text directly ON the photograph in slightly faded white grease-pencil ink, located in the open upper-middle sky on two gentle uneven lines, modest scale, lots of untouched image. Exact text only: '那天下午' on first line, '风把时间吹慢了' on second line. Casual personal notebook handwriting, varied stroke pressure, slightly hesitant uneven spacing, not typeset calligraphy or a title poster. Include a tiny loose underline beneath the second line. No other text, labels, collage, paper scraps, frames, stains or butterflies. Background must remain recognizable and unobscured.",
+      "parent": "flower.png",
+      "generatedSource": "exec-024edc8f-7586-4ee4-b1dc-4bf9fc619f6b.png"
+    }
+  ]
+}
