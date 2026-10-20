@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>物体</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body class="paper-study object-study">
+    <header class="paper-heading">
+      <div>
+        <p class="eyebrow">蓝晒 / 材质 02</p>
+        <h1>物体</h1>
+      </div>
+      <nav aria-label="物体工具">
+        <a
+          href="cyanotype-home.html"
+          data-action-icon="home"
+          aria-label="返回蓝晒主页"
+        ></a>
+        <button
+          id="capture"
+          data-action-icon="camera"
+          aria-label="保存图片"
+        ></button>
+        <button
+          id="rotate"
+          data-action-icon="play"
+          aria-label="自动旋转"
+        ></button>
+        <button
+          id="reset"
+          data-action-icon="reset"
+          aria-label="重置材质与视角"
+        ></button>
+        <button
+          id="settings"
+          data-action-icon="settings"
+          aria-label="调节参数"
+          aria-expanded="true"
+        ></button>
+      </nav>
+    </header>
+    <main class="object-layout">
+      <section class="object-stage" aria-label="圆角立方体预览">
+        <canvas id="object" aria-label="拖动旋转，滚轮缩放"></canvas
+        ><span class="object-mark" aria-hidden="true"
+          >＋ &nbsp; 模型—03 · 物体</span
+        >
+      </section>
+      <aside class="paper-controls" id="controls">
+        <div id="object-picture"></div>
+        <div id="model-controls"></div>
+        <details open>
+          <summary>物体</summary>
+          <div id="shape-controls"></div>
+        </details>
+      </aside>
+    </main>
+    <script type="module" src="/src/cyanotype-object.ts"></script>
+  </body>
+</html>

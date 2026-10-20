@@ -1,0 +1,87 @@
+.object-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 40px;
+  margin: 30px auto;
+  max-width: 1500px;
+  align-items: start;
+}
+.object-stage {
+  height: min(72vh, 760px);
+  min-height: 440px;
+  position: relative;
+  border: 1px solid #b3d9d260;
+  box-shadow: inset 0 0 0 8px #b3d9d210;
+}
+#object {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+#object:active {
+  cursor: grabbing;
+}
+.object-mark {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  font:
+    10px ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  pointer-events: none;
+  color: #d3e5db;
+}
+.object-layout summary {
+  font:
+    22px "Songti SC",
+    serif;
+  cursor: pointer;
+  padding: 0 0 16px;
+  border-bottom: 1px dashed #b3d9d260;
+  margin-bottom: 20px;
+}
+.object-layout details + details {
+  margin-top: 24px;
+}
+.material-presets {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+body .material-presets button {
+  width: auto;
+  height: auto;
+  padding: 9px 11px;
+  font-size: 12px;
+}
+body .material-presets button[aria-pressed="true"] {
+  border-color: #dce9c5;
+  background: #acd6d22b;
+}
+.object-layout .paper-controls input {
+  margin-bottom: 18px;
+}
+.object-layout:has(#controls[hidden]) {
+  grid-template-columns: 1fr;
+}
+
+#controls {
+  max-height: calc(100vh - 190px);
+  overflow-y: auto;
+  padding-right: 10px;
+}
+body #object-picture.parameter-panel {
+  padding: 0;
+  margin-bottom: 24px;
+}
+#object-picture .panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#object-picture .parameter-footer {
+  margin-bottom: 20px;
+}

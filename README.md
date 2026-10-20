@@ -6,7 +6,7 @@
 
 ## 目录
 
-- `docs/`：设计文档，文档在第一层；`styles/` 仅存页面样式。
+- `docs/`：文档总入口为 `index.html`；`art/` 存美术方向与档案，`design/` 存设计提案，`technical/` 存技术选型，`prototypes/` 存历史原型说明，`styles/` 存共享页面样式。
 - `explorations/rainforest/`：当前 Three.js 项目，包含森林、树木几何、生长与蓝晒实验。
 - `explorations/low-poly-models/`：早期低多边形样件预览页面。
 - `assets/explorations/`：所有前期探索素材，暂无成品资产。
@@ -39,7 +39,9 @@ TREE_URL=http://127.0.0.1:5189/cyanotype.html node tests/cyanotype-browser.cjs
 
 更详细的实验记录见 [场景说明](explorations/rainforest/README.md)。
 
-设计文档入口：[目录](docs/index.html)、[美术方向](docs/art-direction.html)。
+设计文档入口：[目录](docs/index.html)、[美术方向](docs/art/art-direction.html)、[美术探索档案](docs/art/art-assets.html)。
+
+素材索引按六个探索方向展示缩略图，并可筛选类型、阶段或文件名；完整文件清单与内容校验见 [inventory.json](assets/explorations/inventory.json)。
 
 ## 前期探索素材分类
 
@@ -54,8 +56,10 @@ TREE_URL=http://127.0.0.1:5189/cyanotype.html node tests/cyanotype-browser.cjs
 
 ## 整理约定
 
-- 设计文档放在 `docs/` 第一层；图片、模型和实验页面不放入 docs。
+- 文档按类型放入 `docs/art/`、`docs/design/`、`docs/technical/` 或 `docs/prototypes/`；总目录保留在 `docs/index.html`，图片、模型和实验页面不放入 docs。
 - 新素材按探索方向放入 `assets/explorations/`，随素材保留来源、许可和生成记录。
 - 运行素材目录为 `assets/explorations/rainforest/runtime/`，由 Vite 的 `publicDir` 映射；URL 如 `/models/`、`/cyanotype/` 保持不变。
 - 移动文件时同步检查文档链接、图片、锚点、代码加载路径及模型导出路径。
 - `node_modules/`、`dist/` 和本地缓存不是源文件，不提交。旧 Pyxel 归档不随日常实验开发改动。
+
+美术文档分为两份：美术方向记录当前主要方向、实现方法和工作入口；美术探索档案保留历次尝试、树木提案、完整参考与素材索引。

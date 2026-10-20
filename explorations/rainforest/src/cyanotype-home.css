@@ -1,0 +1,232 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  background: #e9e9dc;
+  color: #eeefde;
+}
+body.cyanotype-home {
+  margin: 0;
+  padding: 9px;
+  overflow-x: hidden;
+}
+.cyanotype-sheet {
+  position: relative;
+  min-height: calc(100svh - 18px);
+  padding: 50px clamp(24px, 5vw, 88px) 28px;
+  background-color: #073c67;
+  background-image:
+    var(--paper-grain),
+    radial-gradient(ellipse at 10% 9%, #1b4e8390, transparent 44%),
+    radial-gradient(ellipse at 94% 76%, #21578875, transparent 48%),
+    linear-gradient(135deg, #052e55, #073d66 48%, #04284c);
+  background-blend-mode: soft-light, normal, normal, normal;
+  box-shadow: inset 0 0 60px #032e4a9c;
+  clip-path: polygon(
+    0 0.18%,
+    10% 0.05%,
+    24% 0.24%,
+    41% 0,
+    59% 0.16%,
+    77% 0.03%,
+    99.8% 0.2%,
+    100% 17%,
+    99.85% 41%,
+    100% 63%,
+    99.8% 99.8%,
+    80% 100%,
+    57% 99.8%,
+    36% 100%,
+    14% 99.82%,
+    0.12% 100%,
+    0 76%,
+    0.18% 44%
+  );
+}
+.home-heading,
+main,
+.home-footer {
+  max-width: 1176px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.home-heading {
+  margin-bottom: 42px;
+  padding-bottom: 26px;
+  border-bottom: 1px dashed #9ed8d253;
+}
+h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  margin: 0;
+  font:
+    500 clamp(38px, 4.2vw, 60px)/1.25 "Songti SC",
+    "Noto Serif CJK SC",
+    serif;
+  letter-spacing: 0.07em;
+}
+main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 66px);
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 15px;
+}
+.section-heading h2 {
+  margin: 0;
+  font:
+    400 21px/1.4 "Songti SC",
+    serif;
+  letter-spacing: 0.08em;
+}
+.specimen {
+  min-width: 0;
+}
+.specimen + .specimen {
+  margin-top: 36px;
+}
+section[aria-labelledby="models"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 16px;
+  align-content: start;
+}
+section[aria-labelledby="models"] .section-heading {
+  grid-column: 1 / -1;
+}
+section[aria-labelledby="models"] .specimen {
+  margin-top: 0;
+}
+.specimen-preview {
+  position: relative;
+  display: block;
+  height: clamp(280px, 29vw, 398px);
+  overflow: hidden;
+  background: #073958;
+  border: 1px solid #c6dcd24d;
+  text-decoration: none;
+  box-shadow: 0 4px 18px #012d4629;
+}
+.specimen-preview::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border: 1px solid #e6ebd52a;
+}
+.specimen-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.specimen-preview:hover {
+  border-color: #c2dfd3;
+}
+.specimen-preview:focus-visible {
+  outline: 2px solid #d2eea6;
+  outline-offset: 4px;
+}
+.eyebrow {
+  margin: 0 0 18px;
+  font:
+    10px/1.6 ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+  color: #c1d9d8;
+}
+.eyebrow span {
+  margin: 0 12px;
+  color: #77c7ce;
+}
+.heading-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+h1 span {
+  font:
+    italic 26px/1.2 Georgia,
+    serif;
+  letter-spacing: 0.015em;
+  color: #c4dcda;
+}
+.edition-mark {
+  text-align: right;
+  font:
+    10px/2 ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  color: #a3d5ca;
+}
+.section-heading span {
+  font:
+    10px ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  color: #a5d2d3;
+}
+.plate-label {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  padding: 5px 7px;
+  background: #053657d9;
+  color: #d6e7dc;
+  font:
+    9px/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.1em;
+}
+.home-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 46px;
+  padding-top: 20px;
+  border-top: 1px dashed #9ed8d253;
+  font:
+    9px/1.6 ui-monospace,
+    monospace;
+  color: #b1d0d0;
+  letter-spacing: 0.08em;
+}
+@media (max-width: 700px) {
+  body.cyanotype-home {
+    padding: 5px;
+  }
+  .cyanotype-sheet {
+    min-height: calc(100svh - 10px);
+    padding: 30px 20px 24px;
+  }
+  .home-heading {
+    margin-bottom: 28px;
+  }
+  h1 {
+    gap: 16px;
+  }
+  h1 span {
+    font-size: 22px;
+  }
+  .edition-mark {
+    display: none;
+  }
+  .home-footer {
+    margin-top: 30px;
+    font-size: 8px;
+  }
+  main {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .specimen-preview {
+    height: 320px;
+  }
+}

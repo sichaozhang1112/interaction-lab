@@ -1,8 +1,21 @@
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  server: {
+    fs: {
+      allow: [
+        searchForWorkspaceRoot(fileURLToPath(new URL(".", import.meta.url))),
+        fileURLToPath(
+          new URL(
+            "../../assets/explorations/cyanotype/paper/",
+            import.meta.url,
+          ),
+        ),
+      ],
+    },
+  },
   publicDir: fileURLToPath(
     new URL("../../assets/explorations/rainforest/runtime/", import.meta.url),
   ),
@@ -76,6 +89,11 @@ export default defineConfig({
         rainforest: "index.html",
         tree: "tree.html",
         cyanotype: "cyanotype.html",
+        cyanotypeScene: "cyanotype-scene.html",
+        halftoneStudies: "halftone-studies.html",
+        cyanotypeHome: "cyanotype-home.html",
+        cyanotypePaper: "cyanotype-paper.html",
+        cyanotypeObject: "cyanotype-object.html",
         colorStudies: "color-studies.html",
         mutedColors: "color-studies-muted.html",
         contemporaryColors: "contemporary-colors.html",
