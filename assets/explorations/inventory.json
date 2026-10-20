@@ -1,0 +1,1629 @@
+{
+  "as_of": "2026-10-20",
+  "scope": "assets/explorations; excludes this inventory file",
+  "note": "当前对照表示当前文档收录或本轮继续探索，不代表最终定稿；未确认取舍的素材标为过程素材。关联记录为目录级参考，不声称逐图一一对应。",
+  "counts": {
+    "art-references": 12,
+    "cyanotype": 59,
+    "early-concepts": 3,
+    "low-poly-models": 2,
+    "rainforest": 61,
+    "tree-generation": 13
+  },
+  "exact_duplicate_groups": [
+    [
+      "art-references/dream-tree-model-front.jpg",
+      "rainforest/screenshots/dream-tree-front.jpg"
+    ],
+    [
+      "cyanotype/botanical/tree.png",
+      "rainforest/runtime/cyanotype/tree-portrait.png"
+    ],
+    [
+      "cyanotype/vendor/lucide-LICENSE",
+      "rainforest/runtime/cyanotype/lucide-LICENSE"
+    ],
+    [
+      "cyanotype/vendor/lucide.min.js",
+      "rainforest/runtime/cyanotype/lucide.min.js"
+    ],
+    [
+      "rainforest/runtime/cyanotype/bark-height.jpg",
+      "tree-generation/bark-height.jpg"
+    ],
+    [
+      "rainforest/runtime/cyanotype/bark-normal.jpg",
+      "tree-generation/bark-normal.jpg"
+    ]
+  ],
+  "assets": [
+    {
+      "path": "art-references/anna-atkins-dictyota-dichotoma.jpg",
+      "group": "art-references",
+      "label": "anna-atkins-dictyota-dichotoma",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 255756,
+      "sha256": "4b4c0823cc13351be20c1ac2cadb1acd4d8596bbc94fbdb9f768477756ca4f0d"
+    },
+    {
+      "path": "art-references/anna-atkins-inspired-object-studies.png",
+      "group": "art-references",
+      "label": "anna-atkins-inspired-object-studies",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2584561,
+      "sha256": "1f0bec6a5c09d6d78dc15c204e5ece4413760b6fab65d446806e753bf472c82b"
+    },
+    {
+      "path": "art-references/casey-reas-process18-reuploaded.jpg",
+      "group": "art-references",
+      "label": "casey-reas-process18-reuploaded",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 226715,
+      "sha256": "4c7f42536f4b939774bc222368a25f76d94ef99481a6992f24d85dcd034149c2"
+    },
+    {
+      "path": "art-references/cyanotype-butterflies-tracking-style-reference.png",
+      "group": "art-references",
+      "label": "cyanotype-butterflies-tracking-style-reference",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3697053,
+      "sha256": "a6da00c6f5cb6c1981921e90ae5188b681db4ce3beee8a76bf5c8b6e3ef83a38"
+    },
+    {
+      "path": "art-references/cyanotype-spider-web-style-reference.png",
+      "group": "art-references",
+      "label": "cyanotype-spider-web-style-reference",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3428202,
+      "sha256": "eaaff3bbb2ffcfb64a47943280f12c4cff546877da669f63e999f2063598868a"
+    },
+    {
+      "path": "art-references/dream-tree-concept-v2.png",
+      "group": "art-references",
+      "label": "dream-tree-concept-v2",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 1750242,
+      "sha256": "92fda9732ad14ca25456ddcf34bd10b057f1e81837895af10e089370a74e0f96"
+    },
+    {
+      "path": "art-references/dream-tree-model-front.jpg",
+      "group": "art-references",
+      "label": "dream-tree-model-front",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 63225,
+      "sha256": "33a9b79c6ad918194043def988b24d04961c1308b6672eab8887d6d12c67773b"
+    },
+    {
+      "path": "art-references/georgia-okeeffe-the-lawrence-tree.jpg",
+      "group": "art-references",
+      "label": "georgia-okeeffe-the-lawrence-tree",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 45198,
+      "sha256": "17218c473f7b750d92bd8d2f31edfc69d95417b970363475d03b3cba78de09d4"
+    },
+    {
+      "path": "art-references/karl-blossfeldt-fern.jpg",
+      "group": "art-references",
+      "label": "karl-blossfeldt-fern",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 68674,
+      "sha256": "418a909def926e0a289cb5ff69cf4f067db57db7e9d06464009be4675c49ed15"
+    },
+    {
+      "path": "art-references/rafael-araujo-monarch-sequence-2.jpg",
+      "group": "art-references",
+      "label": "rafael-araujo-monarch-sequence-2",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 2256627,
+      "sha256": "547f0ad26364cc12d33719ed55f027c72556df774dc1c6eb12da455824d9c009"
+    },
+    {
+      "path": "art-references/tomas-saraceno-webs-of-at-tentsion.jpg",
+      "group": "art-references",
+      "label": "tomas-saraceno-webs-of-at-tentsion",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 723071,
+      "sha256": "3058f1e087faa7252d624c3f9e79df1fa27aef144ac8a4793ef4f6cdf4d7570f"
+    },
+    {
+      "path": "art-references/yoshi-sodeoka-the-swarm.jpg",
+      "group": "art-references",
+      "label": "yoshi-sodeoka-the-swarm",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 913627,
+      "sha256": "b1b8de245b0ff301a0d7d8a64a2b1b7643ad4c1b30f32b362f12fdadbefc4ccf"
+    },
+    {
+      "path": "cyanotype/botanical/fronds-halftone-v1.png",
+      "group": "cyanotype",
+      "label": "卷曲与分叉 · 半调",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 3632628,
+      "sha256": "88080e1b1772c4b8c9ef22027649807a7dab60f140b48d67d7e0f68e140096e9"
+    },
+    {
+      "path": "cyanotype/botanical/fronds.png",
+      "group": "cyanotype",
+      "label": "卷曲与分叉",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 3247766,
+      "sha256": "c6eaaca54d19342abf9066ccde0e55f0098895a6f7824e20365d32bbc47e9b8d"
+    },
+    {
+      "path": "cyanotype/botanical/tree-halftone-v1.png",
+      "group": "cyanotype",
+      "label": "仰视树干 · 半调",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 4048339,
+      "sha256": "19df1ee37708c8c04a2e91af57a97a68de4cdf5310fb2d5318fc263e6269832c"
+    },
+    {
+      "path": "cyanotype/botanical/tree.png",
+      "group": "cyanotype",
+      "label": "仰视树干",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 3617556,
+      "sha256": "fa24706013d3d338804409af08ca84a9c78c211c2b49bd21f3a84da28dfe586f"
+    },
+    {
+      "path": "cyanotype/color-variants/moss-v2.png",
+      "group": "cyanotype",
+      "label": "moss-v2",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3079478,
+      "sha256": "3cee4194ae5a98934ca1dd5b98e7b4ca785194c79b55fc627d96f0cbe640c85a"
+    },
+    {
+      "path": "cyanotype/color-variants/moss-v3.png",
+      "group": "cyanotype",
+      "label": "苔绿 · v3",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2223803,
+      "sha256": "33770046881b621aba04fbff815b055b2f82d34661c04a757122128c8f83b861"
+    },
+    {
+      "path": "cyanotype/color-variants/moss.png",
+      "group": "cyanotype",
+      "label": "moss",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3220941,
+      "sha256": "4f5bc3fbd39a58117798675e9d29b074c76ab75a01e084d665c31dd7c13d0908"
+    },
+    {
+      "path": "cyanotype/color-variants/rose-v2.png",
+      "group": "cyanotype",
+      "label": "rose-v2",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2950995,
+      "sha256": "a2665ba8b072a02546cffce8a1f9d14e55fa08590760c68707eed769bbba6b35"
+    },
+    {
+      "path": "cyanotype/color-variants/rose-v3.png",
+      "group": "cyanotype",
+      "label": "胭脂红 · v3",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2201287,
+      "sha256": "1fdfba7ac4e76d9b2fce59b7b136cfc528b525ea064ab051c41e94d2ad3fea91"
+    },
+    {
+      "path": "cyanotype/color-variants/rose.png",
+      "group": "cyanotype",
+      "label": "rose",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2952786,
+      "sha256": "417b009682a23e1dceea38b9b04a6f9cabbcfd3e0b8ecab62e6eb6ae7579936e"
+    },
+    {
+      "path": "cyanotype/color-variants/violet-v2.png",
+      "group": "cyanotype",
+      "label": "violet-v2",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2950800,
+      "sha256": "e82859af79c6742c55375c5c4282db4ce5a34c95960ca6e631b73314941119ce"
+    },
+    {
+      "path": "cyanotype/color-variants/violet-v3.png",
+      "group": "cyanotype",
+      "label": "紫墨 · v3",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2294238,
+      "sha256": "7dd685199e1c10f5536560a784fbcca22fedf36243217e23bfaa7ba37cfb5e9c"
+    },
+    {
+      "path": "cyanotype/color-variants/violet.png",
+      "group": "cyanotype",
+      "label": "violet",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2966668,
+      "sha256": "77d53ec4016e1adbd5d3a4a3185460e8fb96dc3654f9339f3d96574840691096"
+    },
+    {
+      "path": "cyanotype/fixed-tree-sky-v1.jpg",
+      "group": "cyanotype",
+      "label": "固定树与云 · 初版截图",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 190706,
+      "sha256": "e7cedff687cf7e2ab9877fddbb990cf6b29e46a91ca1bac665c443ebef4f0ea5"
+    },
+    {
+      "path": "cyanotype/handwriting/handwriting-reference.png",
+      "group": "cyanotype",
+      "label": "handwriting-reference",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 157864,
+      "sha256": "9ab1d46b161dcb7344d0f69592a027efbb9aa7b9f83018a553f9483a6d721efc"
+    },
+    {
+      "path": "cyanotype/handwriting/handwriting-v2.png",
+      "group": "cyanotype",
+      "label": "handwriting-v2",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2591735,
+      "sha256": "9f1508ea531c46ee53415f5a52eb0dd33639c8add4af12bd76ce455b00a45424"
+    },
+    {
+      "path": "cyanotype/handwriting/handwriting-v3.png",
+      "group": "cyanotype",
+      "label": "handwriting-v3",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2169351,
+      "sha256": "3ee4a0dba4a833ac6b64870fcb6d4ab4f84b6078079589133fab3b54f9cad3eb"
+    },
+    {
+      "path": "cyanotype/handwriting/handwriting-v4-prompt.json",
+      "group": "cyanotype",
+      "label": "handwriting-v4-prompt",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 720,
+      "sha256": "ffb700b985f71599952b12d612c41262edfc1a27839cd13471256c62a9f63afd"
+    },
+    {
+      "path": "cyanotype/handwriting/handwriting-v4.png",
+      "group": "cyanotype",
+      "label": "英文手写 · v4",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2105803,
+      "sha256": "51ba568a1ed5579dd266c85e264c35cabb6d21726c0dbb1281be284be657b579"
+    },
+    {
+      "path": "cyanotype/handwriting/handwriting.png",
+      "group": "cyanotype",
+      "label": "handwriting",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2662160,
+      "sha256": "353c585a6e4ab721b80c1a58063f99de9d86127e3bf99ba09c384c0e5c9edd92"
+    },
+    {
+      "path": "cyanotype/landscapes/cloud-review-a.png",
+      "group": "cyanotype",
+      "label": "云层 A · 分散积云",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2464814,
+      "sha256": "d35cc6651123d805fb96665a63b15a8f1ceb3d7d0178487e655b3c045c9ae0ff"
+    },
+    {
+      "path": "cyanotype/landscapes/cloud-review-b.png",
+      "group": "cyanotype",
+      "label": "云层 B · 横向层云（未采用）",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2524149,
+      "sha256": "4d3f5f0387ca6ab1a6775f7d81ac74ed32a1ac78397b235e4fb8ef976bae3ab2"
+    },
+    {
+      "path": "cyanotype/landscapes/cloud-review-c.png",
+      "group": "cyanotype",
+      "label": "云层 C · CCD",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2480411,
+      "sha256": "d7d61f24b167bdbfa22dd193a29ad2d7b59c472c12eeca06add47145d9a4942a"
+    },
+    {
+      "path": "cyanotype/landscapes/cloud-review-d.png",
+      "group": "cyanotype",
+      "label": "云层 D · 薄卷云",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2444391,
+      "sha256": "7a89d291c04cbf24f27ede39fb67f2908ff9a7fd2d5ecb41a6479cc6557a7c26"
+    },
+    {
+      "path": "cyanotype/landscapes/cloud-review-e.png",
+      "group": "cyanotype",
+      "label": "云层 E · 摄影方向 / 花海基准",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2224022,
+      "sha256": "97b124ac6140388875bc2842dc429845da79e71d4b7ed2df4ddab190fd60d541"
+    },
+    {
+      "path": "cyanotype/landscapes/clouds-v2.png",
+      "group": "cyanotype",
+      "label": "clouds-v2",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2558406,
+      "sha256": "9f7bcb500d86b037e671756c1f5bd23828e93c9abcbfdb0529a52ee548c7482a"
+    },
+    {
+      "path": "cyanotype/landscapes/clouds-v3.png",
+      "group": "cyanotype",
+      "label": "空操场 · v3",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2163032,
+      "sha256": "72634612c400e08b94f8f1d1c92cebb3ab2b3f322aa59f7b6f62e71bfd637a10"
+    },
+    {
+      "path": "cyanotype/landscapes/clouds.png",
+      "group": "cyanotype",
+      "label": "clouds",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2810374,
+      "sha256": "d3e6d90d44927c4e33e4b7341c3992d4afcdf4c554f1a389832b1b8c3116af46"
+    },
+    {
+      "path": "cyanotype/landscapes/flower-v2.png",
+      "group": "cyanotype",
+      "label": "flower-v2",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2789802,
+      "sha256": "25a527c77145ba739c59247002bc084423412bf5646e4c55204a340450229710"
+    },
+    {
+      "path": "cyanotype/landscapes/flower.png",
+      "group": "cyanotype",
+      "label": "flower",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2963388,
+      "sha256": "6da5dc3b99ebc9d9c9011f8bbaf2a67c797d4a60314902559ad8840a83b41c7b"
+    },
+    {
+      "path": "cyanotype/landscapes/houses-v2.png",
+      "group": "cyanotype",
+      "label": "houses-v2",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2732625,
+      "sha256": "25816a332d3ba18e80071426af93056c11eeb73b6e803ae20b04e6e19071c450"
+    },
+    {
+      "path": "cyanotype/landscapes/houses-v3.png",
+      "group": "cyanotype",
+      "label": "林边房屋 · v3",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2380073,
+      "sha256": "f689ab06eb9920a9620c8576f5c4bcbb8abbdf029d7489e31d55f8aa7a5c4c6e"
+    },
+    {
+      "path": "cyanotype/landscapes/houses.png",
+      "group": "cyanotype",
+      "label": "houses",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2931383,
+      "sha256": "56115cecbbb583166d0e8cce8ace253ebc9c9f6a7dcb944c23170725c28271eb"
+    },
+    {
+      "path": "cyanotype/photo-damage/bleached.png",
+      "group": "cyanotype",
+      "label": "bleached",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2821358,
+      "sha256": "a792312edf486beb5324f078bfeec4e1d54b016e783dea9a1e7eb8b8c574cba8"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-overlap-v3.png",
+      "group": "cyanotype",
+      "label": "drops-overlap-v3",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2091553,
+      "sha256": "c747c6f62ca75770e84a899818c7901324214136f837e36818435476f075ad6c"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-overlap.png",
+      "group": "cyanotype",
+      "label": "drops-overlap",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2534309,
+      "sha256": "56f64364c477172e8eac290e97f672a9c324c40d14f4744b98c934ac7d9e2292"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-round-v3.png",
+      "group": "cyanotype",
+      "label": "drops-round-v3",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2111837,
+      "sha256": "e3335ffc910fcb117796e7987fd2c1a892354f55e679b988d90fe75f20aeb4fb"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-round-v4.png",
+      "group": "cyanotype",
+      "label": "drops-round-v4",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2116331,
+      "sha256": "cc50adffd30de56b88e566fd450f7ed3d27b3a0b0137f4a5547cff290928482b"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-round-v5.png",
+      "group": "cyanotype",
+      "label": "drops-round-v5",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2117089,
+      "sha256": "4b8d759352e9281991c4fc135024605a6c3cc3571891736752caec1bfe28a446"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-round-v6.png",
+      "group": "cyanotype",
+      "label": "水滴中心泛白 · v6",
+      "kind": "概念 / 探索图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 2160521,
+      "sha256": "5f6eff9087a672bdd7e527c771a43a5b03ec218d2264da354b6589bd4db35891"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-round.png",
+      "group": "cyanotype",
+      "label": "drops-round",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2623615,
+      "sha256": "2e450d36b87c800d38b5effe371dc962d554c699d5bf579eb4f29f9da2739ee5"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-trails-v3.png",
+      "group": "cyanotype",
+      "label": "drops-trails-v3",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2290301,
+      "sha256": "77f28cd0c3b47e12a990cb5c02ceb985271980e0f0d588f29e310af750f7e790"
+    },
+    {
+      "path": "cyanotype/photo-damage/drops-trails.png",
+      "group": "cyanotype",
+      "label": "drops-trails",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2740279,
+      "sha256": "524ee2aaf35dc76af417e22cf7be160019310568509949720fbcda9b6fe7937b"
+    },
+    {
+      "path": "cyanotype/records/cloud-review-prompts.json",
+      "group": "cyanotype",
+      "label": "cloud-review-prompts",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 5918,
+      "sha256": "47bd11e3ac82e9e5b8cc2c9d6ce90491b2caab7bff09f011a5e07c7784926185"
+    },
+    {
+      "path": "cyanotype/records/halftone-v1-prompts.json",
+      "group": "cyanotype",
+      "label": "halftone-v1-prompts",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 2254,
+      "sha256": "e18567e22f4843b7b273c5d8e705b5f08015502301f7126e78df9301162245fe"
+    },
+    {
+      "path": "cyanotype/records/prompts-v2.json",
+      "group": "cyanotype",
+      "label": "prompts-v2",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 6353,
+      "sha256": "170949f096ca3653b6aedc104097e99baabbc7762c8ddc08f67a40f900758c79"
+    },
+    {
+      "path": "cyanotype/records/prompts-v3.json",
+      "group": "cyanotype",
+      "label": "prompts-v3",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 6718,
+      "sha256": "eb7391d634b3dba91dd01984753cd9aac8bfaeb84beac83d996f7df22e4d4bb1"
+    },
+    {
+      "path": "cyanotype/records/prompts-v4.json",
+      "group": "cyanotype",
+      "label": "prompts-v4",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 1268,
+      "sha256": "f128ddded9b1f51ace406aea14196de64714cf81bb65039c32aef1f08a9b7168"
+    },
+    {
+      "path": "cyanotype/records/prompts-v5.json",
+      "group": "cyanotype",
+      "label": "prompts-v5",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 1322,
+      "sha256": "4964018d3c9b6bb6eb9d80ec7803fee0b29c10452c66a5483f3ae09ff464b6cb"
+    },
+    {
+      "path": "cyanotype/records/prompts-v6.json",
+      "group": "cyanotype",
+      "label": "prompts-v6",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 1462,
+      "sha256": "c477547f9e85266989bf62135cd1da6547dbd2f4108e4579a8600448d7a65d54"
+    },
+    {
+      "path": "cyanotype/records/prompts.json",
+      "group": "cyanotype",
+      "label": "prompts",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 11066,
+      "sha256": "cb0a862c32ca3501db9f7844887a190aabe499ef48e9e74560363c57af77cf8d"
+    },
+    {
+      "path": "cyanotype/vendor/lucide-LICENSE",
+      "group": "cyanotype",
+      "label": "lucide-LICENSE",
+      "kind": "工具与许可",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 3208,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    {
+      "path": "cyanotype/vendor/lucide.min.js",
+      "group": "cyanotype",
+      "label": "lucide.min",
+      "kind": "工具与许可",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 397450,
+      "sha256": "ab85225ecc1daa2033607856f03dd2dabcbc08e2d260a5b97e17c690aa929766"
+    },
+    {
+      "path": "early-concepts/butterfly.png",
+      "group": "early-concepts",
+      "label": "butterfly",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 19014,
+      "sha256": "e75acad91512ad36a281525f0093090d72e23eef1b5090e5118fe03ed88167aa"
+    },
+    {
+      "path": "early-concepts/field-study.png",
+      "group": "early-concepts",
+      "label": "field-study",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 54163,
+      "sha256": "15391bfd3179f99dc4d891dbea31c9285932e5ac2d342c99af406db64fab4cf2"
+    },
+    {
+      "path": "early-concepts/tree.png",
+      "group": "early-concepts",
+      "label": "tree",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 22258,
+      "sha256": "11099c25f51711fafa061bef78dd651d66bf9a2d383430d649a47cf6c80b7d98"
+    },
+    {
+      "path": "low-poly-models/low-poly-butterfly.glb",
+      "group": "low-poly-models",
+      "label": "low-poly-butterfly",
+      "kind": "模型",
+      "status": "过程素材",
+      "image": false,
+      "bytes": 17656,
+      "sha256": "f5ef979069eb0db1e73afab42f96a3f36a8be2af8d4b5e8019d9fdc9b8603b76"
+    },
+    {
+      "path": "low-poly-models/twisted-tree.glb",
+      "group": "low-poly-models",
+      "label": "twisted-tree",
+      "kind": "模型",
+      "status": "过程素材",
+      "image": false,
+      "bytes": 181628,
+      "sha256": "88eaf97a389123c5a085f8c3587077a7f12510595e16b984400c18c878315db8"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/THIRD-PARTY.txt",
+      "group": "rainforest",
+      "label": "THIRD-PARTY",
+      "kind": "记录",
+      "status": "运行素材",
+      "image": false,
+      "bytes": 2180,
+      "sha256": "8c609c99f05bc172f668425759bc234043d29f55b0f44d1761dc67f2de86dd3b"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/bark-density-v1.png",
+      "group": "rainforest",
+      "label": "bark-density-v1",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 4371938,
+      "sha256": "80ffd29a1bcc66196699cc177c8cfc5df38af5d509fa620c19667b60a9bd9fef"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/bark-height.jpg",
+      "group": "rainforest",
+      "label": "bark-height",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 173024,
+      "sha256": "b6fa2f18a1dd977a2baa5b65ddefeb023564325a5dfe57621c6f840d037b5682"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/bark-normal.jpg",
+      "group": "rainforest",
+      "label": "bark-normal",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 1290168,
+      "sha256": "af36a887dc9cac3ea70902bc6e26b1d3f2608f39f96880f6e7766d93fefe43f5"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/generation.json",
+      "group": "rainforest",
+      "label": "generation",
+      "kind": "记录",
+      "status": "运行素材",
+      "image": false,
+      "bytes": 1039,
+      "sha256": "819a1c8a6f6d6c7cbe945b716eb783caeb3332265493fa4a16da91bad5e61ef5"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/lucide-LICENSE",
+      "group": "rainforest",
+      "label": "lucide-LICENSE",
+      "kind": "工具与许可",
+      "status": "运行素材",
+      "image": false,
+      "bytes": 3208,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/lucide.min.js",
+      "group": "rainforest",
+      "label": "lucide.min",
+      "kind": "工具与许可",
+      "status": "运行素材",
+      "image": false,
+      "bytes": 397450,
+      "sha256": "ab85225ecc1daa2033607856f03dd2dabcbc08e2d260a5b97e17c690aa929766"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/tree-portrait.png",
+      "group": "rainforest",
+      "label": "tree-portrait",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 3617556,
+      "sha256": "fa24706013d3d338804409af08ca84a9c78c211c2b49bd21f3a84da28dfe586f"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/tree-wide.png",
+      "group": "rainforest",
+      "label": "tree-wide",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 3491698,
+      "sha256": "236ea5f9846a1af256fe63d6a2fafe8446778aea7289263068ab10001c612deb"
+    },
+    {
+      "path": "rainforest/runtime/models/dream-tree.glb",
+      "group": "rainforest",
+      "label": "dream-tree",
+      "kind": "模型",
+      "status": "运行素材",
+      "image": false,
+      "bytes": 4438032,
+      "sha256": "789d78f5abde9704957152eb545773487b7250c792c0a5a8d06b16b64e84ce6f"
+    },
+    {
+      "path": "rainforest/runtime/models/living-weave-model-garden.glb",
+      "group": "rainforest",
+      "label": "living-weave-model-garden",
+      "kind": "模型",
+      "status": "运行素材",
+      "image": false,
+      "bytes": 10123224,
+      "sha256": "01c10d1fbd230b78b6b9fbc5a8948762ca6eaa1eea3861cf6ce2254f618a812a"
+    },
+    {
+      "path": "rainforest/runtime/models/living-weave-painted-garden.glb",
+      "group": "rainforest",
+      "label": "living-weave-painted-garden",
+      "kind": "模型",
+      "status": "运行素材",
+      "image": false,
+      "bytes": 12487568,
+      "sha256": "bbef291ddf6401f0c4669e6812ba4e95d900066abe7f2b924cfce2c01d5d182f"
+    },
+    {
+      "path": "rainforest/runtime/painted-garden/foreground.png",
+      "group": "rainforest",
+      "label": "foreground",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 3343235,
+      "sha256": "c519239e93810074b5339e7f948a234f8a4f444a38925ea365e473c7761f1246"
+    },
+    {
+      "path": "rainforest/runtime/painted-garden/forest.png",
+      "group": "rainforest",
+      "label": "forest",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 3297594,
+      "sha256": "387a39f92b73dc90ebce8183224481ef4b0cbc4be666ef4578ef54031f45df2b"
+    },
+    {
+      "path": "rainforest/runtime/painted-garden/leaves.png",
+      "group": "rainforest",
+      "label": "leaves",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 1642453,
+      "sha256": "b46783f80f848087b0ec40d17b561d74c31b359c53682d776061b423ba4cb6cd"
+    },
+    {
+      "path": "rainforest/runtime/palettes/celadon.jpg",
+      "group": "rainforest",
+      "label": "celadon",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 134939,
+      "sha256": "4e70afe6ab0143f5ddd2ea7134b8b6f3c071f821f77eac3b5096d4906500c793"
+    },
+    {
+      "path": "rainforest/runtime/palettes/coral.jpg",
+      "group": "rainforest",
+      "label": "coral",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 162322,
+      "sha256": "86f50e204cbac85647135b6debc425f93738beab2f043b5bf2e6b6e4040cbcea"
+    },
+    {
+      "path": "rainforest/runtime/palettes/derain.jpg",
+      "group": "rainforest",
+      "label": "derain",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 212035,
+      "sha256": "aa64d7cb7a7e7ddcd7ae3b96d1aed0358a376ccd8db9fb96c6960eed037c54a0"
+    },
+    {
+      "path": "rainforest/runtime/palettes/dusk.jpg",
+      "group": "rainforest",
+      "label": "dusk",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 157023,
+      "sha256": "933aced19dc5119665ec76ed25805117e325948a499894d5bb583e49de3a0f14"
+    },
+    {
+      "path": "rainforest/runtime/palettes/hockney.jpg",
+      "group": "rainforest",
+      "label": "hockney",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 208184,
+      "sha256": "20cdd63f16c8e397946f6a1ea3e203a07cb6ee0a02632ea90be9bfc3de7df734"
+    },
+    {
+      "path": "rainforest/runtime/palettes/hughes.jpg",
+      "group": "rainforest",
+      "label": "hughes",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 208974,
+      "sha256": "bbcafa082d12c187617d43b84c4da7cddb6c608c19a55d57c4341b3f8bb32b21"
+    },
+    {
+      "path": "rainforest/runtime/palettes/jean.jpg",
+      "group": "rainforest",
+      "label": "jean",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 192480,
+      "sha256": "35222e82260e5e011bb90737f54885829b184e5f122ed017cb22576d704a96f8"
+    },
+    {
+      "path": "rainforest/runtime/palettes/kirchner.jpg",
+      "group": "rainforest",
+      "label": "kirchner",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 193789,
+      "sha256": "4d83f17707594172a9203ace183278b82f83b9421cc378b6817f24c9d7e65dd4"
+    },
+    {
+      "path": "rainforest/runtime/palettes/matisse.jpg",
+      "group": "rainforest",
+      "label": "matisse",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 206277,
+      "sha256": "9092ab9a97a7df1837c5326d533b3fe4d1496f3331b328d446d03007d53e5e8d"
+    },
+    {
+      "path": "rainforest/runtime/palettes/milhazes.jpg",
+      "group": "rainforest",
+      "label": "milhazes",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 194488,
+      "sha256": "8318b65b549816dec36cecd74641d57b9f2983a959eef6eb8357aca3d93fbad4"
+    },
+    {
+      "path": "rainforest/runtime/palettes/mist.jpg",
+      "group": "rainforest",
+      "label": "mist",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 143720,
+      "sha256": "d4fe30c787de14e55f15689d90116b736f3b7c20eb49788a1c9701ebb8fabe0f"
+    },
+    {
+      "path": "rainforest/runtime/palettes/okeeffe.jpg",
+      "group": "rainforest",
+      "label": "okeeffe",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 178524,
+      "sha256": "94e9970856253c82e4707717dbc4fad00ee1d7d61cb6c0d05be31f81f5d4afcc"
+    },
+    {
+      "path": "rainforest/runtime/palettes/party.jpg",
+      "group": "rainforest",
+      "label": "party",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 177653,
+      "sha256": "1d23a2a1a9ca39856f10088339c843e72f3054f297a010da090b923dbbb75c59"
+    },
+    {
+      "path": "rainforest/runtime/palettes/rousseau.jpg",
+      "group": "rainforest",
+      "label": "rousseau",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 185388,
+      "sha256": "7a9c7cfb20f15243a60ec1cd4784a0e274040cb09f51e598eebb73cd0adcdcbf"
+    },
+    {
+      "path": "rainforest/screenshots/artist-color-studies.jpg",
+      "group": "rainforest",
+      "label": "artist-color-studies",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 201443,
+      "sha256": "b08c33f649426e295491db136b19318ab66898f321859465f1da90dc5f7051d4"
+    },
+    {
+      "path": "rainforest/screenshots/botanical-sketch-layout.jpg",
+      "group": "rainforest",
+      "label": "botanical-sketch-layout",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 209979,
+      "sha256": "973f2275d9c3c02d514a667ce3e0bb712f9a6df80a3985a5ccdfaec6ae5ab69e"
+    },
+    {
+      "path": "rainforest/screenshots/botanical-theatre.jpg",
+      "group": "rainforest",
+      "label": "botanical-theatre",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 61017,
+      "sha256": "e2eafa5c7043d4eb258eebdab482581b5a44d6d29a11342128bc65e55cd0a792"
+    },
+    {
+      "path": "rainforest/screenshots/color-studies.jpg",
+      "group": "rainforest",
+      "label": "color-studies",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 187105,
+      "sha256": "d339d6c6529865f4371d7b6fa7aec765a68d4b865a8de63e7d888f67c41ee56a"
+    },
+    {
+      "path": "rainforest/screenshots/contemporary-color-studies.jpg",
+      "group": "rainforest",
+      "label": "contemporary-color-studies",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 243362,
+      "sha256": "3a0d4195c9130f0490a2cbe581cc0c4fa8aba20d7985e21c113e42cf5a263b62"
+    },
+    {
+      "path": "rainforest/screenshots/dream-tree-front.jpg",
+      "group": "rainforest",
+      "label": "dream-tree-front",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 63225,
+      "sha256": "33a9b79c6ad918194043def988b24d04961c1308b6672eab8887d6d12c67773b"
+    },
+    {
+      "path": "rainforest/screenshots/dream-tree-side.jpg",
+      "group": "rainforest",
+      "label": "dream-tree-side",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 58871,
+      "sha256": "edb515bf7e4463c44e3a22cd0c54ac58b1ba0bee945c23c1483f80c279a41075"
+    },
+    {
+      "path": "rainforest/screenshots/fixed-camera-forest.jpg",
+      "group": "rainforest",
+      "label": "fixed-camera-forest",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 136507,
+      "sha256": "b0c02908f38964d44658bd64d4f40d62cc2ff1673fc92df58cd2e4136c603314"
+    },
+    {
+      "path": "rainforest/screenshots/living-garden.jpg",
+      "group": "rainforest",
+      "label": "living-garden",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 185707,
+      "sha256": "cf86c623401bc754538b032f484faa658dcd767cb6bb029a0f611e34f4aed87e"
+    },
+    {
+      "path": "rainforest/screenshots/model-garden-3d.jpg",
+      "group": "rainforest",
+      "label": "model-garden-3d",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 152438,
+      "sha256": "f9abab778d8f411d66865b477017e955c84e14d88810494bef1e6fc0eacbfffa"
+    },
+    {
+      "path": "rainforest/screenshots/model-garden-composition-v2.jpg",
+      "group": "rainforest",
+      "label": "model-garden-composition-v2",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 148575,
+      "sha256": "96bea1eabbf852a11f0629aba55f0d9fdf214d598ee6faeef533366312cbe109"
+    },
+    {
+      "path": "rainforest/screenshots/model-garden-reference-revision.png",
+      "group": "rainforest",
+      "label": "model-garden-reference-revision",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 139004,
+      "sha256": "d0361e70a63abbe616f2cccbfb69d0b0bc0cdf73218c9f20bf3426c7502d1b0d"
+    },
+    {
+      "path": "rainforest/screenshots/painted-garden-3d.jpg",
+      "group": "rainforest",
+      "label": "painted-garden-3d",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 190307,
+      "sha256": "6f5aeef4a5420263bdeb057443883edc85358d71047a2e141243e91134ad0958"
+    },
+    {
+      "path": "rainforest/screenshots/rainforest-web.jpg",
+      "group": "rainforest",
+      "label": "rainforest-web",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 196072,
+      "sha256": "2931162c213f1387bfc296206e59197d90a5f66bf3ecd289f6c8184b341a39e7"
+    },
+    {
+      "path": "rainforest/screenshots/rainforest-wide.jpg",
+      "group": "rainforest",
+      "label": "rainforest-wide",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 183925,
+      "sha256": "706ddee11e936e932a3255e57b41d58a2b98add654ae40ebeb401d5aa88e6573"
+    },
+    {
+      "path": "rainforest/screenshots/sketch-board.jpg",
+      "group": "rainforest",
+      "label": "sketch-board",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 24412,
+      "sha256": "858edf4141dda085ef9c16902cfa95186ec8a24714669d1e9315db485ce4912c"
+    },
+    {
+      "path": "rainforest/screenshots/user-composition-sketch.jpg",
+      "group": "rainforest",
+      "label": "user-composition-sketch",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 89426,
+      "sha256": "9a4f99ea2d8135f92f41561470f30c604cb6c83ac547ad360ae4015a6f942a3c"
+    },
+    {
+      "path": "rainforest/visual-studies/01-natural.png",
+      "group": "rainforest",
+      "label": "01-natural",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3493780,
+      "sha256": "c38b9800f5dbae7ad010c1c394caacd155de02ecd7c134bf337c12682820ce6a"
+    },
+    {
+      "path": "rainforest/visual-studies/02-painted.png",
+      "group": "rainforest",
+      "label": "02-painted",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3198978,
+      "sha256": "d53d49fcad1414a16cba9f542aa6d31fa90cd64ba389e6df6ea6c0fe4d17d21c"
+    },
+    {
+      "path": "rainforest/visual-studies/03-twilight.png",
+      "group": "rainforest",
+      "label": "03-twilight",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3503034,
+      "sha256": "922e74dbd8f84789f7a020104057f468a189cb69c7ea9605c565dcfba63f6c19"
+    },
+    {
+      "path": "rainforest/visual-studies/04-contemporary-botanical.md",
+      "group": "rainforest",
+      "label": "04-contemporary-botanical",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 3018,
+      "sha256": "1848331fdb1443d2514a1031ddf0b26f2bf7764908305172fb6da509a64e2b8b"
+    },
+    {
+      "path": "rainforest/visual-studies/04-contemporary-botanical.png",
+      "group": "rainforest",
+      "label": "04-contemporary-botanical",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2853183,
+      "sha256": "4d6e6cd1567d0f7a3df6f431d4151bb77b26f7c320b12fa5e520b2c418d9b747"
+    },
+    {
+      "path": "rainforest/visual-studies/05-tropical-reverie.md",
+      "group": "rainforest",
+      "label": "05-tropical-reverie",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 3590,
+      "sha256": "851a9ca0cdb3c9713c9eb4841717d9a02adb3269e2747cde4245314a2e504d94"
+    },
+    {
+      "path": "rainforest/visual-studies/05-tropical-reverie.png",
+      "group": "rainforest",
+      "label": "05-tropical-reverie",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3361477,
+      "sha256": "0d24ec63160b45d3c689af34eb8507cce26ea8705f9a4031b39a413ff45c154f"
+    },
+    {
+      "path": "rainforest/visual-studies/06-07-abundance.md",
+      "group": "rainforest",
+      "label": "06-07-abundance",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 5199,
+      "sha256": "c23b3547b700495edd5b64c9dd17149b466dfa4fa9611a54eac61e53617881d4"
+    },
+    {
+      "path": "rainforest/visual-studies/06-flower-abundance.png",
+      "group": "rainforest",
+      "label": "06-flower-abundance",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3488049,
+      "sha256": "3958ff8978262c56299a3983cd45ce1bdfb0859a395929cbac6f120ff6cabea1"
+    },
+    {
+      "path": "rainforest/visual-studies/07-colored-foliage.png",
+      "group": "rainforest",
+      "label": "07-colored-foliage",
+      "kind": "概念 / 探索图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3586323,
+      "sha256": "e974d06a614fb6c6337b1be4a04b9fa974356a7ee01c98eaab474301b3fb7ab3"
+    },
+    {
+      "path": "rainforest/visual-studies/08-materials.md",
+      "group": "rainforest",
+      "label": "08-materials",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 3906,
+      "sha256": "78f7358ebf137c8ee557aa018d84b27d7403213d15c88a8e7921ec2fd1bb5f79"
+    },
+    {
+      "path": "rainforest/visual-studies/README.md",
+      "group": "rainforest",
+      "label": "README",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 9230,
+      "sha256": "2838b4484f5bb48fde6c59995e1a50e7121eaa1ee40d25f7d817c6d924a1198a"
+    },
+    {
+      "path": "tree-generation/bark-color.jpg",
+      "group": "tree-generation",
+      "label": "bark-color",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 906704,
+      "sha256": "4e302eeb6a66d50880484a08bd2c6e43974eb1636397d94d9c8bc54d508c2c1b"
+    },
+    {
+      "path": "tree-generation/bark-height.jpg",
+      "group": "tree-generation",
+      "label": "bark-height",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 173024,
+      "sha256": "b6fa2f18a1dd977a2baa5b65ddefeb023564325a5dfe57621c6f840d037b5682"
+    },
+    {
+      "path": "tree-generation/bark-normal.jpg",
+      "group": "tree-generation",
+      "label": "bark-normal",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 1290168,
+      "sha256": "af36a887dc9cac3ea70902bc6e26b1d3f2608f39f96880f6e7766d93fefe43f5"
+    },
+    {
+      "path": "tree-generation/bark-review-a.png",
+      "group": "tree-generation",
+      "label": "bark-review-a",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2996332,
+      "sha256": "a5548e8002c66c3769bd658f4d97bfe59a3725cabb19a4c55d0384cb16bbf78f"
+    },
+    {
+      "path": "tree-generation/bark-review-b.png",
+      "group": "tree-generation",
+      "label": "bark-review-b",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 2903582,
+      "sha256": "16f3f1380d1ec62f747e213a8e0947fdafb3b108d77c12f763f996c00e48d6b9"
+    },
+    {
+      "path": "tree-generation/bark-review-c.png",
+      "group": "tree-generation",
+      "label": "bark-review-c",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3011156,
+      "sha256": "080e53af28207eca9e08534ed714cedeb98c74dea2ad93da8a595feba398bccf"
+    },
+    {
+      "path": "tree-generation/current-prototype.png",
+      "group": "tree-generation",
+      "label": "current-prototype",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 3712230,
+      "sha256": "631116c61275a49660398073a96b5e391d17610f09ce8b9c83e319d7ff4a2530"
+    },
+    {
+      "path": "tree-generation/geometry-bark-current.png",
+      "group": "tree-generation",
+      "label": "几何树皮 · 近景",
+      "kind": "截图 / 实验图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 484428,
+      "sha256": "cba7d95fd1a407fa387bd624ccb6710be803a1344aa6dcddc95fd7c4057a76bc"
+    },
+    {
+      "path": "tree-generation/geometry-tree-current.png",
+      "group": "tree-generation",
+      "label": "树木几何 · 中性材质",
+      "kind": "截图 / 实验图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 248543,
+      "sha256": "858495018b2076d0449077743467111c6cabb4836a4590223fe832616c1454d1"
+    },
+    {
+      "path": "tree-generation/self-organizing-trees.png",
+      "group": "tree-generation",
+      "label": "self-organizing-trees",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 1173706,
+      "sha256": "eed852775029e8dada68fd5f3aee505ddc616e2cb1a9ab75aae93b8f7d1d93ab"
+    },
+    {
+      "path": "tree-generation/space-colonization.png",
+      "group": "tree-generation",
+      "label": "space-colonization",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 298858,
+      "sha256": "45a4c1d2727ab0444d32c780891857f736a08e6cf4b95f48688cb3f891e06cc7"
+    },
+    {
+      "path": "tree-generation/speedtree-workflow.jpg",
+      "group": "tree-generation",
+      "label": "speedtree-workflow",
+      "kind": "原始参考",
+      "status": "参考",
+      "image": true,
+      "bytes": 68419,
+      "sha256": "ad601d8b1eccd2de52b6e9d439d784ab313495ef6ef7d0e03e31b60f44668284"
+    },
+    {
+      "path": "tree-generation/tree-cyanotype-halftone-v1.png",
+      "group": "tree-generation",
+      "label": "模型树 · 初版蓝晒半调",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 259550,
+      "sha256": "09996b8ada999eb4ff29bb07b9df16c8a9304236a563e25922c9f9c0080c16b5"
+    },
+    {
+      "path": "cyanotype/tree-combined-145-150-45.png",
+      "group": "cyanotype",
+      "label": "灰度高光与色彩偏移 · 早期融合截图",
+      "kind": "截图 / 实验图",
+      "status": "过程素材",
+      "image": true,
+      "bytes": 1673805,
+      "sha256": "b81b7ade26bdccf07db2ad81773d04453c60d958110459810103757817d98ce8",
+      "source": "http://127.0.0.1:5189/cyanotype-scene.html?study=combined",
+      "parameters": {
+        "toneStrength": 1.45,
+        "illumination": 1.5,
+        "colorOffset": 0.45,
+        "growth": 80.8,
+        "relief": 65,
+        "dotSize": 5,
+        "cloudElapsed": 0
+      }
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/previews/tree-clouds.jpg",
+      "group": "rainforest",
+      "label": "树与云 · 当前场景预览",
+      "kind": "截图 / 实验图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 430435,
+      "sha256": "13043a3551c7ff081bb967c998b79cf386fbdf43b7848774825ff1af3da141ad",
+      "source": "http://127.0.0.1:5189/cyanotype-scene.html?study=combined",
+      "parameters": {
+        "cyanotype": true,
+        "halftone": true,
+        "dotSize": 5,
+        "toneStrength": 165,
+        "illumination": 150,
+        "colorOffset": 75,
+        "highlightGlow": 20,
+        "modelOpacity": 100,
+        "growth": 80.8,
+        "speed": 1,
+        "relief": 65,
+        "wireframe": false
+      },
+      "captured": "2026-10-20",
+      "paper": "cyanotype/paper/fiber-paper-01.jpg"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/previews/tree-model.jpg",
+      "group": "rainforest",
+      "label": "树 · 当前模型预览",
+      "kind": "截图 / 实验图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 382718,
+      "sha256": "d11eaee89ff60972877dcba65d7cf2a7c82a26aa05e577c98821ac9cce3128fe",
+      "source": "http://127.0.0.1:5189/cyanotype.html",
+      "parameters": {
+        "cyanotype": true,
+        "halftone": true,
+        "dotSize": 5,
+        "toneStrength": 165,
+        "illumination": 150,
+        "colorOffset": 75,
+        "highlightGlow": 20,
+        "modelOpacity": 100,
+        "growth": 100,
+        "speed": 1,
+        "relief": 100,
+        "wireframe": false
+      },
+      "captured": "2026-10-20",
+      "paper": "cyanotype/paper/fiber-paper-01.jpg"
+    },
+    {
+      "path": "rainforest/runtime/cyanotype/previews/blue-paper.jpg",
+      "group": "rainforest",
+      "label": "蓝色纸张 · 材质预览",
+      "kind": "截图 / 实验图",
+      "status": "当前对照",
+      "image": true,
+      "bytes": 242839,
+      "sha256": "d884cb4d3e96afab2d6d304224e63d4a7690b46ab5bc8ce983c7eb3d3f59e8a3",
+      "source": "http://127.0.0.1:5189/cyanotype-paper.html",
+      "parameters": {
+        "depth": 50,
+        "grain": 35,
+        "fiber": 12,
+        "wash": 30,
+        "spots": 18
+      }
+    },
+    {
+      "path": "cyanotype/paper/fiber-paper-01.jpg",
+      "group": "cyanotype",
+      "label": "纸纤维背景 · 01",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 402235,
+      "sha256": "bf40a2067626cac18a141c5769a7941cc83a2bff65380e959767c3d2a700644a",
+      "source": "cyanotype/paper/generation.json",
+      "parameters": {
+        "depth": 50,
+        "grain": 25,
+        "fiber": 85,
+        "wash": 20,
+        "spots": 35
+      },
+      "seed": 1236706042
+    },
+    {
+      "path": "cyanotype/paper/fiber-paper-02.jpg",
+      "group": "cyanotype",
+      "label": "纸纤维背景 · 02",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 400248,
+      "sha256": "248d7dd2fa3096e79aefc3febc2a3280a59eba261c29d30ca1274acb098d091c",
+      "source": "cyanotype/paper/generation.json",
+      "parameters": {
+        "depth": 50,
+        "grain": 25,
+        "fiber": 85,
+        "wash": 20,
+        "spots": 35
+      },
+      "seed": 1198198740
+    },
+    {
+      "path": "cyanotype/paper/fiber-paper-03.jpg",
+      "group": "cyanotype",
+      "label": "纸纤维背景 · 03",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 399856,
+      "sha256": "787ca5e701fee8e3bd20f449e70cfb37d62ec700a4719a0c8c271a2c596c7e62",
+      "source": "cyanotype/paper/generation.json",
+      "parameters": {
+        "depth": 50,
+        "grain": 25,
+        "fiber": 85,
+        "wash": 20,
+        "spots": 35
+      },
+      "seed": 686477824
+    },
+    {
+      "path": "cyanotype/paper/fiber-paper-04.jpg",
+      "group": "cyanotype",
+      "label": "纸纤维背景 · 04",
+      "kind": "图片",
+      "status": "运行素材",
+      "image": true,
+      "bytes": 401232,
+      "sha256": "e9a1d36b74ed47cdeeb71e5f5c14c444e0962f557f362eedb0a2a33f82a6ce1c",
+      "source": "cyanotype/paper/generation.json",
+      "parameters": {
+        "depth": 50,
+        "grain": 25,
+        "fiber": 85,
+        "wash": 20,
+        "spots": 35
+      },
+      "seed": 838441718
+    },
+    {
+      "path": "cyanotype/paper/generation.json",
+      "group": "cyanotype",
+      "label": "纸张背景生成记录",
+      "kind": "记录",
+      "status": "记录与工具",
+      "image": false,
+      "bytes": 1176,
+      "sha256": "8c0ac6ea6aeb75d5e8dc65e3995c49882d4dfe22317cfc6ec4b36b72edb39df9"
+    }
+  ]
+}

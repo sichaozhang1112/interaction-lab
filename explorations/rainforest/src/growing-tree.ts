@@ -167,6 +167,10 @@ export class GrowingTree {
       const bark = new Float32Array(geometry.attributes.position.count);
       geometry.setAttribute("barkWeight", new THREE.BufferAttribute(bark, 1));
       geometry.setAttribute(
+        "joinVisibility",
+        new THREE.BufferAttribute(new Float32Array(bark.length).fill(1), 1),
+      );
+      geometry.setAttribute(
         "color",
         new THREE.BufferAttribute(new Float32Array(bark.length * 3), 3),
       );
@@ -189,7 +193,14 @@ export class GrowingTree {
     for (const part of this.parts) {
       part.offset = offset;
       const count = part.geometry.attributes.position.count;
-      for (const name of ["position", "normal", "uv", "barkWeight", "color"]) {
+      for (const name of [
+        "position",
+        "normal",
+        "uv",
+        "barkWeight",
+        "color",
+        "joinVisibility",
+      ]) {
         const all = merged.getAttribute(name) as THREE.BufferAttribute;
         const values = (all.array as Float32Array).subarray(
           offset * all.itemSize,
@@ -202,7 +213,14 @@ export class GrowingTree {
       }
       offset += count;
     }
-    for (const name of ["position", "normal", "uv", "barkWeight", "color"])
+    for (const name of [
+      "position",
+      "normal",
+      "uv",
+      "barkWeight",
+      "color",
+      "joinVisibility",
+    ])
       (merged.getAttribute(name) as THREE.BufferAttribute).setUsage(
         THREE.DynamicDrawUsage,
       );
@@ -231,6 +249,57 @@ export class GrowingTree {
         bark = geometry.getAttribute("barkWeight"),
         color = geometry.getAttribute("color");
       const length = spec.curve.getLength();
+      const join = geometry.getAttribute("joinVisibility");
+      const parent = spec.parent >= 0 ? this.parts[spec.parent] : undefined;
+      // Sample the actual grown parent surface near the attachment. Only related
+      // branch roots are tested: independent branches behind the trunk stay visible.
+      const parentSamples: { center: THREE.Vector3; radius: number }[] = [];
+      if (parent && age > 0) {
+        const parentProgress = Math.min(
+          1,
+          Math.max(0, time - parent.spec.birth) / parent.spec.duration,
+        );
+        const attachmentRing =
+          (spec.attachment / Math.max(parentProgress, 0.001)) * parent.segments;
+        const span = Math.max(
+          3,
+          Math.ceil(
+            ((parent.spec.radius * 3) / parent.spec.curve.getLength()) *
+              parent.segments,
+          ),
+        );
+        const p = parent.geometry.getAttribute("position");
+        for (
+          let k = Math.max(0, Math.floor(attachmentRing - span));
+          k <= Math.min(parent.segments - 1, Math.ceil(attachmentRing + span));
+          k++
+        ) {
+          const c = new THREE.Vector3();
+          for (let j = 0; j < parent.sides; j++)
+            c.add(
+              new THREE.Vector3().fromBufferAttribute(
+                p,
+                k * (parent.sides + 1) + j,
+              ),
+            );
+          c.divideScalar(parent.sides);
+          let r = Infinity;
+          for (let j = 0; j < parent.sides; j++)
+            r = Math.min(
+              r,
+              c.distanceTo(
+                new THREE.Vector3().fromBufferAttribute(
+                  p,
+                  k * (parent.sides + 1) + j,
+                ),
+              ),
+            );
+          parentSamples.push({ center: c, radius: r });
+        }
+      }
+      const vertex = new THREE.Vector3(),
+        joinAxis = new THREE.Vector3(),
+        relative = new THREE.Vector3();
       for (let ring = 0; ring <= segments; ring++) {
         const local = ring / segments,
           t = local * progress,
@@ -245,7 +314,18 @@ export class GrowingTree {
           .lerp(frames.binormals[a + 1], mix)
           .normalize();
         const tip = Math.min(1, ((1 - local) * segments) / 1.5);
-        const collar = spec.level > 0 ? 1 + 0.28 * Math.exp(-t * 35) : 1;
+        const collarLength = Math.max(
+          spec.radius * 4,
+          parent?.spec.radius ?? 0,
+        );
+        const collar =
+          spec.level > 0
+            ? 1 +
+              0.32 *
+                Math.exp(
+                  -Math.pow((t * length) / Math.max(collarLength, 0.01), 2) * 3,
+                )
+            : 1;
         const radius =
           spec.radius *
           (0.22 + 0.78 * maturity) *
@@ -301,6 +381,40 @@ export class GrowingTree {
             center.y + (n.y * c + b.y * s) * r,
             center.z + (n.z * c + b.z * s) * r,
           );
+          let visibility = 1;
+          if (
+            parentSamples.length > 1 &&
+            t * length < (parent!.spec.radius + spec.radius) * 4
+          ) {
+            vertex.fromBufferAttribute(position, index);
+            let distance = Infinity;
+            for (let k = 0; k < parentSamples.length - 1; k++) {
+              const a = parentSamples[k],
+                z = parentSamples[k + 1];
+              joinAxis.copy(z.center).sub(a.center);
+              const along = THREE.MathUtils.clamp(
+                relative.copy(vertex).sub(a.center).dot(joinAxis) /
+                  Math.max(joinAxis.lengthSq(), 1e-12),
+                0,
+                1,
+              );
+              relative.copy(a.center).addScaledVector(joinAxis, along);
+              distance = Math.min(
+                distance,
+                vertex.distanceTo(relative) -
+                  THREE.MathUtils.lerp(a.radius, z.radius, along),
+              );
+            }
+            // Clip against the parent's inner bark envelope, not its tallest ridges.
+            // Keep the short fade inside that envelope so emerging roots stay solid.
+            const blendWidth = Math.max(spec.radius * 0.08, 0.001);
+            visibility = THREE.MathUtils.clamp(
+              (distance + blendWidth) / blendWidth,
+              -1,
+              1,
+            );
+          }
+          join.setX(index, visibility);
           // Use mature circumference so bark does not slide around during radial growth.
           uv.setXY(
             index,
@@ -331,7 +445,14 @@ export class GrowingTree {
       }
     }
     if (dirty)
-      for (const name of ["position", "normal", "uv", "barkWeight", "color"])
+      for (const name of [
+        "position",
+        "normal",
+        "uv",
+        "barkWeight",
+        "color",
+        "joinVisibility",
+      ])
         this.mesh.geometry.getAttribute(name).needsUpdate = true;
   }
   setMaterial(material: THREE.Material) {

@@ -42,6 +42,24 @@ for (const time of [0, 10, 30, tree.endTime, 0, tree.endTime]) {
   if (time === tree.endTime)
     assert.equal(tree.visibleBranches, branches.length);
 }
+const joins = trunk.geometry.getAttribute("joinVisibility");
+assert(joins, "tree surfaces carry parent-junction visibility");
+const joinValues = Array.from(joins.array);
+assert(joinValues.every((v) => Number.isFinite(v) && v >= -1 && v <= 1));
+assert(
+  joinValues.some((v) => v < 0),
+  "buried branch roots are hidden",
+);
+assert(
+  joinValues.some((v) => v > 0 && v < 1),
+  "emerging roots have a soft transition",
+);
+assert(
+  joinValues.filter((v) => v === 1).length > joinValues.length * 0.7,
+  "independent outer branches remain visible",
+);
+for (let i = 0; i < 421 * 97; i++)
+  assert.equal(joins.getX(i), 1, "trunk is not indiscriminately hidden");
 const positions = trunk.geometry.getAttribute("position");
 const normals = trunk.geometry.getAttribute("normal");
 const ring = 40,

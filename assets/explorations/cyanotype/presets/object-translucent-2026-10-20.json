@@ -1,0 +1,51 @@
+{
+  "name": "物体 · 通透显影",
+  "recordedOn": "2026-10-20",
+  "source": "http://127.0.0.1:5189/cyanotype-object.html",
+  "captureMethod": "Read current input values and selected modes from the user's open page DOM; not source defaults.",
+  "picture": {
+    "cyanotype": true,
+    "halftone": true,
+    "dotSize": 3,
+    "toneStrength": 137,
+    "illumination": 29,
+    "colorOffset": 60,
+    "highlightGlow": 18,
+    "modelOpacity": 67
+  },
+  "translucency": {
+    "surface": 40,
+    "edge": 64,
+    "highlight": 43,
+    "overlap": 66,
+    "coverage": 61,
+    "follow": 75
+  },
+  "lighting": {
+    "mode": "diffuse",
+    "values": {
+      "main": 145,
+      "fill": 67,
+      "environment": 100,
+      "azimuth": 42,
+      "elevation": 45
+    }
+  },
+  "material": {
+    "selected": "plastic",
+    "values": {
+      "transmission": 77,
+      "roughness": 32,
+      "ior": 149,
+      "thickness": 65,
+      "tint": 13,
+      "reflection": 0,
+      "radius": 45
+    }
+  },
+  "notes": [
+    "折射率以百分之一存储：149 表示 1.49。",
+    "柔和散射光模式下主光高度不生效，仍记录界面中的 45°。",
+    "仅记录参数；未记录镜头坐标。未修改默认值。"
+  ]
+}

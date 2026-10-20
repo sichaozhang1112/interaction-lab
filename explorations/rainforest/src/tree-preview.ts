@@ -6,6 +6,12 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import "./tree-preview.css";
+import { setupPanel } from "./exploration-ui";
+setupPanel(
+  document.getElementById("legacy-settings") as HTMLButtonElement,
+  document.getElementById("legacy-parameters")!,
+  document.getElementById("legacy-close") as HTMLButtonElement,
+);
 
 const host = document.querySelector<HTMLElement>("#tree-preview")!;
 const status = document.querySelector<HTMLElement>("#tree-status")!;

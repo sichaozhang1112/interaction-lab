@@ -7,31 +7,32 @@
       name="description"
       content="浏览器作为入口，几何作为语言。工具服务于体验，而不是相反。"
     />
-    <title>技术选型 · Interaction Lab</title>
-    <link rel="stylesheet" href="styles/editorial.css" />
+    <title>技术选型 · 自然交互实验室</title>
+    <link rel="stylesheet" href="../styles/editorial.css" />
+    <link rel="stylesheet" href="../styles/art-direction.css" />
   </head>
-  <body>
+  <body class="document" data-paper="1">
     <header>
-      <a class="brand" href="index.html">Interaction Lab</a>
+      <a class="brand" href="../index.html">自然交互实验室</a>
       <nav aria-label="文档导航">
-        <a href="index.html">目录</a
-        ><a href="main-design-doc.html">主设计文档</a
+        <a href="../index.html">目录</a
+        ><a href="../design/main-design-doc.html">主设计文档</a
         ><a href="technical-selection.html" aria-current="page">技术选型</a
-        ><a href="art-direction.html">美术风格探索</a>
+        ><a href="../art/art-direction.html">美术风格探索</a>
       </nav>
     </header>
     <main>
       <section class="masthead">
-        <div class="eyebrow">FIELD NOTES / 自然交互实验室 / 02</div>
+        <div class="eyebrow">探索笔记 / 自然交互实验室 / 02</div>
         <h1>技术选型</h1>
         <p class="lead">
           浏览器作为入口，几何作为语言。工具服务于体验，而不是相反。
         </p>
-        <div class="edition"><span>NATURE · GEOMETRY · CHANCE</span></div>
+        <div class="edition"><span>自然 · 几何 · 随机</span></div>
       </section>
       <div class="layout">
         <aside aria-label="本页目录">
-          <span>CONTENTS / 本页</span><a href="#section-2">目标与决策</a
+          <span>本页目录</span><a href="#section-2">目标与决策</a
           ><a href="#section-3">工具与职责</a
           ><a href="#section-4">为什么选择这条路线</a
           ><a href="#section-5">运行与打开方式</a
@@ -167,7 +168,7 @@
           <h2 id="section-6">视觉与模型规范</h2>
           <p class="notice">
             以下保留早期技术提案。本轮单树已认可的造型与氛围、参考分工及尚待探索事项，见<a
-              href="art-direction.html"
+              href="../art/art-direction.html"
               >美术风格探索</a
             >；不要将早期灰雾、红色侧光等设想视为已经确认的全场景规范。
           </p>
@@ -200,10 +201,10 @@
           </ul>
           <h2 id="section-7">当前证据与边界</h2>
           <p>
-            2026-10-07 补充：<code>explorations/rainforest/</code> 已有独立 Vite /
-            Three.js 美术试验与真实白树
+            2026-10-07 补充：<code>explorations/rainforest/</code> 已有独立 Vite
+            / Three.js 美术试验与真实白树
             GLB，不代表正式交互项目已经完成。新样件数据、验证与启动方式见<a
-              href="../explorations/rainforest/tree-asset/README.md"
+              href="../../explorations/rainforest/tree-asset/README.md"
               >白树样件说明</a
             >。下表保留较早的模型样件记录。
           </p>
@@ -217,11 +218,19 @@
             </thead>
             <tbody>
               <tr>
-                <td><code>assets/explorations/low-poly-models/twisted-tree.glb</code></td>
+                <td>
+                  <code
+                    >assets/explorations/low-poly-models/twisted-tree.glb</code
+                  >
+                </td>
                 <td>约 2,508 个三角面，连续分枝、根部，单网格</td>
               </tr>
               <tr>
-                <td><code>assets/explorations/low-poly-models/low-poly-butterfly.glb</code></td>
+                <td>
+                  <code
+                    >assets/explorations/low-poly-models/low-poly-butterfly.glb</code
+                  >
+                </td>
                 <td>176 个三角面，身体与独立左右翅膀节点</td>
               </tr>
               <tr>
@@ -308,17 +317,29 @@
           <h2 id="model-studies">模型图版</h2>
           <div class="models">
             <figure>
-              <img src="../assets/explorations/early-concepts/tree.png" alt="现有扭曲树 GLB 的几何投影" />
+              <img
+                src="../../assets/explorations/early-concepts/tree.png"
+                alt="现有扭曲树 GLB 的几何投影"
+              />
               <figcaption>
                 扭曲树 / 2,508 三角面 ·
-                <a href="../assets/explorations/low-poly-models/twisted-tree.glb">GLB 文件</a>
+                <a
+                  href="../../assets/explorations/low-poly-models/twisted-tree.glb"
+                  >GLB 文件</a
+                >
               </figcaption>
             </figure>
             <figure>
-              <img src="../assets/explorations/early-concepts/butterfly.png" alt="现有蝴蝶 GLB 的几何投影" />
+              <img
+                src="../../assets/explorations/early-concepts/butterfly.png"
+                alt="现有蝴蝶 GLB 的几何投影"
+              />
               <figcaption>
                 蝴蝶 / 176 三角面 ·
-                <a href="../assets/explorations/low-poly-models/low-poly-butterfly.glb">GLB 文件</a>
+                <a
+                  href="../../assets/explorations/low-poly-models/low-poly-butterfly.glb"
+                  >GLB 文件</a
+                >
               </figcaption>
             </figure>
           </div>
@@ -326,7 +347,7 @@
       </div>
     </main>
     <footer>
-      <span>INTERACTION LAB / 能量 · 信息 · 随机</span
+      <span>自然交互实验室 / 能量 · 信息 · 随机</span
       ><span>离线图文档案 / 设计提案不代表已实现功能</span>
     </footer>
   </body>

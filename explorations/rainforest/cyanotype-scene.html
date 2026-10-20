@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d3856" />
+    <title>树与云</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="fixed-scene" aria-label="固定视角的蓝晒树与流云"></main>
+    <header>
+      <span>蓝晒 / 场景 — 01</span>
+      <h1>树与云</h1>
+    </header>
+
+    <div class="scene-tools" role="toolbar" aria-label="场景工具">
+      <a
+        href="cyanotype-home.html"
+        data-action-icon="home"
+        aria-label="返回蓝晒主页"
+      ></a
+      ><button
+        id="capture-scene"
+        type="button"
+        data-action-icon="camera"
+        aria-label="保存场景截图"
+      ></button
+      ><button
+        id="cloud-motion"
+        type="button"
+        data-action-icon="play"
+        aria-label="继续流云"
+      ></button
+      ><button
+        id="reset-scene"
+        type="button"
+        data-action-icon="reset"
+        aria-label="重置共享参数"
+      ></button
+      ><button
+        id="scene-settings"
+        type="button"
+        data-action-icon="settings"
+        aria-label="参数调节"
+        aria-expanded="false"
+        aria-controls="tone-tuner"
+      ></button>
+    </div>
+    <section id="tone-tuner" hidden aria-label="参数调节"></section>
+    <p id="scene-status" role="status">正在显影…</p>
+    <script type="module" src="/src/cyanotype-scene.ts"></script>
+  </body>
+</html>

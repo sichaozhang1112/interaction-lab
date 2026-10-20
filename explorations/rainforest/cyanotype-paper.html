@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>蓝色纸张</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body class="paper-study">
+    <header class="paper-heading">
+      <div>
+        <p class="eyebrow">蓝晒 / 材质 01</p>
+        <h1>蓝色纸张</h1>
+      </div>
+      <nav aria-label="纸张工具">
+        <a
+          href="cyanotype-home.html"
+          data-action-icon="home"
+          aria-label="返回蓝晒主页"
+        ></a>
+        <button
+          id="export-paper"
+          data-action-icon="download"
+          aria-label="导出纸张 PNG"
+        ></button>
+        <button
+          id="reset-paper"
+          data-action-icon="reset"
+          aria-label="重置当前纸张"
+        ></button>
+      </nav>
+    </header>
+    <main class="paper-layout">
+      <section class="paper-stage" aria-label="纸张预览">
+        <div class="paper-sheet">
+          <canvas
+            id="paper"
+            width="1200"
+            height="900"
+            aria-label="当前蓝色纸张纹理"
+          ></canvas>
+          <div class="paper-registration" aria-hidden="true">
+            <span>＋</span><span>纸张—01 / 蓝色纸张</span><span>＋</span>
+          </div>
+          <div class="paper-sample" aria-hidden="true">
+            <span>字 / 纸</span><span>○ ◌ ·</span>
+          </div>
+        </div>
+        <div class="presets" role="group" aria-label="纸张起点">
+          <button class="paper-preset" data-preset="0" aria-pressed="true">
+            <canvas width="320" height="200" aria-hidden="true"></canvas
+            ><span><small>01</small>细颗粒</span>
+          </button>
+          <button class="paper-preset" data-preset="1" aria-pressed="false">
+            <canvas width="320" height="200" aria-hidden="true"></canvas
+            ><span><small>02</small>纸纤维</span>
+          </button>
+          <button class="paper-preset" data-preset="2" aria-pressed="false">
+            <canvas width="320" height="200" aria-hidden="true"></canvas
+            ><span><small>03</small>显影色差</span>
+          </button>
+        </div>
+      </section>
+      <aside class="paper-controls">
+        <div class="control-heading">
+          <h2>纸面</h2>
+          <span>01—05</span>
+        </div>
+        <label for="depth"
+          >蓝色深浅<output for="depth" id="depth-value"></output
+        ></label>
+        <input id="depth" type="range" min="0" max="100" value="50" />
+        <label for="grain"
+          >颗粒<output for="grain" id="grain-value"></output
+        ></label>
+        <input id="grain" type="range" min="0" max="100" value="35" />
+        <label for="fiber"
+          >纤维<output for="fiber" id="fiber-value"></output
+        ></label>
+        <input id="fiber" type="range" min="0" max="100" value="12" />
+        <label for="wash"
+          >显影色差<output for="wash" id="wash-value"></output
+        ></label>
+        <input id="wash" type="range" min="0" max="100" value="30" />
+        <label for="spots"
+          >不规则白斑<output for="spots" id="spots-value"></output
+        ></label>
+        <input id="spots" type="range" min="0" max="100" value="18" />
+        <div class="paper-note">1200 × 900 <span>PNG</span></div>
+      </aside>
+    </main>
+    <footer class="paper-footer">
+      <span>自然交互实验室 / 纸张探索</span><span>蓝 / 白</span>
+    </footer>
+    <script type="module" src="/src/cyanotype-paper.ts"></script>
+  </body>
+</html>

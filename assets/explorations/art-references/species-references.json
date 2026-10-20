@@ -1,0 +1,190 @@
+[
+  {
+    "group": "butterflies",
+    "key": "swallowtail",
+    "page": "https://en.wikipedia.org/wiki/Papilio_machaon",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/PapilioMachaon2016_001.JPG/960px-PapilioMachaon2016_001.JPG?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "butterflies/swallowtail.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:PapilioMachaon2016_001.JPG",
+    "credit": {
+      "Artist": "Entomolo",
+      "LicenseShortName": "CC BY-SA 4.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "AttributionRequired": "true"
+    }
+  },
+  {
+    "group": "butterflies",
+    "key": "monarch",
+    "page": "https://en.wikipedia.org/wiki/Monarch_butterfly",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg/960px-Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "butterflies/monarch.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg",
+    "credit": {
+      "Artist": "Photo by and (c)2007 Derek Ramsey (Ram-Man)",
+      "LicenseShortName": "GFDL 1.2",
+      "LicenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+      "AttributionRequired": "true"
+    }
+  },
+  {
+    "group": "butterflies",
+    "key": "peacock",
+    "page": "https://en.wikipedia.org/wiki/Aglais_io",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Peacock_butterfly_%28Aglais_io%29_2.jpg/960px-Peacock_butterfly_%28Aglais_io%29_2.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "butterflies/peacock.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Peacock_butterfly_(Aglais_io)_2.jpg",
+    "credit": {
+      "Artist": "Charles J. Sharp",
+      "LicenseShortName": "CC BY-SA 3.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "AttributionRequired": "true"
+    }
+  },
+  {
+    "group": "butterflies",
+    "key": "morpho",
+    "page": "https://en.wikipedia.org/wiki/Morpho_peleides",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Blue_Morpho_Butterfly_at_University_of_Florida.jpg/960px-Blue_Morpho_Butterfly_at_University_of_Florida.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "butterflies/morpho.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Blue_Morpho_Butterfly_at_University_of_Florida.jpg",
+    "credit": {
+      "Artist": "Terry Foote",
+      "LicenseShortName": "CC BY-SA 4.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "AttributionRequired": "true"
+    }
+  },
+  {
+    "group": "spiders",
+    "key": "golden-orb",
+    "page": "https://en.wikipedia.org/wiki/Trichonephila_plumipes",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Golden_Orb_spider_eating_ladybird_at_QUT_Kelvin_Grove%2C_Brisbane.jpg/960px-Golden_Orb_spider_eating_ladybird_at_QUT_Kelvin_Grove%2C_Brisbane.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "spiders/golden-orb.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Golden_Orb_spider_eating_ladybird_at_QUT_Kelvin_Grove,_Brisbane.jpg",
+    "credit": {
+      "Artist": "Karora",
+      "LicenseShortName": "Public domain",
+      "LicenseUrl": "",
+      "AttributionRequired": "false"
+    }
+  },
+  {
+    "group": "spiders",
+    "key": "st-andrews",
+    "page": "https://en.wikipedia.org/wiki/Argiope_keyserlingi",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Female_St_Andrew%27s_Cross_Spider_-_Argiope_keyserlingi.jpg/960px-Female_St_Andrew%27s_Cross_Spider_-_Argiope_keyserlingi.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "spiders/st-andrews.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Female_St_Andrew's_Cross_Spider_-_Argiope_keyserlingi.jpg",
+    "credit": {
+      "Artist": "James Niland",
+      "LicenseShortName": "CC BY 2.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "AttributionRequired": "true"
+    }
+  },
+  {
+    "group": "spiders",
+    "key": "spiny-orb",
+    "page": "https://en.wikipedia.org/wiki/Gasteracantha_cancriformis",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Gasteracantha_cancriformis_-_Spiny_backed_orbweaver_%283778044268%29.jpg/960px-Gasteracantha_cancriformis_-_Spiny_backed_orbweaver_%283778044268%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "spiders/spiny-orb.png",
+    "commons": "https://commons.wikimedia.org/wiki/File:Gasteracantha_cancriformis_-_Spiny_backed_orbweaver_(3778044268).jpg",
+    "credit": {
+      "Artist": "Sam Fraser-Smith from Brisbane, Australia",
+      "LicenseShortName": "CC BY 2.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "AttributionRequired": "true"
+    }
+  },
+  {
+    "group": "spiders",
+    "key": "peacock-spider",
+    "page": "https://en.wikipedia.org/wiki/Maratus_volans",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/MalePeacockSpider.jpg/960px-MalePeacockSpider.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "spiders/peacock-spider.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:MalePeacockSpider.jpg",
+    "credit": {
+      "Artist": "Jürgen Otto",
+      "LicenseShortName": "CC BY-SA 2.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "AttributionRequired": "true"
+    }
+  },
+  {
+    "group": "butterflies",
+    "key": "common-mormon",
+    "page": "https://en.wikipedia.org/wiki/Papilio_polytes",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Common_mormon_%28Papilio_polytes_romulus%29_male_Pak_Long.jpg/960px-Common_mormon_%28Papilio_polytes_romulus%29_male_Pak_Long.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "butterflies/common-mormon.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Common_mormon_(Papilio_polytes_romulus)_male_Pak_Long.jpg",
+    "credit": {
+      "Artist": "Charles J. Sharp",
+      "LicenseShortName": "CC BY-SA 4.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "AttributionRequired": "true"
+    },
+    "regional_reference": {
+      "region": "江浙沪参考（来源分别支持上海记录或浙江常见）",
+      "note": "上海自然博物馆介绍其分布于中国黄河以南；上海市区、郊区的常见秋蝶资料均列出本种。",
+      "source": "https://www.snhm.org.cn/cpjc/info.htm?eid=947"
+    }
+  },
+  {
+    "group": "butterflies",
+    "key": "indian-cabbage-white",
+    "page": "https://en.wikipedia.org/wiki/Pieris_canidia",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Indian_Cabbage_White_Butterfly.jpg/960px-Indian_Cabbage_White_Butterfly.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "butterflies/indian-cabbage-white.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Indian_Cabbage_White_Butterfly.jpg",
+    "credit": {
+      "Artist": "Pushpa CR",
+      "LicenseShortName": "CC BY-SA 4.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "AttributionRequired": "true"
+    },
+    "regional_reference": {
+      "region": "江浙沪参考（来源分别支持上海记录或浙江常见）",
+      "note": "上海本地访花昆虫报道将其列为城区和郊区常见蝴蝶之一。",
+      "source": "https://www.shobserver.cn/wx/detail.do?id=50963"
+    }
+  },
+  {
+    "group": "spiders",
+    "key": "joro-spider",
+    "page": "https://en.wikipedia.org/wiki/Trichonephila_clavata",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Joro_Spider_-_Trichonephila_clavata_%2850564813031%29.jpg/960px-Joro_Spider_-_Trichonephila_clavata_%2850564813031%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "spiders/joro-spider.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Joro_Spider_-_Trichonephila_clavata_(50564813031).jpg",
+    "credit": {
+      "Artist": "Christina Butler from Georgia, United States",
+      "LicenseShortName": "CC BY 2.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "AttributionRequired": "true"
+    },
+    "regional_reference": {
+      "region": "江浙沪参考（来源分别支持上海记录或浙江常见）",
+      "note": "华东师范大学陆生节肢动物名录收录；浙江常见蜘蛛报道也列出本种。",
+      "source": "https://www.ecosystem.org.cn/lsjzdw"
+    }
+  },
+  {
+    "group": "spiders",
+    "key": "ventricosus",
+    "page": "https://en.wikipedia.org/wiki/Araneus_ventricosus",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Araneus_ventricosus_L._Koch_090701.jpg/960px-Araneus_ventricosus_L._Koch_090701.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+    "file": "spiders/ventricosus.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Araneus_ventricosus_L._Koch_090701.jpg",
+    "credit": {
+      "Artist": "池田正樹 (talk)",
+      "LicenseShortName": "CC BY-SA 3.0",
+      "LicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "AttributionRequired": "true"
+    },
+    "regional_reference": {
+      "region": "江浙沪参考（来源分别支持上海记录或浙江常见）",
+      "note": "上海植物园夜间观察记录了其捕食行为；华东师范大学名录及浙江常见蜘蛛报道均收录。",
+      "source": "https://lhsr.sh.gov.cn/gyhd/20200805/d5b4668b-88d6-4e43-94d3-544c83e4a312.html"
+    }
+  }
+]
