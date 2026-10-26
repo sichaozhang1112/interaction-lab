@@ -6,14 +6,14 @@ import { setupTranslucency } from "./model-translucency";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { setupModelLighting } from "./model-lighting";
-import { setActionIcon } from "./exploration-ui";
+import { setActionIcon, setupPanel } from "./exploration-ui";
 import {
   CyanotypeControls,
   applyPictureParameters,
 } from "./cyanotype-controls";
 import { TreePrint } from "./tree-print";
 import type { CyanotypeParameters } from "./cyanotype-parameters";
-import "./cyanotype-paper.css";
+import "./cyanotype.css";
 import "./cyanotype-object.css";
 
 document.getElementById("model-controls")!.innerHTML = modelControlMarkup;
@@ -129,8 +129,6 @@ const pictureControls = new CyanotypeControls(
     onChange: (state) => updatePicture(state),
   },
 );
-pictureControls.closeButton.onclick = () =>
-  document.getElementById("settings")!.click();
 updatePicture(pictureControls.state);
 
 const specs: [keyof typeof values, string, number, number, string][] = [
@@ -226,13 +224,11 @@ document.getElementById("rotate")!.onclick = () => {
     orbit.autoRotate ? "暂停旋转" : "自动旋转",
   );
 };
-document.getElementById("settings")!.onclick = () => {
-  const panel = document.getElementById("controls")!;
-  panel.hidden = !panel.hidden;
-  document
-    .getElementById("settings")!
-    .setAttribute("aria-expanded", String(!panel.hidden));
-};
+setupPanel(
+  document.getElementById("settings") as HTMLButtonElement,
+  document.getElementById("controls")!,
+  pictureControls.closeButton,
+);
 document.getElementById("capture")!.onclick = () => {
   const a = document.createElement("a");
   a.download = `object-${selected}.png`;
@@ -244,6 +240,9 @@ new ResizeObserver(() => {
   renderer.setSize(width, height, false);
   print.resize(width, height);
   camera.aspect = width / height;
+  if (new URLSearchParams(location.search).has("cover")) {
+    camera.zoom = Math.min(1, camera.aspect);
+  }
   camera.updateProjectionMatrix();
   // Match the paper's proportions without distorting its grain.
   const aspect = width / height,

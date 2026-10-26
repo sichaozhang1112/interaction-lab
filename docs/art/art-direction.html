@@ -18,7 +18,7 @@
     </header>
     <main>
       <section class="masthead">
-        <div class="eyebrow">美术方向 / 2026-10-20</div>
+        <div class="eyebrow">美术方向 / 2026-10-26</div>
         <h1>美术方向</h1>
         <p class="lead">蓝晒 · 半调 · 通透材质</p>
         <p>
@@ -30,6 +30,7 @@
           <span>本页目录</span><a href="#direction">当前方向</a
           ><a href="#material">材质与光源</a><a href="#method">实现方法</a
           ><a href="#parameters">固定场景</a><a href="#index">工作索引</a
+          ><a href="#model-studies">模型研究</a
           ><a href="#open-questions">待探索问题</a
           ><a href="art-assets.html">探索档案 →</a>
         </aside>
@@ -310,6 +311,83 @@
               >。
             </li>
           </ul>
+          <h2 id="model-studies">模型研究 · 2026-10-26</h2>
+          <p>
+            画廊已有七个模型入口：树、蓝色纸张、物体、蝴蝶、蜘蛛、蛛丝、捕梦网。封面来自实际模型画布；蝴蝶与蜘蛛各提供六种造型切换，仍是比例、轮廓及花纹的程序化研究，不代表最终物种资产或生物学精确复原。
+          </p>
+          <ul>
+            <li>
+              <a href="../../explorations/rainforest/cyanotype-butterfly.html"
+                >模型 04 · 蝴蝶</a
+              >：蓝闪蝶、金凤蝶、帝王蝶、孔雀蛱蝶、玉带凤蝶（雄蝶）、东方菜粉蝶；调节展翅角度。<a
+                href="butterfly-art.html"
+                >照片与来源</a
+              >。
+            </li>
+            <li>
+              <a href="../../explorations/rainforest/cyanotype-spider.html"
+                >模型 05 · 蜘蛛</a
+              >：棒络新妇、金色圆网蛛、圣安德鲁十字蛛、棘背圆网蛛、孔雀蛛、大腹园蛛；调节步足伸展。<a
+                href="spider-art.html"
+                >照片与来源</a
+              >。
+            </li>
+            <li>
+              <a href="../../explorations/rainforest/cyanotype-web.html"
+                >模型 06 · 蛛丝</a
+              >：受 Tomás Saraceno《Webs of At-tent(s)ion》及 Hybrid Webs
+              启发，以方形边界牵引、三层鞍形网面、跨层丝线和中央留空研究张力。可调织网密度、蛛丝张力、层间距离，默认值为
+              60%、90%、55%。这不是蛛网扫描或真实受力模拟；均匀放射结构仍偏规则，后续需增强局部丝束、疏密差和不对称空间。
+            </li>
+            <li>
+              <a
+                href="../../explorations/rainforest/cyanotype-dreamcatcher.html"
+                >模型 07 · 捕梦网</a
+              >：首版包含圆环、逐层结网、悬挂绳与三束羽饰，可调密度、张力和编织起伏。它是独立造型试验，不是
+              Saraceno 原作复刻。
+            </li>
+          </ul>
+          <p>
+            蝴蝶、蜘蛛、蛛丝与捕梦网沿用 CyanotypeControls、TreePrint
+            和共享画面参数（tree:
+            false），材质、内嵌通透显影及光源继续使用共享模块；物种与几何参数独立。支持拖动旋转、滚轮缩放、自动旋转、造型与视角重置，以及
+            PNG 导出。上述 HTML 为源码入口，实际运行需从 explorations/rainforest
+            启动 Vite，再通过服务地址访问。
+          </p>
+          <p>
+            <strong>捕梦网目标与实现差异：</strong>Notion
+            已记录的方向是“由蜘蛛编织的蛛丝形成近似捕梦网的轮廓，并与周围蛛网连续连接；环形边界和垂落部分均由蛛丝构成，不添加实体木圈、绑绳或人工装饰吊坠”。保留该方向；当前圆环与羽饰版只是首版研究，尚未满足此约束，后续应改为连续蛛丝网络。
+          </p>
+          <figure class="image">
+            <img
+              src="../../assets/explorations/rainforest/runtime/cyanotype/previews/silk-web.jpg"
+              alt="蛛丝模型画布预览：方形边界牵引与中央留空"
+              loading="lazy"
+            />
+            <figcaption>
+              蛛丝程序化首版：张力与空间关系研究，尚非真实织网过程。
+            </figcaption>
+          </figure>
+          <figure class="image">
+            <img
+              src="../../assets/explorations/rainforest/runtime/cyanotype/previews/dreamcatcher.jpg"
+              alt="捕梦网首版模型：圆环、结网与三束羽饰"
+              loading="lazy"
+            />
+            <figcaption>
+              捕梦网首版造型；与连续蛛丝目标的差异见上文。
+            </figcaption>
+          </figure>
+          <p>
+            本轮实现阶段已通过构建、格式及桌面浏览器检查，验证两种网模型的滑杆、重置、旋转、拖动、画廊图片与跳转。未验证真实力学、织网生长或移动端表现。
+          </p>
+          <p>
+            2026-10-26
+            同步复验：构建、树木几何测试与改动文件格式检查通过；补充桌面检查通过文档图片、七个模型入口、物种切换、滑杆、重置与旋转。旧
+            tests/cyanotype-browser.cjs 仍断言 meshes === 1（当前为
+            2）；tests/cyanotype-shared-browser.cjs
+            假定画面分组默认展开，现因折叠而无法直接操作滑杆。这两项脚本未通过，需更新用例后再作完整回归结论。
+          </p>
           <h2 id="open-questions">待探索问题</h2>
           <p>
             <a href="http://127.0.0.1:5189/cyanotype-paper.html">蓝色纸张实验</a

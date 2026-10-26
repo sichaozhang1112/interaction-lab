@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>捕梦网</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body class="object-study" data-species="dreamcatcher">
+    <header class="scene-heading">
+      <div>
+        <p class="eyebrow">蓝晒 / 模型 07</p>
+        <h1>捕梦网</h1>
+        <p class="eyebrow">圆环 · 结网 · 羽饰</p>
+      </div>
+    </header>
+    <nav class="tools" role="toolbar" aria-label="捕梦网工具">
+      <a
+        href="cyanotype-home.html"
+        data-action-icon="home"
+        aria-label="返回蓝晒主页"
+      ></a>
+      <button
+        id="capture"
+        data-action-icon="camera"
+        aria-label="保存图片"
+      ></button>
+      <button
+        id="rotate"
+        data-action-icon="play"
+        aria-label="自动旋转"
+      ></button>
+      <button
+        id="reset"
+        data-action-icon="reset"
+        aria-label="重置造型与视角"
+      ></button>
+      <button
+        id="settings"
+        data-action-icon="settings"
+        aria-label="调节参数"
+        aria-expanded="false"
+        aria-controls="controls"
+      ></button>
+    </nav>
+    <main class="object-layout">
+      <section class="object-stage" aria-label="捕梦网模型预览">
+        <canvas id="object" aria-label="拖动旋转，滚轮缩放"></canvas
+        ><span class="object-mark" aria-hidden="true"
+          >＋ &nbsp; 模型—07 · 捕梦网</span
+        >
+      </section>
+      <aside class="parameter-panel" id="controls" aria-label="参数调节" hidden>
+        <div id="object-picture"></div>
+        <div id="model-controls"></div>
+        <details>
+          <summary>捕梦网</summary>
+          <div id="shape-controls"></div>
+        </details>
+      </aside>
+    </main>
+    <script type="module" src="/src/cyanotype-web.ts"></script>
+  </body>
+</html>

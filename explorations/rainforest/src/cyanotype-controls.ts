@@ -96,7 +96,7 @@ export class CyanotypeControls {
       <div class="panel-heading"><span>参数调节</span>
         <button id="${options.closeId}" type="button"></button>
       </div>
-      <details id="picture-controls" class="parameter-group" open>
+      <details id="picture-controls" class="parameter-group">
         <summary><span class="group-title">画面</span><span class="group-caption">全局效果</span></summary>
         <div class="group-content">
           <div class="parameter-switches">${switches.slice(0, 2).map(switchMarkup).join("")}</div>

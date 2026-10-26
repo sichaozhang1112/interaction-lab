@@ -56,3 +56,8 @@ export function setupPanel(
     }
   });
 }
+
+// Capture live artwork without interface overlays for gallery covers.
+if (new URLSearchParams(location.search).has("cover")) {
+  document.body.classList.add("cover-capture");
+}
