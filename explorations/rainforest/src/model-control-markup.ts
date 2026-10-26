@@ -1,4 +1,4 @@
-export const modelControlMarkup = `        <details open>
+export const modelControlMarkup = `        <details>
           <summary>光源</summary>
           <div class="material-presets" role="group" aria-label="光源类型">
             <button data-light-mode="directional" aria-pressed="true">
@@ -15,7 +15,7 @@ export const modelControlMarkup = `        <details open>
             aria-label="重置光源"
           ></button>
         </details>
-        <details open>
+        <details>
           <summary>材质</summary>
           <div class="material-presets" role="group" aria-label="材质选择">
             <button data-material="glass" aria-pressed="true">玻璃</button
@@ -25,7 +25,7 @@ export const modelControlMarkup = `        <details open>
             </button>
           </div>
           <div id="material-controls"></div>
-          <details class="translucency-group" open>
+          <details class="translucency-group">
             <summary>通透显影</summary>
             <div id="translucency-controls"></div>
             <button id="reset-translucency" data-action-icon="reset" aria-label="重置通透显影"></button>

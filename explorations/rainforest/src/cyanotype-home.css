@@ -69,7 +69,7 @@ h1 {
 }
 main {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: clamp(28px, 4vw, 66px);
 }
 .section-heading {
@@ -88,9 +88,7 @@ main {
 .specimen {
   min-width: 0;
 }
-.specimen + .specimen {
-  margin-top: 36px;
-}
+section[aria-labelledby="scenes"],
 section[aria-labelledby="models"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -98,16 +96,16 @@ section[aria-labelledby="models"] {
   row-gap: 16px;
   align-content: start;
 }
-section[aria-labelledby="models"] .section-heading {
+section .section-heading {
   grid-column: 1 / -1;
 }
-section[aria-labelledby="models"] .specimen {
+section .specimen {
   margin-top: 0;
 }
 .specimen-preview {
   position: relative;
   display: block;
-  height: clamp(280px, 29vw, 398px);
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #073958;
   border: 1px solid #c6dcd24d;
@@ -126,6 +124,9 @@ section[aria-labelledby="models"] .specimen {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+section[aria-labelledby="models"] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .specimen-preview:hover {
   border-color: #c2dfd3;
@@ -229,4 +230,16 @@ h1 span {
   .specimen-preview {
     height: 320px;
   }
+}
+
+section[aria-labelledby="models"] .specimen-preview {
+  aspect-ratio: 2 / 3;
+}
+section[aria-labelledby="models"] .specimen-preview img {
+  object-fit: cover;
+}
+section[aria-labelledby="models"] .plate-label {
+  left: 10px;
+  bottom: 12px;
+  letter-spacing: 0;
 }

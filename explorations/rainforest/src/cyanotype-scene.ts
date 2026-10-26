@@ -157,8 +157,10 @@ function start(): void {
   };
   const resize = () => {
     needsRender = true;
-    const width = Math.min(innerWidth, innerHeight * view.aspect);
-    const height = width / view.aspect;
+    const width = innerWidth;
+    const height = innerHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
     host.style.width = `${width}px`;
     host.style.height = `${height}px`;
     renderer.setSize(width, height);
