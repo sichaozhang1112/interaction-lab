@@ -1,6 +1,0 @@
-{
-  "method": "built-in image_gen",
-  "input": "handwriting-v3.png",
-  "output": "handwriting-v4.png",
-  "prompt": "Use case: precise-object-edit. Make ONLY the existing white English handwritten strokes slightly thicker, approximately 30 percent thicker than now. Preserve exact wording 'Field study' and 'No. 01', connected slanted specimen-label cursive style, organic variable pen pressure, letter shapes, spacing, two-line layout, overall text size and upper-left position. Keep counters open and fine handwriting character, not heavy bold lettering. Preserve the entire blue photograph unchanged: clouds, sky, flowers, houses, framing, tones and texture. Do not add anything or change text size. No other text."
-}

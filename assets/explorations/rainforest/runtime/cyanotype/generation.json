@@ -1,6 +1,0 @@
-{
-  "method": "built-in image_gen",
-  "source": "docs/assets/memory-studies/tree.png",
-  "output": "tree-wide.png",
-  "prompt": "Use case: compositing / outpainting. Extend this exact cyanotype tree image horizontally into a wide 16:9 landscape game scene. Preserve the identity and distinctive upward perspective of the original tree: thick white mottled trunk rising from lower-left, curving toward center, many intricate pale fine bare branches spreading upward and right. Keep this original tree as the dominant subject, not a new tree. Reveal additional matching branches into the new side areas so the canopy spans most of the wide scene, with generous deep Prussian blue gaps. Original photographic cyanotype specimen print aesthetic, ivory-white translucent branches, subtle fine blue print grain. No border, no text, no other objects, no ground, no houses, no clouds. Strong clear separation between light plant and dark blue background for later interactive compositing. Not a decorative framed poster. Output landscape 16:9."
-}
