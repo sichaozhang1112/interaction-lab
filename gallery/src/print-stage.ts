@@ -80,8 +80,14 @@ export function createPrintStage(
     mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>,
     update: (dt: number) => boolean,
     shrinkInner = true,
+    surfaceGeometry = mesh.geometry,
   ) {
-    const renderMask = setupTranslucency(mesh, print, shrinkInner);
+    const renderMask = setupTranslucency(
+      mesh,
+      print,
+      shrinkInner,
+      surfaceGeometry,
+    );
     let previous = performance.now();
     renderer.setAnimationLoop((now) => {
       const dt = Math.min(0.1, Math.max(0, (now - previous) / 1000));
@@ -105,5 +111,5 @@ export function createPrintStage(
     canvas.addEventListener("webglcontextrestored", invalidate);
     window.addEventListener("pageshow", invalidate);
   }
-  return { canvas, scene, print, textures, invalidate, start };
+  return { canvas, renderer, scene, print, invalidate, start };
 }

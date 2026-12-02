@@ -187,3 +187,38 @@ export function createArthropod(
   merged.computeBoundingSphere();
   return merged;
 }
+
+/** Both draws share the animated vertices. Only the body goes through the shell pass. */
+export function createButterflyMesh(
+  geometry: THREE.BufferGeometry,
+  bodyMaterial: THREE.MeshPhysicalMaterial,
+) {
+  const body = new THREE.BufferGeometry();
+  const wings = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    body.setAttribute(name, attribute);
+    wings.setAttribute(name, attribute);
+  }
+  const wingSide = geometry.getAttribute("wingSide");
+  const bodyIndices: number[] = [];
+  const wingIndices: number[] = [];
+  // Each non-indexed triangle belongs entirely to a wing (including veins) or the body.
+  for (let i = 0; i < wingSide.count; i++) {
+    (wingSide.getX(i) === 0 ? bodyIndices : wingIndices).push(i);
+  }
+  body.setIndex(bodyIndices);
+  wings.setIndex(wingIndices);
+  const butterfly = new THREE.Mesh(body, bodyMaterial);
+  const wingMesh = new THREE.Mesh(
+    wings,
+    new THREE.MeshBasicMaterial({
+      color: 0x818181,
+      vertexColors: true,
+    }),
+  );
+  wingMesh.name = "Butterfly wings";
+  butterfly.add(wingMesh);
+  // In the meadow the shared vertices move between flowers in world space.
+  butterfly.frustumCulled = wingMesh.frustumCulled = false;
+  return butterfly;
+}

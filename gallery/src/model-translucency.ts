@@ -6,6 +6,7 @@ export function setupTranslucency(
   mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>,
   print: TreePrint,
   shrinkInner: boolean,
+  surfaceGeometry: THREE.BufferGeometry,
 ) {
   const hasJoins = mesh.geometry.hasAttribute("joinVisibility");
   const joinVertex = hasJoins
@@ -88,7 +89,7 @@ export function setupTranslucency(
   });
   const maskScene = new THREE.Scene();
   maskScene.background = new THREE.Color(0);
-  const maskMesh = new THREE.Mesh(mesh.geometry, maskMaterial);
+  const maskMesh = new THREE.Mesh(surfaceGeometry, maskMaterial);
   maskMesh.matrixAutoUpdate = false;
   maskMesh.frustumCulled = false;
   maskScene.add(maskMesh);
@@ -108,6 +109,7 @@ export function setupTranslucency(
     back.position.copy(mesh.position);
     back.quaternion.copy(mesh.quaternion);
     back.scale.copy(mesh.scale).multiplyScalar(innerScale);
+    if (!print.halftone.enabled) return;
     mesh.updateWorldMatrix(true, false);
     maskMesh.matrix.copy(mesh.matrixWorld);
     const size = renderer.getDrawingBufferSize(bufferSize);
