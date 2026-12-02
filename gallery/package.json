@@ -1,0 +1,21 @@
+{
+  "name": "interaction-lab-gallery",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "format": "prettier --write .",
+    "check": "prettier --check ."
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.7",
+    "prettier": "^3.6.2"
+  }
+}

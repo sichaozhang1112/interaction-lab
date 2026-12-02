@@ -1,0 +1,70 @@
+body {
+  margin: 0;
+  background: #073352;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+}
+
+.stage > * {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cover {
+  object-fit: contain;
+}
+
+canvas {
+  visibility: hidden;
+}
+
+canvas.ready {
+  visibility: visible;
+}
+
+canvas.orbit {
+  cursor: grab;
+  touch-action: none;
+}
+
+canvas.orbit:active {
+  cursor: grabbing;
+}
+
+[data-work="meadow"] .stage {
+  width: min(100vw, 177.7778svh);
+  height: min(56.25vw, 100svh);
+  margin: auto;
+}
+
+[data-work="paper"] .stage {
+  width: min(92vw, 121.3333svh);
+  height: min(69vw, 91svh);
+  margin: auto;
+  border: 6px solid #e7e6d8;
+  box-shadow: 0 8px 32px #001d3550;
+}
+
+.home {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  border: 1px solid #b3d9d284;
+  border-radius: 2px;
+  background: #08365c
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0f0dd' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z'/%3E%3C/svg%3E")
+    center / 22px no-repeat;
+}
+
+.home:hover,
+.home:focus-visible {
+  outline: 2px solid #d2eea6;
+  outline-offset: 2px;
+}

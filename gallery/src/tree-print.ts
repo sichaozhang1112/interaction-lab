@@ -1,0 +1,265 @@
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+
+const vertexShader = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+// These print passes operate on display colors, after OutputPass.
+const palette = `
+  const vec3 ink = vec3(0.025, 0.21, 0.36);
+  const vec3 paper = vec3(0.94, 0.95, 0.89);
+`;
+
+// Fixed screen-space paper: no time term, so a paused print never shimmers.
+const paperTexture = `
+  uniform sampler2D paperMap;
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+               mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  }
+  vec3 pigment(vec2 p) {
+    // Match the documents' centered background-size: cover mapping.
+    vec2 uv = p / resolution;
+    float aspect = resolution.x / resolution.y;
+    float paperAspect = 4.0 / 3.0;
+    if (aspect > paperAspect) uv.y = (uv.y - 0.5) * paperAspect / aspect + 0.5;
+    else uv.x = (uv.x - 0.5) * aspect / paperAspect + 0.5;
+    return texture2D(paperMap, uv).rgb;
+  }
+  vec3 paperColor(vec2 p) {
+    return paper - vec3(0.035, 0.030, 0.020) * noise(p / 34.0);
+  }
+`;
+
+export class TreePrint {
+  private readonly paperMap: THREE.Texture;
+  readonly composer: EffectComposer;
+  readonly cyanotype: ShaderPass;
+  readonly halftone: ShaderPass;
+  readonly highlightGlow = new UnrealBloomPass(
+    new THREE.Vector2(1, 1),
+    0,
+    0.8,
+    0.78,
+  );
+  readonly projectionOutput = new ShaderPass({
+    uniforms: {
+      tDiffuse: { value: null },
+      paperMap: { value: null },
+      resolution: { value: new THREE.Vector2(1, 1) },
+      modelOpacity: { value: 1 },
+      dotSize: { value: 5 },
+      blue: { value: true },
+    },
+    vertexShader,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform vec2 resolution;
+      uniform float modelOpacity;
+      uniform float dotSize;
+      uniform bool blue;
+      varying vec2 vUv;
+      ${palette}
+      ${paperTexture}
+      void main() {
+        vec4 source = texture2D(tDiffuse, vUv);
+        if (modelOpacity >= 1.0) { gl_FragColor = source; return; }
+        // The same paper used by the documents, independent of scene lighting.
+        vec2 pixel = vUv * resolution;
+        vec3 background = blue ? pigment(pixel) : vec3(0.04);
+        // Fade the entire developed projection, including clouds, color fringes and glow.
+        gl_FragColor = vec4(mix(background, clamp(source.rgb, 0.0, 1.0), modelOpacity), source.a);
+      }`,
+  });
+  private readonly renderPass: RenderPass;
+  private readonly outputPass = new OutputPass();
+
+  constructor(
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    camera: THREE.Camera,
+    textures: THREE.TextureLoader,
+  ) {
+    this.paperMap = textures.load(
+      new URL("../assets/fiber-paper-01.jpg", import.meta.url).href,
+    );
+    // Print passes run after OutputPass and expect display-encoded paper colors.
+    this.paperMap.colorSpace = THREE.NoColorSpace;
+    this.paperMap.minFilter = THREE.LinearFilter;
+    this.paperMap.generateMipmaps = false;
+    this.composer = new EffectComposer(renderer);
+    this.renderPass = new RenderPass(scene, camera);
+    this.cyanotype = new ShaderPass({
+      uniforms: {
+        tDiffuse: { value: null },
+        paperMap: { value: null },
+        resolution: { value: new THREE.Vector2(1, 1) },
+      },
+      vertexShader,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform vec2 resolution;
+        varying vec2 vUv;
+        ${palette}
+        ${paperTexture}
+        void main() {
+          vec2 pixel = vUv * resolution;
+          vec2 drag = vec2(noise(pixel / 2.4), noise(pixel / 2.4 + 41.0)) - 0.5;
+          vec2 sampleUv = clamp(vUv + drag * 1.8 / resolution, vec2(0.0), vec2(1.0));
+          vec3 source = texture2D(tDiffuse, sampleUv).rgb;
+          float light = dot(source, vec3(0.2126, 0.7152, 0.0722));
+          float exposure = smoothstep(0.13, 0.82, light);
+          float tooth = noise(pixel / 1.6);
+          // Small local losses in the emulsion soften silhouettes without a uniform halo.
+          exposure *= 0.80 + 0.20 * smoothstep(0.20, 0.65, tooth);
+          gl_FragColor = vec4(mix(pigment(pixel), paperColor(pixel), exposure), 1.0);
+        }
+      `,
+    });
+    this.halftone = new ShaderPass({
+      uniforms: {
+        tDiffuse: { value: null },
+        paperMap: { value: null },
+        resolution: { value: new THREE.Vector2(1, 1) },
+        dotSize: { value: 5 },
+        blue: { value: true },
+        experiment: { value: 2 },
+        toneStrength: { value: 1.65 },
+        colorOffset: { value: 0.75 },
+        surfaceMask: { value: null },
+        surfaceAware: { value: false },
+        surfaceCoverage: { value: 1 },
+        surfaceFollow: { value: 0 },
+      },
+      vertexShader,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform vec2 resolution;
+        uniform float dotSize;
+        uniform bool blue;
+        uniform int experiment;
+        uniform float toneStrength;
+        uniform float colorOffset;
+        uniform sampler2D surfaceMask;
+        uniform bool surfaceAware;
+        uniform float surfaceCoverage;
+        uniform float surfaceFollow;
+        varying vec2 vUv;
+        ${palette}
+        ${paperTexture}
+        void main() {
+          vec3 source = texture2D(tDiffuse, vUv).rgb;
+          vec2 pixel = vUv * resolution;
+          vec3 dark = blue ? pigment(pixel) : vec3(0.04);
+          vec3 light = blue ? paperColor(pixel) : vec3(0.96);
+          vec3 range = light - dark;
+          float tone = clamp(dot(source - dark, range) / max(dot(range, range), 0.0001), 0.0, 1.0);
+          vec2 rotated = mat2(0.7071, -0.7071, 0.7071, 0.7071) * pixel;
+          vec2 grid = (experiment == 1 ? pixel : rotated) / dotSize;
+          vec2 id = floor(grid);
+          float seed = hash(id);
+          vec2 jitter = vec2(seed, hash(id + 19.7)) - 0.5;
+          vec2 cell = fract(grid) - 0.5 + jitter * (experiment == 1 ? 0.0 : 0.24);
+          // Lift the paper body of the tree; keep the fine silhouette from the source.
+          // Anchor the blue field, including its paper flecks, before shaping midtones.
+          float toneWeight = smoothstep(0.10, 0.30, tone);
+          float paperTone = experiment == 2
+            ? clamp(mix(pow(tone, 0.48), smoothstep(0.035, 0.88, tone), toneStrength * toneWeight), 0.0, 1.0) : pow(tone, 0.48);
+          float coverage = 1.0 - paperTone;
+          // Continuous blue ink dots, merging in shadows instead of flipping polarity.
+          float radius = coverage < 0.7854
+            ? sqrt(coverage / 3.14159265)
+            : mix(0.5, 0.71, (coverage - 0.7854) / 0.2146);
+          radius *= 0.65 + 0.70 * seed;
+          if (experiment == 1) radius = 0.5 * sqrt(coverage);
+          float angle = atan(cell.y, cell.x);
+          float distance = length(cell) * (1.0 + 0.055 * sin(angle * 5.0 + seed * 6.28));
+          if (experiment == 1) distance = max(abs(cell.x), abs(cell.y));
+          float aa = max(fwidth(distance) * 0.65, 0.001);
+          float inkDot = 1.0 - smoothstep(radius - aa, radius + aa, distance);
+          float printed = 1.0 - inkDot;
+          // Shared paper tooth breaks both ink-dot edges and pale botanical contours.
+          float tooth = noise(pixel / 1.25);
+          printed *= mix(0.60, 1.0, smoothstep(0.20, 0.55, tooth));
+          // Empty areas show the source paper, including its irregular white flecks.
+          printed *= smoothstep(0.005, 0.10, tone);
+          if (experiment == 2) {
+            // Retain tonal modeling inside the print; reserve near-white for highlights.
+            // Change paper coverage, never the pigment endpoint: the darkest blue stays fixed.
+            float modeled = mix(paperTone * 0.55, 1.0, printed);
+            printed = mix(printed, modeled, clamp(toneStrength * toneWeight, 0.0, 1.0));
+            light = mix(light, vec3(1.0, 0.995, 0.97), clamp(smoothstep(0.6, 0.95, tone) * toneStrength, 0.0, 1.0));
+            printed = mix(printed, 1.0, clamp(smoothstep(0.65, 0.94, tone) * toneStrength, 0.0, 1.0));
+          }
+          float grain = (hash(floor(pixel * 1.4)) - 0.5) * 0.025 * smoothstep(0.005, 0.10, tone);
+          vec3 result = mix(dark, light, clamp(printed + grain, 0.0, 1.0));
+          if (colorOffset > 0.0) {
+            // Two offset spot-ink screens: registration error in the dots, not a full-image tint.
+            vec2 shift = vec2(0.22, 0.06) * colorOffset;
+            vec2 first = fract(grid + shift) - 0.5 + jitter * 0.24;
+            vec2 second = fract(grid - shift) - 0.5 + jitter * 0.24;
+            float cyanMask = 1.0 - smoothstep(radius - aa, radius + aa, length(first));
+            float roseMask = 1.0 - smoothstep(radius - aa, radius + aa, length(second));
+            float strength = smoothstep(0.02, 0.18, tone) * (1.0 - smoothstep(0.9, 1.0, tone));
+            result = mix(result, result * vec3(0.30, 0.86, 0.96), cyanMask * (1.0 - roseMask) * strength * 0.85);
+            result = mix(result, mix(result, vec3(0.65, 0.26, 0.43), 0.65), roseMask * (1.0 - cyanMask) * strength * 0.85);
+          }
+          if (surfaceAware) {
+            vec2 shape = texture2D(surfaceMask, vUv).rg;
+            float coverageByShape = mix(surfaceCoverage, mix(surfaceCoverage * 0.25, 1.0, shape.r), surfaceFollow);
+            // Highest highlights become continuous thin lines; clear faces keep a faint wash.
+            coverageByShape *= 1.0 - smoothstep(0.72, 0.98, tone) * surfaceFollow;
+            result = mix(source, result, mix(1.0, coverageByShape, shape.g));
+          }
+          gl_FragColor = vec4(result, 1.0);
+        }
+      `,
+    });
+    for (const pass of [this.cyanotype, this.halftone, this.projectionOutput]) {
+      pass.uniforms.paperMap.value = this.paperMap;
+    }
+    this.composer.addPass(this.renderPass);
+    this.composer.addPass(this.outputPass);
+    this.composer.addPass(this.cyanotype);
+    this.composer.addPass(this.halftone);
+    // Only the pale printed highlights seed the blur; blue paper stays below threshold.
+    this.highlightGlow.strength = 0.2;
+    this.composer.addPass(this.highlightGlow);
+    // Keep bloom offscreen: its screen copy would convert our display colors twice.
+    this.projectionOutput.uniforms.dotSize = this.halftone.uniforms.dotSize;
+    this.projectionOutput.uniforms.blue = this.halftone.uniforms.blue;
+    this.composer.addPass(this.projectionOutput);
+  }
+
+  resize(width: number, height: number): void {
+    this.composer.setSize(width, height);
+    // CSS pixels keep the print scale consistent on Retina screens.
+    this.cyanotype.uniforms.resolution.value.set(width, height);
+    this.halftone.uniforms.resolution.value.set(width, height);
+    this.projectionOutput.uniforms.resolution.value.set(width, height);
+  }
+
+  dispose(): void {
+    this.renderPass.dispose();
+    this.outputPass.dispose();
+    this.cyanotype.dispose();
+    this.halftone.dispose();
+    this.highlightGlow.dispose();
+    this.projectionOutput.dispose();
+    this.paperMap.dispose();
+    this.composer.dispose();
+  }
+}
