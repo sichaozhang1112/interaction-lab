@@ -36,18 +36,19 @@ canvas.orbit:active {
   cursor: grabbing;
 }
 
+.device-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 [data-work="meadow"] .stage {
   width: min(100vw, 177.7778svh);
   height: min(56.25vw, 100svh);
   margin: auto;
-}
-
-[data-work="paper"] .stage {
-  width: min(92vw, 121.3333svh);
-  height: min(69vw, 91svh);
-  margin: auto;
-  border: 6px solid #e7e6d8;
-  box-shadow: 0 8px 32px #001d3550;
 }
 
 .home {
@@ -67,4 +68,22 @@ canvas.orbit:active {
 .home:focus-visible {
   outline: 2px solid #d2eea6;
   outline-offset: 2px;
+}
+
+#web-replay {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: calc(max(16px, env(safe-area-inset-right)) + 54px);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: #f0f0dd;
+  background: #08365c;
+  border: 1px solid #b3d9d284;
+  border-radius: 2px;
+  cursor: pointer;
+}
+#web-replay:focus-visible {
+  outline: 2px solid #d2eea6;
 }

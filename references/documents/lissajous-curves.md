@@ -1,27 +1,27 @@
-# 李萨如曲线
+# Lissajous curves
 
-如果一个光点的水平位置由一个音叉控制，竖直位置由另一个音叉控制，两个极简单的往复运动就能画出圆、椭圆、八字或交织的环。Jules Lissajous 在 19 世纪用互相垂直的振动和反射光束研究这种轨迹。今天可以把两个信号接到示波器的 X、Y 输入端，让屏幕上的光点同时显示它们在同一时刻的数值。[BCIT 的示波器演示与实拍图](https://commons.bcit.ca/physics-resources/physics-demonstration-manual/electromagnetism/dem11-lissajous-figures/)
+Let one tuning fork control a spot of light horizontally and a second control it vertically. Two simple oscillations can draw circles, ellipses, figure eights and interlocking loops. Jules Lissajous studied these paths in the nineteenth century using perpendicular vibrations and reflected light. Two signals connected to the X and Y inputs of an oscilloscope make a spot display their simultaneous values. [BCIT oscilloscope demonstration and photographs](https://commons.bcit.ca/physics-resources/physics-demonstration-manual/electromagnetism/dem11-lissajous-figures/)
 
-## 两路信号怎样决定一条线
+## How two signals determine a line
 
-取时间 $t$（秒），横纵两个方向的位移为
+At time $t$ in seconds the horizontal and vertical displacements are
 
 $$
 x(t)=A\sin(2\pi f_x t+\delta),\qquad
 y(t)=B\sin(2\pi f_y t).
 $$
 
-$A$、$B$ 是两个方向的振幅，决定画面宽高。$f_x$、$f_y$ 是每秒振动的次数，$\delta$ 是水平信号的初相位（弧度）。两路同频时，$\delta$ 就是恒定的相位差。下面取 $A=B=1$，并让横纵轴使用相同比例。
+The amplitudes $A$ and $B$ set width and height. The frequencies $f_x$ and $f_y$ count oscillations per second, and $\delta$ is the initial horizontal phase in radians. At equal frequencies it is also the constant phase difference. The examples use $A=B=1$ and equal scales on both axes.
 
-| 横频率、纵频率 | $\delta$ | 完整轨迹 |
+| Horizontal and vertical frequency | $\delta$ | Complete trajectory |
 | --- | --- | --- |
-| 1 Hz、1 Hz | $0$ | 一条斜线段，点沿同一路径往返 |
-| 1 Hz、1 Hz | $\pi/4$ | 倾斜的椭圆 |
-| 1 Hz、1 Hz | $\pi/2$ | 圆，因为 $x^2+y^2=1$ |
-| 1 Hz、2 Hz | $0$ | 横躺的八字，点两次穿过中心时走向不同 |
+| 1 Hz, 1 Hz | $0$ | A diagonal segment traversed back and forth |
+| 1 Hz, 1 Hz | $\pi/4$ | A tilted ellipse |
+| 1 Hz, 1 Hz | $\pi/2$ | A circle, since $x^2+y^2=1$ |
+| 1 Hz, 2 Hz | $0$ | A horizontal figure eight crossing the center in two directions |
 
-## 一条曲线要画多久
+## How long does a curve take to draw?
 
-只要两路正频率的比值可以写成既约整数比 $p/q$，就存在共同周期 $T=p/f_x=q/f_y$。例如横频率 2 Hz、纵频率 3 Hz，画满 1 秒，两路信号同时回到各自的起始相位。若把纵频率微调为 3.01 Hz，每隔 1 秒叠印的一圈都会偏开一点，要到 100 秒才完整重复。取无理频率比时，理想的连续轨迹没有有限的共同周期。
+When the ratio of the two positive frequencies is a reduced rational number $p/q$, a common period is $T=p/f_x=q/f_y$. At 2 Hz horizontally and 3 Hz vertically both phases return to their starts after one second. With the vertical frequency at 3.01 Hz, successive one-second traces shift a little and the complete pattern repeats after 100 seconds. An ideal continuous trajectory at an irrational ratio has no finite common period.
 
-在交互草图里，可以把旧线迹设为一秒后消退，然后在 3 和 3.01 Hz 之间来回切换。两者拍下的单帧很接近，观看几秒就能读出稳定与漂移的差别。以上表格与周期数值可直接代入公式复算。
+In an interactive sketch, fade old traces after one second and alternate between 3 and 3.01 Hz. Individual frames look similar, but a few seconds reveal stability or drift. All the tabulated shapes and periods can be checked by substitution in the equations.

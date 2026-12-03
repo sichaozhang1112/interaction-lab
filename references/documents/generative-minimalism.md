@@ -1,17 +1,17 @@
-# 生成式极简主义
+# Generative minimalism
 
-在这个项目里，“生成式极简主义”是一个设计用语。它把设计工作集中在少数几条规则、几项约束和一个可被改变的条件上，让玩家通过改变条件观察自然系统如何响应。“极简”修饰的是规则和交互，画面可以很繁密。下面两件作品提供了理解这种方法的参照，保留各自的艺术史语境。
+In this project, generative minimalism is a design term. A few rules, several constraints and one changeable condition let a player test how a natural system responds. The rules and interaction can be minimal even in a dense image. Two works illuminate the approach in their own art-historical settings.
 
-## 同一条指令，两面不同的墙
+## One instruction on two walls
 
-Sol LeWitt 的《Wall Drawing 51》（1970）要求用直线连接建筑空间中的各个特征点。执行者用蘸蓝色粉末的弹线工具，在墙上连接门框、柱子等建筑细部。作品首次同时出现在都灵两个场地。指令相同，墙上的门洞、边角和设施位置不同，两张线网自然不同。可以拿两张房间照片做个比较，先猜哪些位置会出现密集交点，再按同一条指令画线。[MASS MoCA 的作品记录和现场照片](https://massmoca.org/event/walldrawing51/)
+Sol LeWitt's *Wall Drawing 51* (1970) asks the executors to connect architectural points with straight lines. They used a chalk line dusted with blue powder to connect features such as doorframes and columns. The work first appeared simultaneously at two sites in Turin. Different openings, corners and fixtures produced different networks from the same instruction. Try predicting dense intersections on two photographs of rooms before drawing the lines. [MASS MoCA record and installation photographs](https://massmoca.org/event/walldrawing51/)
 
-## 同一类方形，多少偏移会被看到
+## How much displacement becomes visible?
 
-Vera Molnár 在《(Des)Ordres》（1974）中让成组的同心方形出现随机扰动。规则网格给眼睛建立了预期，局部错位才显出张力。她在《Inconceivable Images》中写到，自己将相近的变体并排比较，只选取少数结果。这为创作者留下一个具体判断：哪一次微小调整改变了观看方式？[Digital Art Museum 的作品档案与艺术家自述](https://dam.org/museum/artists_ui/artists/molnar-vera/)
+In *(Des)Ordres* (1974), Vera Molnár introduced random perturbations into groups of concentric squares. A regular grid establishes an expectation that makes local displacements perceptible. In *Inconceivable Images* she described comparing similar variants side by side and selecting only a few. Which small adjustment changes the way one looks? [Digital Art Museum archive and artist's account](https://dam.org/museum/artists_ui/artists/molnar-vera/)
 
-## 可以在纸上做的交互实验
+## A paper interaction study
 
-在同一页上随机标出 20 个点，每对相距不超过 2 厘米的点之间画一条线。用描图纸保留点位，再把阈值放宽到 3 厘米，比较哪两个原本分离的点群最先连在一起。最后固定距离，只移动一个点，观察它何时成为两群之间唯一的连接。
+Place 20 points randomly on a sheet. Draw a line between every pair no more than 2 cm apart. Preserve the point positions on tracing paper, extend the threshold to 3 cm and see which previously separate groups connect first. Finally keep the distance fixed and move one point until it becomes the only link between two groups.
 
-这个实验只给参与者一个距离参数，却同时改变了线条密度、孤立点数量和连通区域。若把点换成场景中的枝梢，参与者移动一根枝条即可观察连接怎样改组。这是检验交互的几何草图，若要表现真实蛛网的张力，还需要额外的受力模型。
+One distance parameter changes line density, the number of isolated points and the connected regions. Use branch tips as the points and a player moving one branch can observe the connections reorganize. This geometric sketch tests the interaction. Representing the tensions in a real spiderweb would require a mechanical model as well.

@@ -22,6 +22,7 @@ const palette = `
 // Fixed screen-space paper: no time term, so a paused print never shimmers.
 const paperTexture = `
   uniform sampler2D paperMap;
+  uniform float backgroundRatio, paperTextureStrength;
   ${printScreen}
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);
@@ -36,10 +37,14 @@ const paperTexture = `
     float paperAspect = 4.0 / 3.0;
     if (aspect > paperAspect) uv.y = (uv.y - 0.5) * paperAspect / aspect + 0.5;
     else uv.x = (uv.x - 0.5) * aspect / paperAspect + 0.5;
-    return texture2D(paperMap, uv).rgb;
+    // Keep the average pigment density when the fibers are smoothed away.
+    vec3 blue = mix(vec3(0.05473,0.32827,0.49291), texture2D(paperMap, uv).rgb, paperTextureStrength);
+    float grain = dot(blue, vec3(0.2126,0.7152,0.0722));
+    vec3 neutralPaper = vec3(0.94,0.92,0.86) * (0.68 + 0.32 * grain);
+    return mix(neutralPaper, blue, backgroundRatio);
   }
   vec3 paperColor(vec2 p) {
-    return paper - vec3(0.035, 0.030, 0.020) * noise(p / 34.0);
+    return paper - vec3(0.035, 0.030, 0.020) * noise(p / 34.0) * paperTextureStrength;
   }
 `;
 
@@ -62,6 +67,10 @@ const layeredPigment = `
 `;
 
 export class TreePrint {
+  readonly naturalSky = new THREE.Uniform(false);
+  readonly cyanotypeTone = new THREE.Uniform(1);
+  readonly paperTextureStrength = new THREE.Uniform(1);
+  readonly backgroundRatio = new THREE.Uniform(1);
   readonly surfaceOpacity = new THREE.Uniform(0.4);
   private readonly paperMap: THREE.Texture;
   readonly composer: EffectComposer;
@@ -87,6 +96,9 @@ export class TreePrint {
       uniform sampler2D tDiffuse;
       uniform vec2 resolution;
       uniform float modelOpacity;
+      uniform bool naturalSky;
+      uniform sampler2D surfaceMask, pigmentMap;
+      uniform mat4 cameraWorld, clipToView;
       uniform float dotSize;
       uniform bool blue;
       varying vec2 vUv;
@@ -94,6 +106,20 @@ export class TreePrint {
       ${paperTexture}
       void main() {
         vec4 source = texture2D(tDiffuse, vUv);
+        if (naturalSky) {
+          vec4 surface = texture2D(surfaceMask, vUv);
+          float solid = surface.g * texture2D(pigmentMap, vUv).a;
+          vec4 viewRay = clipToView * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+          float elevation = normalize(mat3(cameraWorld) * viewRay.xyz).y;
+          float altitude = 1.0 - exp(-4.2 * max(0.0, elevation));
+          vec3 sky = mix(vec3(0.82,0.875,0.90), vec3(0.36,0.60,0.82), altitude);
+          // The scene has already composited all overlapping cloud volumes in depth order.
+          float brightness = source.r;
+          vec3 cloud = mix(vec3(0.69,0.75,0.81), vec3(0.985,0.98,0.965), smoothstep(0.25,0.82,brightness));
+          sky = mix(sky, cloud, smoothstep(0.08,0.48,brightness));
+          sky = mix(sky, pigment(vUv * resolution), 0.065);
+          source.rgb = mix(sky, source.rgb, solid);
+        }
         if (modelOpacity >= 1.0) { gl_FragColor = source; return; }
         // The same paper used by the documents, independent of scene lighting.
         vec2 pixel = vUv * resolution;
@@ -137,20 +163,28 @@ export class TreePrint {
         uniform vec2 resolution;
         uniform sampler2D surfaceMask, pigmentMap;
         ${layeredPigment}
-        uniform bool usePigmentValues;
+        uniform bool usePigmentValues, naturalSky;
+        uniform float cyanotypeTone;
         varying vec2 vUv;
         ${palette}
         ${paperTexture}
         void main() {
           vec2 pixel = vUv * resolution;
           vec2 drag = vec2(noise(pixel / 2.4), noise(pixel / 2.4 + 41.0)) - 0.5;
-          vec2 sampleUv = clamp(vUv + drag * 1.8 / resolution, vec2(0.0), vec2(1.0));
+          vec2 sampleUv = clamp(vUv + drag * paperTextureStrength * 1.8 / resolution, vec2(0.0), vec2(1.0));
           vec3 source = texture2D(tDiffuse, sampleUv).rgb;
           float light = dot(source, vec3(0.2126, 0.7152, 0.0722));
+          float skyLight = light;
+          float solid = 0.0;
+          vec3 daylight = source;
           if (usePigmentValues) {
             vec4 surface = texture2D(surfaceMask, sampleUv);
             InkLayers dye = pigmentThroughShell(sampleUv, surface);
             float coverage = surface.g * texture2D(pigmentMap, sampleUv).a;
+            solid = coverage;
+            // Combine the model pigment with the relief and transmitted light of its shell.
+            daylight = mix(source, dye.color * (0.52 + 0.55 * light) + dye.transmittedLight,
+                           coverage * smoothstep(0.0, 0.62, dye.opacity));
             float value = dot(dye.color, vec3(0.2126,0.7152,0.0722));
             // The pigment sets the diffuse value; the library shell supplies relief and highlights.
             float diffuse = (0.018 + 0.62 * pow(value, 2.8)) * dye.opacity;
@@ -160,8 +194,11 @@ export class TreePrint {
           float exposure = smoothstep(0.13, 0.82, light);
           float tooth = noise(pixel / 1.6);
           // Small local losses in the emulsion soften silhouettes without a uniform halo.
-          exposure *= 0.80 + 0.20 * smoothstep(0.20, 0.65, tooth);
-          gl_FragColor = vec4(mix(pigment(pixel), paperColor(pixel), exposure), 1.0);
+          exposure *= mix(1.0, 0.80 + 0.20 * smoothstep(0.20, 0.65, tooth), paperTextureStrength);
+          vec3 developed = mix(pigment(pixel), paperColor(pixel), exposure);
+          vec3 result = mix(daylight, developed, cyanotypeTone);
+          if (naturalSky) result = mix(vec3(skyLight), result, solid);
+          gl_FragColor = vec4(result, 1.0);
         }
       `,
     });
@@ -170,6 +207,7 @@ export class TreePrint {
         tDiffuse: { value: null },
         paperMap: { value: null },
         resolution: { value: new THREE.Vector2(1, 1) },
+        screenEnabled: { value: true },
         dotSize: { value: 5 },
         blue: { value: true },
         experiment: { value: 2 },
@@ -188,6 +226,7 @@ export class TreePrint {
       fragmentShader: `
         uniform sampler2D tDiffuse;
         uniform vec2 resolution;
+        uniform bool screenEnabled;
         uniform float dotSize;
         uniform bool blue;
         uniform int experiment;
@@ -197,14 +236,14 @@ export class TreePrint {
         uniform bool surfaceAware;
         uniform float surfaceCoverage;
         uniform float surfaceFollow;
-        uniform float pigmentStrength;
+        uniform float pigmentStrength, cyanotypeTone;
         uniform sampler2D pigmentMap;
         ${layeredPigment}
         varying vec2 vUv;
         ${palette}
         ${paperTexture}
-        void main() {
-          vec3 source = texture2D(tDiffuse, vUv).rgb;
+        vec3 screenPrint(vec3 source, vec4 surface) {
+          if (!screenEnabled) return source;
           vec2 pixel = vUv * resolution;
           vec3 dark = blue ? pigment(pixel) : vec3(0.04);
           vec3 light = blue ? paperColor(pixel) : vec3(0.96);
@@ -224,7 +263,7 @@ export class TreePrint {
           float printed = 1.0 - inkDot;
           // Shared paper tooth breaks both ink-dot edges and pale botanical contours.
           float tooth = noise(pixel / 1.25);
-          printed *= mix(0.60, 1.0, smoothstep(0.20, 0.55, tooth));
+          printed *= mix(1.0, mix(0.60, 1.0, smoothstep(0.20, 0.55, tooth)), paperTextureStrength);
           // Empty areas show the source paper, including its irregular white flecks.
           printed *= smoothstep(0.005, 0.10, tone);
           if (experiment == 2) {
@@ -235,7 +274,7 @@ export class TreePrint {
             light = mix(light, vec3(1.0, 0.995, 0.97), clamp(smoothstep(0.6, 0.95, tone) * toneStrength, 0.0, 1.0));
             printed = mix(printed, 1.0, clamp(smoothstep(0.65, 0.94, tone) * toneStrength, 0.0, 1.0));
           }
-          float grain = (hash(floor(pixel * 1.4)) - 0.5) * 0.025 * smoothstep(0.005, 0.10, tone);
+          float grain = (hash(floor(pixel * 1.4)) - 0.5) * paperTextureStrength * 0.025 * smoothstep(0.005, 0.10, tone);
           vec3 result = mix(dark, light, clamp(printed + grain, 0.0, 1.0));
           if (colorOffset > 0.0) {
             // Two offset spot-ink screens: registration error in the dots, not a full-image tint.
@@ -249,19 +288,26 @@ export class TreePrint {
             result = mix(result, mix(result, vec3(0.65, 0.26, 0.43), 0.65), roseMask * (1.0 - cyanMask) * strength * 0.85);
           }
           if (surfaceAware) {
-            vec4 surface = texture2D(surfaceMask, vUv);
             vec2 shape = surface.rg;
             float coverageByShape = mix(surfaceCoverage, mix(surfaceCoverage * 0.25, 1.0, shape.r), surfaceFollow);
             // Highest highlights become continuous thin lines; clear faces keep a faint wash.
             coverageByShape *= 1.0 - smoothstep(0.72, 0.98, tone) * surfaceFollow;
             result = mix(source, result, mix(1.0, coverageByShape, shape.g));
+          }
+          return result;
+        }
+        void main() {
+          vec3 source = texture2D(tDiffuse, vUv).rgb;
+          vec4 surface = surfaceAware ? texture2D(surfaceMask, vUv) : vec4(0.0);
+          vec3 result = screenPrint(source, surface);
+          if (surfaceAware) {
             if (pigmentStrength > 0.0) {
               // Tint the developed ink at its existing luminance, keeping paper and highlights.
               InkLayers dye = pigmentThroughShell(vUv, surface);
               vec3 chroma = dye.color - dot(dye.color, vec3(0.2126,0.7152,0.0722));
               float saturation = max(max(chroma.r,chroma.g),chroma.b) - min(min(chroma.r,chroma.g),chroma.b);
               float luminance = dot(result, vec3(0.2126,0.7152,0.0722));
-              float wash = pigmentStrength * dye.opacity * smoothstep(0.035,0.24,saturation);
+              float wash = cyanotypeTone * pigmentStrength * dye.opacity * smoothstep(0.035,0.24,saturation);
               wash *= smoothstep(0.07,0.30,luminance) * (1.0-smoothstep(0.68,1.0,luminance));
               result += wash * (chroma * 1.20 - (result - luminance) * 0.72);
             }
@@ -280,7 +326,18 @@ export class TreePrint {
     }
     for (const pass of [this.cyanotype, this.halftone, this.projectionOutput]) {
       pass.uniforms.paperMap.value = this.paperMap;
+      pass.uniforms.backgroundRatio = this.backgroundRatio;
+      pass.uniforms.paperTextureStrength = this.paperTextureStrength;
     }
+    this.cyanotype.uniforms.cyanotypeTone = this.cyanotypeTone;
+    this.halftone.uniforms.cyanotypeTone = this.cyanotypeTone;
+    const sky = this.projectionOutput.uniforms;
+    this.cyanotype.uniforms.naturalSky = this.naturalSky;
+    sky.naturalSky = this.naturalSky;
+    sky.surfaceMask = this.halftone.uniforms.surfaceMask;
+    sky.pigmentMap = this.halftone.uniforms.pigmentMap;
+    sky.cameraWorld = new THREE.Uniform(camera.matrixWorld);
+    sky.clipToView = new THREE.Uniform(camera.projectionMatrixInverse);
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.outputPass);
     this.composer.addPass(this.cyanotype);

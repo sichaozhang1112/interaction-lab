@@ -1,15 +1,15 @@
-# 捕梦网（Dreamcatcher）
+# Dreamcatcher
 
-## 一种为孩子编织的网
+## A web woven for children
 
-Lac Courte Oreilles 奥吉布韦人 Aaliyah Alberts 在一份教学材料里讲述了她小时候听到的故事。蜘蛛女 Asibikaashi 照看孩子们。族人向西迁徙、家庭逐渐分散，母亲们便为孩子编织蛛网形的护符，延续这份照看。Alberts 将今天的捕梦网与这些护符联系起来，也提到其他原住民族后来接受了这种做法。在她记录的一种解释中，网留住噩梦，好梦从中央的开口通过。这个讲法有具体的讲述者和社群背景。[Aaliyah Alberts 撰写的《Ojibwe Dreamcatcher》](https://naiatn.org/wp-content/uploads/Lesson-Plan_Aaliyah-Dreamcatcher-compressed.pdf)
+In a teaching resource, Aaliyah Alberts of the Lac Courte Oreilles Ojibwe recounts a story she heard as a child. Spider Woman, Asibikaashi, watched over the children. As people moved west and families dispersed, mothers wove web-shaped charms to continue that care. Alberts connects contemporary dreamcatchers to those charms and notes that other Indigenous peoples later adopted the practice. In one interpretation she records, the web catches bad dreams and good dreams pass through the opening at its center. This account belongs to a particular storyteller and community. [Aaliyah Alberts, *Ojibwe Dreamcatcher*](https://naiatn.org/wp-content/uploads/Lesson-Plan_Aaliyah-Dreamcatcher-compressed.pdf)
 
-## 一件实物能说明什么
+## What one object can tell us
 
-美国印第安人国家博物馆藏有一件约 1970 至 1980 年制作的捕梦网（馆号 25/3760）。它长 20.5 厘米、宽 8.8 厘米，使用木、皮条、筋线、玻璃珠、金属锥饰和羽毛，馆方归入为销售制作的物件。馆藏记录仅将它推定为五大湖地区作品，未指认具体社群或制作者。这件实物能说明一位制作者如何组合材料；若要了解每颗珠子是否有特定寓意，还需制作者或社群的说明。[史密森学会藏品记录](https://americanindian.si.edu/collections-search/object/NMAI_269392)
+The National Museum of the American Indian holds a dreamcatcher made around 1970–1980, catalog number 25/3760. It measures 20.5 by 8.8 cm and combines wood, hide strips, sinew, glass beads, metal cones and feathers. The museum classifies it as made for sale and tentatively attributes it to the Great Lakes region, without identifying a maker or community. The object shows how one maker combined materials. Assigning a meaning to each bead would require the maker's or community's account. [Smithsonian collection record](https://americanindian.si.edu/collections-search/object/NMAI_269392)
 
-## 项目中的同名装置
+## The instrument in Interaction Lab
 
-在 Interaction Lab 的历史设计稿里，「捕梦网」指一个可移动的采样区域。以蝴蝶穿过网面为例，系统采集的是它经过时的速度。若移到落雨处，输入可以换成雨滴频率。后续的示波器才把这些数值映射到横、纵两个方向的振动，画出李萨如曲线。这是项目对「捕获」的交互设定。[项目主设计稿，历史版本](https://github.com/sichaozhang1112/interaction-lab/blob/af51108a7d2b27a200936513f7073189c50570fe/docs/design/main-design-doc.html#L121-L145)
+In the project's historical design, the dreamcatcher is a movable sampling area. When a butterfly crosses its surface, the system samples the butterfly's speed. Move it into rain and the input could be the frequency of raindrops. A downstream oscilloscope maps the values to horizontal and vertical oscillations to draw a Lissajous figure. This is the project's interpretation of catching a signal. [Historical main design document](https://github.com/sichaozhang1112/interaction-lab/blob/af51108a7d2b27a200936513f7073189c50570fe/docs/design/main-design-doc.html#L121-L145)
 
-美术稿为这个虚构装置设定了另一种材料逻辑：蜘蛛织出的丝逐渐形成近似环形的边界，网缘延续到周围的蛛网，下垂的部分也由丝束构成。判断造型是否符合这份稿件，可以沿外缘追踪一根丝，看它能否继续接到周围的锚点。木圈、绑绳或人造吊坠会切断这种连续感。[项目美术稿，历史版本](https://github.com/sichaozhang1112/interaction-lab/blob/af51108a7d2b27a200936513f7073189c50570fe/docs/art/art-assets.html#L1464-L1467)
+The art notes give the fictional instrument a material logic of its own. Spider silk gradually forms a roughly circular boundary joined to the surrounding web, and the hanging elements are also bundles of silk. To check a design, trace a strand around the perimeter and see whether it continues to a neighboring anchor. A wooden hoop, binding cord or manufactured pendant would interrupt that continuity. [Historical art notes](https://github.com/sichaozhang1112/interaction-lab/blob/af51108a7d2b27a200936513f7073189c50570fe/docs/art/art-assets.html#L1464-L1467)

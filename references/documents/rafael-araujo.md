@@ -1,13 +1,13 @@
 # Rafael Araujo
 
-委内瑞拉艺术家 Rafael Araujo 出生于加拉加斯，学过建筑，也教过画法几何。他在《Calculation》系列中用圆规、量角器、三角板和直尺手工作图，把贝壳的旋转、蝴蝶的转向等空间关系构筑在同一张平面上。完成后仍可见的辅助线让观者有机会循着画家的步骤读图。[艺术家履历](https://www.rafael-araujo.com/curri) · [创作方法自述](https://www.rafael-araujo.com/about-me)
+Venezuelan artist Rafael Araujo was born in Caracas, studied architecture and taught descriptive geometry. In his *Calculation* series he uses compasses, a protractor, set squares and a straightedge to construct spatial relationships such as a shell's rotation or a butterfly's turn on a single plane. Visible construction lines let the viewer retrace his process. [Artist's biography](https://www.rafael-araujo.com/curri) · [Artist on his method](https://www.rafael-araujo.com/about-me)
 
-## 在静态图中读出运动
+## Reading motion in a still image
 
-在《Monarch Sequence 2》中，一连串橙黑色帝王蝶沿着同一条路径转弯。从左往右看，蝶翼先横向排开，再沿右侧的弧线转向画面前方。单看橙色，视线会直接跳到下一个姿态。沿细线看，底部的投影、垂线以及相邻姿态间的角度变化才逐渐清晰。画面把多个时刻并置，翼尖如何翻转、轨迹怎样弯向前景，都能逐项比较。[艺术家作品页](https://www.rafael-araujo.com/product-page/monarch-sequence-2)
+In *Monarch Sequence 2*, orange-and-black monarchs turn along a common path. From left to right the wings first extend across the picture and then turn toward the viewer along a curve on the right. Following the orange alone leads the eye directly to the next pose. Following the fine lines reveals projections below, perpendiculars and angle changes between adjacent poses. Multiple instants share the page, making it possible to compare how wingtips turn and how the path bends toward the foreground. [Artist's work page](https://www.rafael-araujo.com/product-page/monarch-sequence-2)
 
-把它和《Morpho Double Helix》并排看，会发现「重复蝴蝶」可以解决不同的问题。前者让一次转弯变得可读，后者用蓝闪蝶组织双螺旋的空间关系。艺术家将后者列为 2015 年布面墨水与丙烯作品。[《Calculation》系列图录](https://www.rafael-araujo.com/calculation)
+Set it beside *Morpho Double Helix* to see a different use of repeated butterflies. The monarch sequence describes a turn. The blue morphos organize the spatial relationships of a double helix. The artist lists the latter as ink and acrylic on canvas, 2015. [*Calculation* catalog](https://www.rafael-araujo.com/calculation)
 
-## 黄金比例在画里做什么
+## The role of the golden ratio
 
-Araujo 把黄金比视为选择构图比例的一种工具。例如，可以用一个固定比率控制连续几个截面的大小，再把截面连成贝壳的形体。画家可以按黄金比约 1.618 来构造一件作品，真实贝壳的生长比例则需要逐个测量。艺术家特别提醒，不同形体适用的比例也不同。[艺术家谈黄金比例](https://www.rafael-araujo.com/about-me)
+Araujo treats the golden ratio as a tool for choosing compositional proportions. A fixed ratio can determine successive cross-section sizes that join into a shell. An artist can construct a work using approximately 1.618, while the growth ratios of actual shells require individual measurement. Araujo notes that different forms suit different ratios. [Araujo on the golden ratio](https://www.rafael-araujo.com/about-me)

@@ -1,19 +1,19 @@
-# 见证者（The Witness）：怎样让玩家发现一条规则
+# Discovering a rule in The Witness
 
-《见证者》是 Jonathan Blow 与 Thekla 团队制作、于 2016 年推出的第一人称探索解谜游戏。玩家在一座岛上遇到一系列绘有线网的面板。基本动作容易掌握：从圆形起点出发，沿网格划向出口。难处在于看懂哪些路径能成立，以及下一块面板上的什么变化会让原先的走法失效。[游戏发行页](https://store.steampowered.com/app/210970/The_Witness/) · [Jonathan Blow 谈最初的蓝色迷宫](https://www.the-witness.net/news/2010/10/about-the-blue-mazes/)
+*The Witness* is a first-person exploration and puzzle game by Jonathan Blow and Thekla, released in 2016. On an island, players encounter panels marked with line networks. The basic gesture is easy to learn. Start at a circle and trace the grid to an exit. The difficulty is discerning which paths are valid and which change on the next panel invalidates a previous solution. [Release page](https://store.steampowered.com/app/210970/The_Witness/) · [Blow on the early blue mazes](https://www.the-witness.net/news/2010/10/about-the-blue-mazes/)
 
-## 怎样判断自己究竟懂了什么
+## Testing what you have understood
 
-第一次顺利走到出口，可能只说明选对了一条路。假如下一块面板保留同样的符号，却把出口挪到另一侧，照抄上一次的手势就未必有效。此时可以先预测一条路径是否会被接受，再实际划过去。预测如果落空，就去找两题之间自己忽略的那一处差别。Blow 曾说明，游戏会按规则检查玩家画出的解法；在允许多解的面板上，不同路径都可能成立。[开发者关于解法验证的回答](https://www.the-witness.net/news/2016/01/the-witness-is-now-up-on-psn-in-the-americas-and-europe/)
+Reaching an exit once may just mean that one path happened to work. Move the exit to the opposite side while keeping the symbols and repeating the gesture may fail. Predict whether a path will be accepted before tracing it. A failed prediction points to a difference between the panels worth revisiting. Blow explains that the game checks drawn paths against rules, allowing different valid paths where a panel admits several solutions. [Developer's answer on solution checking](https://www.the-witness.net/news/2016/01/the-witness-is-now-up-on-psn-in-the-americas-and-europe/)
 
-这个思路也解释了场景设计为什么重要。开发团队同时推敲面板的材质、支架和安装位置，并与建筑师讨论它们在岛上如何搭建。玩家既要读清屏幕里的线网，也有理由从屏幕前退一步，重新观察它所处的空间。[开发团队的面板设计手记](https://the-witness.net/news/2012/04/panel-art-update/)
+This also explains the importance of the setting. The team developed panel materials, supports and locations together and consulted architects about how to build them on the island. Players need to read the grid and also have reason to step back and examine the space containing it. [Team notes on panel design](https://the-witness.net/news/2012/04/panel-art-update/)
 
-## 把这种教学顺序用在示波器上
+## Teaching an oscilloscope in the same sequence
 
-项目的阅读笔记把这段体验概括为从观察、思考走向理解和应用。可以据此设计三次很短的交互，让玩家的预测成为检验标准。[项目中的《见证者》阅读记录](https://app.notion.com/p/38c4db87e0b24407876d8d19d625a78d)
+The project's reading notes describe a progression from observation and reflection to understanding and application. Three short interactions can use the player's prediction as a test. [Project reading notes on The Witness](https://app.notion.com/p/38c4db87e0b24407876d8d19d625a78d)
 
-1. **先观察。** 示波器的横纵振幅相等，两路同频。让玩家转动唯一的相位旋钮，看一条斜线怎样张成椭圆，再变成圆。
-2. **再预测。** 把旋钮复位，让玩家在动手前指出哪一个相位差会重新得到圆。一次有把握的预测，比碰巧停在正确位置更能说明理解。
-3. **换一个条件。** 把横向振幅加倍，仍允许玩家调相位。此时怎样转都得不到圆，因为相位可以改变形状，却不能抹去两个方向的宽高差。等玩家指出还需要调振幅，再开放第二个旋钮。
+1. **Observe.** Set equal horizontal and vertical amplitudes and frequencies. Let the player turn the only available phase knob and watch a diagonal line open into an ellipse and then a circle.
+2. **Predict.** Reset the knob and ask which phase difference will restore the circle before the player acts. A confident prediction gives stronger evidence of understanding than landing on the value by chance.
+3. **Change a condition.** Double the horizontal amplitude and keep phase adjustable. Phase can change the shape but cannot remove the difference in axis scale, so a circle is out of reach. Introduce the second knob when the player identifies amplitude as the missing adjustment.
 
-这组示波器题是为 Interaction Lab 构思的练习。它借用的是原作逐步改变条件的教学方式，三种轨迹都可以用同一组参数方程复核。[李萨如曲线的公式与参数对照](lissajous-curves.md)
+These oscilloscope exercises were devised for Interaction Lab using the game's method of changing conditions gradually. All three paths can be checked using the same parametric equations. [Lissajous formulas and parameter table](lissajous-curves.md)

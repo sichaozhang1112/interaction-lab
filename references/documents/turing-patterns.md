@@ -1,14 +1,14 @@
-# 图灵斑图
+# Turing patterns
 
-把一个圆环分成许多小格，每格都从几乎相同的灰色开始。单独观察一格，微小的色差会逐渐消退。让相邻格子交换两种数值以后，有些宽度的色带反而会越变越清楚。**局部平衡本来稳定，扩散却让某些空间扰动增长**，这就是经典图灵斑图的起点。Alan Turing 在 1952 年用环形模型分析了这种失稳如何产生固定在空间中的波峰。[图灵原论文《The Chemical Basis of Morphogenesis》](https://web.mit.edu/~kardar/www/teaching/IITS/lectures/lec8/TuringPhilTransB1952.pdf)
+Divide a ring into cells that start at almost the same shade of gray. In an isolated cell a small difference decays. When neighboring cells exchange two quantities, bands of certain widths can become clearer. **A locally stable equilibrium becomes unstable to some spatial disturbances through diffusion.** Alan Turing's 1952 ring model analyzed how this instability can produce stationary spatial peaks. [Turing, *The Chemical Basis of Morphogenesis*](https://web.mit.edu/~kardar/www/teaching/IITS/lectures/lec8/TuringPhilTransB1952.pdf)
 
-## 扩散为什么能留下花纹
+## How diffusion can leave a pattern
 
-每个位置都有两个随时间变化的量 $u$ 和 $v$。各自的扩散都会抹平差异，但两者也通过局部反应相互影响。两种量扩散得快慢不同，邻域反馈就可能放大某一范围内的空间波长。波峰之间由此出现特征间距。在二维平面上，多个方向的波叠加、竞争，可以形成条带或六角排列的斑点。同一种外观也可以用噪声贴图或人工排布得到，仅凭成品图无法识别生成机制。[Brusselator 模型中的条纹与六角斑图研究](https://journals.aps.org/pre/abstract/10.1103/PhysRevE.64.056213)
+Each position has two time-dependent quantities, $u$ and $v$. Each diffuses down its own gradients, while local reactions couple the two. When their diffusion rates differ, neighborhood feedback can amplify a band of wavelengths and establish a characteristic spacing between peaks. In two dimensions, competing waves in different directions can form stripes or hexagonally arranged spots. Noise textures or manual placement can yield similar appearances, so the finished image alone cannot identify its mechanism. [Study of stripes and hexagons in the Brusselator](https://journals.aps.org/pre/abstract/10.1103/PhysRevE.64.056213)
 
-## 一个可以复现的色带实验
+## A reproducible band experiment
 
-下面采用后来提出的 **Brusselator** 模型。$a,b$ 控制局部变化，$D_u,D_v$ 是扩散系数，$\nabla^2$ 表示所在位置与邻域之间的空间变化。[模型方程和稳定性研究](https://www.sciencedirect.com/science/article/abs/pii/S0378475415001111)
+Use the later **Brusselator** model. The parameters $a,b$ control local change, $D_u,D_v$ are diffusion coefficients, and $\nabla^2$ describes spatial variation around a position. [Model equations and stability study](https://www.sciencedirect.com/science/article/abs/pii/S0378475415001111)
 
 $$
 \begin{aligned}
@@ -17,8 +17,8 @@ $$
 \end{aligned}
 $$
 
-在 96 个首尾相连的格子上取 $a=1$、$b=1.8$、$D_u=1$。第 $i$ 格从 $u_i=1+0.001\sin(2\pi i/12)$、$v_i=1.8$ 开始。格距取 1，拉普拉斯项用“左邻值 + 右邻值 − 2 × 本格值”计算。每一步从同一份旧状态计算所有格子，再用显式欧拉法同时更新，时间步长为 0.01。
+Use 96 periodic cells with $a=1$, $b=1.8$ and $D_u=1$. Initialize cell $i$ with $u_i=1+0.001\sin(2\pi i/12)$ and $v_i=1.8$. Set the spacing to one and compute the discrete Laplacian as left neighbor plus right neighbor minus twice the central value. Evaluate every cell from the same old state and advance them together by explicit Euler steps of 0.01.
 
-把 $u$ 的高低映射成深浅，观察同一幅初始画面在两次计算中的分化。初始峰谷差都是 0.002。运行 8,000 步后，$D_v=1$ 的峰谷差降至数值舍入误差，$D_v=20$ 的峰谷差约为 1.98。两幅图应使用同一固定色阶，逐帧自动增强对比度会把已经衰减的扰动重新放大。
+Map $u$ to brightness and compare the same initial image in two runs. Both start with a peak-to-trough difference of 0.002. After 8,000 steps the difference is down to numerical roundoff for $D_v=1$ and about 1.98 for $D_v=20$. Use a shared fixed scale. Automatic per-frame contrast enhancement would re-amplify a decaying disturbance.
 
-这个实验预先给定了 12 格的波长，用来检验这一尺度的扰动能否增长。要观察系统自行选出的间距，可以把正弦扰动改成各格独立的微小随机扰动，保留边界和全部参数，比较不同随机种子下相邻峰值的距离。
+The experiment specifies a wavelength of 12 cells to test whether a disturbance at that scale grows. To observe the system selecting its own spacing, replace the sinusoid with independent small random perturbations in each cell. Keep the boundary and parameters fixed and compare distances between adjacent peaks across seeds.

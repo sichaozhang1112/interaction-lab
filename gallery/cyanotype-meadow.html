@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>蝶群与花海</title>
+    <title>Butterfly Meadow</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/artwork.css" />
     <link rel="stylesheet" href="./src/meadow-controls.css" />
   </head>
   <body data-work="meadow">
     <main class="stage">
-      <canvas role="img" aria-label="蝶群与花海"></canvas>
+      <canvas role="img" aria-label="Butterfly Meadow"></canvas>
     </main>
-    <a class="home" href="./index.html" aria-label="返回画廊"></a>
+    <a class="home" href="./index.html" aria-label="Back to gallery"></a>
     <button
       id="picture-toggle"
       type="button"
-      aria-label="画面调节"
-      title="画面调节"
+      aria-label="Picture controls"
+      title="Picture controls"
       aria-controls="picture-panel"
       aria-expanded="false"
       hidden
@@ -43,37 +43,51 @@
     </button>
     <section id="picture-panel" aria-labelledby="picture-heading" hidden>
       <header>
-        <h2 id="picture-heading">画面调节</h2>
-        <button id="picture-reset" type="button">恢复默认</button>
+        <h2 id="picture-heading">Picture controls</h2>
+        <button id="picture-reset" type="button">Reset</button>
       </header>
       <label>
-        <span>曝光</span><span class="reading" aria-hidden="true"></span>
-        <input name="exposure" type="range" min="0.3" max="1.6" step="0.01" />
+        <span>Cyanotype background</span
+        ><span class="reading" aria-hidden="true"></span>
+        <input name="background" type="range" min="0" max="1" step="0.01" />
       </label>
       <label>
-        <span>着色浓度</span><span class="reading" aria-hidden="true"></span>
-        <input name="pigment" type="range" min="0" max="1.5" step="0.01" />
-      </label>
-      <label>
-        <span>表层通透度</span><span class="reading" aria-hidden="true"></span>
+        <span>Transparency</span
+        ><span class="reading" aria-hidden="true"></span>
         <input name="translucency" type="range" min="0" max="1" step="0.01" />
       </label>
-      <label>
-        <span>网点大小</span><span class="reading" aria-hidden="true"></span>
-        <input name="dots" type="range" min="3" max="12" step="1" />
-      </label>
-      <label>
-        <span>半调反差</span><span class="reading" aria-hidden="true"></span>
-        <input name="contrast" type="range" min="0" max="2" step="0.01" />
-      </label>
-      <label>
-        <span>套色偏移</span><span class="reading" aria-hidden="true"></span>
-        <input name="offset" type="range" min="0" max="2" step="0.01" />
-      </label>
-      <label>
-        <span>高光光晕</span><span class="reading" aria-hidden="true"></span>
-        <input name="glow" type="range" min="0" max="1.5" step="0.01" />
-      </label>
+      <button
+        id="texture-toggle"
+        class="picture-disclosure"
+        type="button"
+        aria-controls="texture-control"
+        aria-expanded="false"
+      >
+        Paper texture
+      </button>
+      <div id="texture-control" hidden>
+        <label>
+          <span>Texture strength</span
+          ><span class="reading" aria-hidden="true"></span>
+          <input name="texture" type="range" min="0" max="1" step="0.01" />
+        </label>
+      </div>
+      <button
+        id="tone-toggle"
+        class="picture-disclosure"
+        type="button"
+        aria-controls="tone-control"
+        aria-expanded="false"
+      >
+        Cyanotype tone
+      </button>
+      <div id="tone-control" hidden>
+        <label>
+          <span>Tone strength</span
+          ><span class="reading" aria-hidden="true"></span>
+          <input name="tone" type="range" min="0" max="1" step="0.01" />
+        </label>
+      </div>
     </section>
     <script type="module" src="./src/meadow.ts"></script>
   </body>

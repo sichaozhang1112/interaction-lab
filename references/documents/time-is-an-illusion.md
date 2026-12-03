@@ -1,15 +1,15 @@
-# Time is an Illusion：让物体的周期成为谜题
+# Time is an Illusion and puzzles built from cycles
 
-《Time is an Illusion》是机核 BOOOM 活动中的一款横版解谜作品。同期试玩记录提到一个直观的例子：玩家控制时间循环，让树长高，再取到长出来的花。树的高度和花的位置同时充当了时钟；看一眼场景，就能知道什么时候值得行动。[机核节目中的作品介绍，53:16 起](https://www.xiaoyuzhoufm.com/episode/628fe2a6d009f5ddbf0b97a5) · [同期试玩记录，第 48 款](https://game.3loumao.org/399)
+*Time is an Illusion* is a side-scrolling puzzle game from GCORES' BOOOM event. A contemporary playtest describes the player controlling a time loop so that a tree grows tall enough to reach its flower. Tree height and flower position act as clocks. A glance at the scene tells the player when to act. [GCORES presentation, beginning at 53:16](https://www.xiaoyuzhoufm.com/episode/628fe2a6d009f5ddbf0b97a5) · [Contemporary playtest, entry 48](https://game.3loumao.org/399)
 
-## 从“鸟会吃花”到两个房间的同步
+## From the bird and flower to synchronizing two rooms
 
-团队在“鸟与花”的关卡讨论中写下“鸟会吃花”，后一轮记录把约束写成鸟与花不能同时出现。这两种写法分别抓住了同一个设计问题的两端。前者给玩家一个能记住的因果关系，后者让设计者可以检查一道题：如果下一步需要花，玩家就得想办法让它避开鸟出现的时机。[第四次会议记录](https://app.notion.com/p/2e08f32bcfbd8045b711ef307bc169fc) · [第五次会议记录](https://app.notion.com/p/2e08f32bcfbd80edb7acf797f1589a54)
+The team's bird-and-flower discussion says the bird will eat the flower. A later record states the constraint as preventing bird and flower from appearing together. One version gives the player a memorable causal relationship. The other lets the designer check the puzzle. If the next step needs the flower, the player must keep it out of the bird's time slot. [Fourth meeting notes](https://app.notion.com/p/2e08f32bcfbd8045b711ef307bc169fc) · [Fifth meeting notes](https://app.notion.com/p/2e08f32bcfbd80edb7acf797f1589a54)
 
-“日与夜”的设计把问题扩展到两个房间。按会议稿的设想，只有亮着的房间里，物体才继续循环。两个开关于是提供了一种直观的同步方法：让一边先停在需要的状态，等另一边追上，再让两边一起继续。这里记录的是关卡设计稿；公开试玩能印证前述树与花的例子。[“灯”与“房间”的规则草案](https://app.notion.com/p/2e08f32bcfbd80edb7acf797f1589a54)
+The day-and-night design extends the problem to two rooms. In the meeting draft, objects keep cycling only in a lit room. Two switches supply a way to synchronize them. Stop one side in the required state, let the other catch up, then resume both. The two-room rule comes from a design draft. Public playtest evidence supports the tree-and-flower example above. [Draft rules for lights and rooms](https://app.notion.com/p/2e08f32bcfbd80edb7acf797f1589a54)
 
-## 一次纸上推演
+## A paper simulation
 
-用两枚棋子分别标记四拍的循环。左边的花在第 2 拍开，右边的门在第 3 拍开。两枚棋子从第 0 拍同时出发，每一拍都同时前进，它们就永远差一个开花与开门的时机。等花走到第 2 拍时，把左侧停一拍，让门单独前进到第 3 拍。玩家只动一次开关，就把两个局部正确的状态拼成了一个可以通行的瞬间。这是从关卡思路简化出的纸面练习。
+Use two counters to mark four-beat cycles. On the left a flower opens on beat two. On the right a door opens on beat three. Starting together at beat zero and advancing both every beat keeps the two events a beat apart. When the flower reaches beat two, hold the left side for one beat while the door advances to beat three. One switch connects two locally correct states into a traversable moment. This is a simplified paper exercise derived from the level idea.
 
-Interaction Lab 后来在白树的美术记录里也引用了这部作品，关注的是黑色背景、灰白实体与轮廓上很轻的青红色偏。作为交互参考，树何时开花由状态变化表达；作为美术参考，树在暗处是否仍然清晰则由轮廓与明暗决定。两种观察可以分别检验。[白树的风格参考，历史版本](https://github.com/sichaozhang1112/interaction-lab/blob/af51108a7d2b27a200936513f7073189c50570fe/docs/art/art-assets.html#L1016-L1040)
+Interaction Lab later cited the work in its white-tree art notes for its black background, gray-white forms and slight cyan-red offsets at contours. For interaction, state changes express when the tree flowers. For art direction, contour and value determine whether the tree remains legible in darkness. The two observations can be tested separately. [Historical white-tree style reference](https://github.com/sichaozhang1112/interaction-lab/blob/af51108a7d2b27a200936513f7073189c50570fe/docs/art/art-assets.html#L1016-L1040)

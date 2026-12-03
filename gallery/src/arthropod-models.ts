@@ -12,7 +12,7 @@ export function createArthropod(
   pose: number,
   butterfly: ButterflyId = "morpho",
   spider: SpiderId = "clavata",
-  detail: "full" | "animated" | "flock" = "full",
+  detail: "full" | "animated" | "flock" | "body" = "full",
 ) {
   const parts: THREE.BufferGeometry[] = [];
   let wingSide = 0;
@@ -180,7 +180,7 @@ export function createArthropod(
         );
     }
   } else {
-    buildSpider(spider, pose, { oval, tube, add });
+    buildSpider(spider, pose, { oval, tube, add }, detail !== "body");
   }
   const merged = mergeGeometries(parts, false)!;
   parts.forEach((g) => g.dispose());

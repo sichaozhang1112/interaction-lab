@@ -103,6 +103,26 @@ body[data-work="meadow"] {
   text-decoration: underline;
 }
 
+.picture-disclosure {
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 0 3px;
+  border: 0;
+  border-top: 1px dashed #bad9ce66;
+  color: var(--tool-accent);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.picture-disclosure::after {
+  content: "+";
+  float: right;
+}
+.picture-disclosure[aria-expanded="true"]::after {
+  content: "−";
+}
+
 #picture-panel label {
   display: grid;
   grid-template-columns: 1fr auto;

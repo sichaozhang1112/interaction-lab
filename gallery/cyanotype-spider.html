@@ -1,18 +1,40 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>蜘蛛</title>
+    <title>Spider</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/artwork.css" />
   </head>
   <body data-work="spider">
     <main class="stage">
       <img class="cover" src="./assets/previews/spider.jpg" alt="" />
-      <canvas role="img" aria-label="蜘蛛"></canvas>
+      <canvas
+        role="img"
+        aria-label="Female Joro spider building a hoof-shaped orb web"
+      ></canvas>
     </main>
-    <a class="home" href="./index.html" aria-label="返回画廊"></a>
-    <script type="module" src="./src/model-view.ts"></script>
+    <a class="home" href="./index.html" aria-label="Back to gallery"></a>
+    <button
+      id="web-replay"
+      type="button"
+      aria-label="Replay web construction"
+      title="Replay web construction"
+    >
+      <svg
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 5v5h5M4.6 9.9A8 8 0 1 1 4.4 15" />
+      </svg>
+    </button>
+    <script type="module" src="./src/spider-view.ts"></script>
   </body>
 </html>

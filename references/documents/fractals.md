@@ -1,21 +1,21 @@
-# 分形
+# Fractals
 
-把一条轮廓放大三倍，原本像尖角的地方又露出更小的凸起。分形几何关心的正是这种细节和观察尺度之间的关系。数学构造可以让同一个形状在不同尺度上精确重现。对海岸线一类自然轮廓，研究者通常考察某段尺度范围内的统计规律，例如测量步长缩小时，测得的长度如何增长。[Benoît Mandelbrot 关于英国海岸线的原论文，1967](https://users.math.yale.edu/mandelbrot/web_pdfs/howLongIsTheCoastOfBritain.pdf)
+Magnify a contour threefold and what looked like a single corner may reveal smaller protrusions. Fractal geometry studies the relation between detail and viewing scale. A mathematical construction can reproduce a shape exactly at different scales. For natural contours such as coastlines, researchers usually look for statistical regularities over a range of scales, such as how measured length increases as the measuring step gets shorter. [Benoit Mandelbrot's 1967 paper on the British coastline](https://users.math.yale.edu/mandelbrot/web_pdfs/howLongIsTheCoastOfBritain.pdf)
 
-## 用一条线段算出分形维数
+## Deriving a dimension from a segment
 
-从长度为 1 的线段出发，把它三等分。以中间一段为底画等边三角形，擦去底，只保留两条斜边。此时笔尖需要走过 4 段，每段长 $1/3$。下一轮对每一小段执行同样的替换，尖峰始终朝沿线行进方向的同一侧。无限重复所得的极限是科赫曲线。[佛罗里达大学的科赫曲线构造图](https://web.mae.ufl.edu/uhk/KOCH.pdf)
+Start with a segment of length one. Divide it into thirds. Build an equilateral triangle on the middle third and erase its base, leaving the two sloping sides. The pen now traverses four pieces, each of length $1/3$. Apply the same replacement to every piece, always constructing the peak on the same side relative to the direction of travel. The limit of infinite repetition is the Koch curve. [University of Florida construction diagram](https://web.mae.ufl.edu/uhk/KOCH.pdf)
 
-第 $n$ 轮有 $4^n$ 段，每段长 $3^{-n}$，总长度为 $(4/3)^n$。轮廓始终在有限区域内，沿线走过的路程却逐轮增加。该极限曲线可以精确拆成 4 份，每份都是整体缩小至 $1/3$ 的副本，仅在端点相接。它的相似维数 $D$ 因而满足
+At iteration $n$ there are $4^n$ segments of length $3^{-n}$, for a total length of $(4/3)^n$. The contour stays inside a bounded region while the distance along it grows. The limiting curve consists of four exact copies, each scaled to $1/3$ and touching its neighbors at endpoints. Its similarity dimension $D$ therefore satisfies
 
 $$
 4(1/3)^D=1,\qquad D=\frac{\log 4}{\log 3}\approx 1.262.
 $$
 
-这个数描述了增加分辨率带来的细节增长。放大三倍，一条直线需要三段覆盖同一段路程，科赫曲线的构造需要四个缩小副本。
+The number describes how detail grows with resolution. At threefold magnification a straight line needs three pieces to cover the same interval. The Koch construction needs four scaled copies.
 
-## 怎样读一张自然图像
+## Reading a natural image
 
-Mandelbrot 在 1967 年分析了 Lewis Fry Richardson 的地图测量数据。以较短的尺步沿海岸前进，可以走进长尺会跨过的海湾。他把一定尺度范围内的这种增长描述为统计自相似。地图精度与观测尺度决定了结论所适用的范围。[《How Long Is the Coast of Britain?》](https://users.math.yale.edu/mandelbrot/web_pdfs/howLongIsTheCoastOfBritain.pdf)
+In 1967 Mandelbrot analyzed Lewis Fry Richardson's measurements from maps. Shorter steps can enter bays that a longer ruler spans. He described the growth within a range of scales as statistical self-similarity. Map precision and observation scale limit the conclusion. [*How Long Is the Coast of Britain?*](https://users.math.yale.edu/mandelbrot/web_pdfs/howLongIsTheCoastOfBritain.pdf)
 
-可以用两张相同尺寸的图来检验直觉，一张画光滑弧线，另一张画五轮迭代的科赫折线。分别盖上逐次减半的方格，记录每次有多少格碰到轮廓。比较 $\log(1/\varepsilon)$ 与 $\log N(\varepsilon)$ 的关系，其中 $\varepsilon$ 是格宽，$N$ 是格数。在折线呈现多层细节的尺度区间，两张图的斜率会不同。继续放大到最小一段以下，五轮折线也只剩直线段。对枝条、叶脉或海岸照片做同样比较时，需同时标明拟合的尺度区间和图像分辨率。
+Draw a smooth arc and a five-iteration Koch polyline in equally sized images. Overlay grids with successively halved cells and count the cells touching each contour. Compare $\log(1/\varepsilon)$ and $\log N(\varepsilon)$, where $\varepsilon$ is cell width and $N$ is the count. The slopes differ over the scales where the polyline displays several levels of detail. Below its smallest segment even the five-iteration example resolves into straight lines. For photographs of branches, veins or coasts, report the fitted scale interval and the image resolution.

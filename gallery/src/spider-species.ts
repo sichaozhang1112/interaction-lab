@@ -1,12 +1,28 @@
 import * as THREE from "three";
 
 export const spiders = [
-  { id: "clavata", name: "棒络新妇（雌蛛）", latin: "Trichonephila clavata" },
-  { id: "plumipes", name: "金色圆网蛛", latin: "Trichonephila plumipes" },
-  { id: "argiope", name: "圣安德鲁十字蛛", latin: "Argiope keyserlingi" },
-  { id: "spiny", name: "棘背圆网蛛", latin: "Gasteracantha cancriformis" },
-  { id: "peacock", name: "孔雀蛛（雄蛛）", latin: "Maratus volans" },
-  { id: "araneus", name: "大腹园蛛", latin: "Araneus ventricosus" },
+  {
+    id: "clavata",
+    name: "Joro spider (female)",
+    latin: "Trichonephila clavata",
+  },
+  {
+    id: "plumipes",
+    name: "Australian golden orb-weaver",
+    latin: "Trichonephila plumipes",
+  },
+  {
+    id: "argiope",
+    name: "St Andrew's cross spider",
+    latin: "Argiope keyserlingi",
+  },
+  {
+    id: "spiny",
+    name: "Spiny-backed orb-weaver",
+    latin: "Gasteracantha cancriformis",
+  },
+  { id: "peacock", name: "Peacock spider (male)", latin: "Maratus volans" },
+  { id: "araneus", name: "Humped orb-weaver", latin: "Araneus ventricosus" },
 ] as const;
 export type SpiderId = (typeof spiders)[number]["id"];
 type Primitives = {
@@ -31,6 +47,7 @@ export function buildSpider(
   id: SpiderId,
   pose: number,
   { oval, tube, add }: Primitives,
+  includeLegs = true,
 ) {
   const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const jumper = id === "peacock",
@@ -140,53 +157,54 @@ export function buildSpider(
         ? 0.045
         : 0.036;
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 4; i++) {
-      const spread = pose / 100;
-      let ky = [1.6, 0.65, -1, -1.55][i],
-        ey = [2.6, 1.05, -1.8, -2.6][i];
-      let kx = 1 + (i < 2 ? 0.2 : 0) + spread * 0.35,
-        ex = [2, 2.25, 1.9, 1.25][i] + spread * 0.5;
-      if (id === "argiope") {
-        ky = [1.45, 1.25, -1.3, -1.5][i];
-        ey = [2.5, 2.25, -2.3, -2.55][i];
-        ex = [1.9, 2.15, 2.1, 1.85][i] + spread * 0.4;
-      }
-      if (jumper && i === 2) {
-        kx = 1.45;
-        ky = 0.65 + spread;
-        ex = 1.8;
-        ey = 2.4 + spread;
-      }
-      const start = v(side * (jumper ? 0.3 : 0.18), -0.35 - i * 0.11, 0.1);
-      const knee = v(side * kx * legScale, ky * legScale, 0.28);
-      const end = v(side * ex * legScale, ey * legScale, -0.18);
-      const bend = knee.clone().lerp(end, 0.55);
-      bend.z = 0.12;
-      const points = [start, knee, bend, end];
-      for (let j = 0; j < 3; j++) {
-        const a = points[j],
-          b = points[j + 1],
-          radius = thickness * (1 - j * 0.2);
-        tube([a, a.clone().lerp(b, 0.5), b], radius, 0x292a27);
-        const bandA = a.clone().lerp(b, 0.58),
-          bandB = a.clone().lerp(b, 0.72);
-        tube(
-          [bandA, bandA.clone().lerp(bandB, 0.5), bandB],
-          radius * 1.08,
-          id === "clavata" ? 0xe4c953 : 0xcdbb92,
+    if (includeLegs)
+      for (let i = 0; i < 4; i++) {
+        const spread = pose / 100;
+        let ky = [1.6, 0.65, -1, -1.55][i],
+          ey = [2.6, 1.05, -1.8, -2.6][i];
+        let kx = 1 + (i < 2 ? 0.2 : 0) + spread * 0.35,
+          ex = [2, 2.25, 1.9, 1.25][i] + spread * 0.5;
+        if (id === "argiope") {
+          ky = [1.45, 1.25, -1.3, -1.5][i];
+          ey = [2.5, 2.25, -2.3, -2.55][i];
+          ex = [1.9, 2.15, 2.1, 1.85][i] + spread * 0.4;
+        }
+        if (jumper && i === 2) {
+          kx = 1.45;
+          ky = 0.65 + spread;
+          ex = 1.8;
+          ey = 2.4 + spread;
+        }
+        const start = v(side * (jumper ? 0.3 : 0.18), -0.35 - i * 0.11, 0.1);
+        const knee = v(side * kx * legScale, ky * legScale, 0.28);
+        const end = v(side * ex * legScale, ey * legScale, -0.18);
+        const bend = knee.clone().lerp(end, 0.55);
+        bend.z = 0.12;
+        const points = [start, knee, bend, end];
+        for (let j = 0; j < 3; j++) {
+          const a = points[j],
+            b = points[j + 1],
+            radius = thickness * (1 - j * 0.2);
+          tube([a, a.clone().lerp(b, 0.5), b], radius, 0x292a27);
+          const bandA = a.clone().lerp(b, 0.58),
+            bandB = a.clone().lerp(b, 0.72);
+          tube(
+            [bandA, bandA.clone().lerp(bandB, 0.5), bandB],
+            radius * 1.08,
+            id === "clavata" ? 0xe4c953 : 0xcdbb92,
+          );
+        }
+        if (id === "plumipes" && i < 3) {
+          // Compact dark tibial brushes distinguish this long-legged study.
+          const brush = knee.clone().lerp(end, 0.28);
+          oval(brush.toArray(), [0.09, 0.16, 0.09], 0x242520);
+        }
+        oval(
+          knee.toArray(),
+          [thickness * 1.5, thickness * 1.5, thickness * 1.5],
+          0x38332a,
         );
       }
-      if (id === "plumipes" && i < 3) {
-        // Compact dark tibial brushes distinguish this long-legged study.
-        const brush = knee.clone().lerp(end, 0.28);
-        oval(brush.toArray(), [0.09, 0.16, 0.09], 0x242520);
-      }
-      oval(
-        knee.toArray(),
-        [thickness * 1.5, thickness * 1.5, thickness * 1.5],
-        0x38332a,
-      );
-    }
     tube(
       [
         v(side * 0.1, -0.72, 0.1),

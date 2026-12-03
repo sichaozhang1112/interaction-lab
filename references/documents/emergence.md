@@ -1,15 +1,15 @@
-# 涌现
+# Emergence
 
-22 辆车沿圆环向前开，一段拥堵却沿路向后移动。车头的方向属于单辆车，拥堵的方向属于一批车辆共同形成的密集区。要说明**涌现**，需要说明观察的是哪两个尺度，以及前一个尺度上的相互作用怎样产生后一个尺度上可辨认的性质。物理学家 P. W. Anderson 在 1972 年的《More Is Different》中讨论了为什么每个组织层次都可能需要自己的概念来描述。[Anderson 原文](https://doi.org/10.1126/science.177.4047.393)
+Twenty-two cars travel forward around a ring while a traffic jam travels backward. The heading of a car belongs to an individual. The direction of the jam belongs to a dense region formed by many vehicles. To describe **emergence**, identify both scales and explain how interactions at the first produce a recognizable property at the second. In *More Is Different* (1972), physicist P. W. Anderson discussed why each level of organization may require its own descriptive concepts. [Anderson's paper](https://doi.org/10.1126/science.177.4047.393)
 
-## 一段向后走的拥堵
+## A jam moving backward
 
-在 Sugiyama 等人发表于 2008 年的实验中，22 辆车驶上周长 230 米的环道，起初间距大致相等，目标时速约 30 公里。在该密度下，微小的车距变化逐渐放大，部分车不得不短暂停车。研究者测得，拥堵区域沿车流的反方向以约每小时 20 公里移动。前端车辆不断加速离开，后端车辆不断减速加入，同一段拥堵中的车辆一直在换。论文图 4 同时画出了每辆车的位置和拥堵的传播轨迹。[原始实验及图 4](https://ir.library.osaka-u.ac.jp/repo/ouka/all/93262/NewJPhys_10_033001.pdf)
+In Sugiyama and colleagues' 2008 experiment, 22 cars entered a ring road 230 m in circumference, with approximately equal initial spacing and a target speed of about 30 km/h. At that density, small changes in spacing grew until some cars briefly stopped. The dense region moved against the traffic at roughly 20 km/h. Cars accelerated out at the front while others slowed and joined at the back, continually changing the membership of the jam. Figure 4 plots both individual positions and the propagation of congestion. [Original experiment and figure 4](https://ir.library.osaka-u.ac.jp/repo/ouka/all/93262/NewJPhys_10_033001.pdf)
 
-这个例子的局部量是车距和车速，相互作用是后车根据前车调整速度，群体量则是高密度区域的位置和传播速度。改变车流密度，扰动可能衰减，也可能逐步放大。实验说明了拥堵在没有固定瓶颈时也能形成，具体道路上的拥堵成因仍需用当地的轨迹和路况来判断。[不同车流密度的后续环道实验](https://doi.org/10.1088/1367-2630/15/10/103034)
+Spacing and speed are local quantities. One driver adjusting speed to the vehicle ahead supplies the interaction. Position and propagation speed describe the dense region collectively. With a different density a disturbance may decay or amplify. The experiment shows that congestion can form without a fixed bottleneck. Explaining a jam on a particular road still requires local trajectories and road conditions. [Follow-up ring-road experiments at different densities](https://doi.org/10.1088/1367-2630/15/10/103034)
 
-## 在屏幕上辨认两个尺度
+## Identifying the two scales on screen
 
-打开 NetLogo 的 *Traffic Basic*。先追踪标成红色的那辆车，记录它在哪些位置减速。再忽略车辆身份，只盯住整排低速车的尾端。第一个观察点随车前进，第二个观察点可能从一辆车移交给它后面的车。固定加减速参数，分别用稀疏和密集的车流重跑，观察一次减速能传过多少辆车。[NetLogo 模型与运行说明](https://ccl.northwestern.edu/netlogo/models/TrafficBasic)
+Open *Traffic Basic* in NetLogo. Follow the red car and record where it slows down. Then ignore individual vehicles and track the tail of the slow-moving queue. The first observation point travels with a car. The second may pass from a car to the one behind. Keep acceleration and deceleration fixed, rerun with sparse and dense traffic, and count how many cars a single slowdown reaches. [NetLogo model and instructions](https://ccl.northwestern.edu/netlogo/models/TrafficBasic)
 
-把这个观察方式用到视觉作品里，可以用点标出各个个体，再叠一层连续色带表示局部密度。两层分开播放，观众就能追踪“同一个点去了哪里”以及“同一处密度峰往哪里移”。[Boids 的共同航向](boids.md)和[图灵斑图的特征间距](turing-patterns.md)也可以这样拆开观察，前者从邻居间的转向建立，后者从两个场的反应与扩散建立。
+In a visual work, mark individuals with points and overlay a continuous band for local density. Play the layers separately to follow the same point and the same density peak. A common flock heading arises from steering between neighbors, and a characteristic pattern spacing from reaction and diffusion of two fields. Both can be examined at two scales. [Boids and common headings](boids.md) · [Turing patterns and characteristic spacing](turing-patterns.md)

@@ -18,9 +18,17 @@ camera.position.set(0, 2.7, 18);
 camera.lookAt(0, 3.6, -3);
 const stage = createPrintStage(camera, {
   pixelRatioLimit: 1.5,
-  pigmentStrength: 0.76,
+  pigmentStrength: 0.92,
 });
-stage.renderer.toneMappingExposure = 0.85;
+stage.renderer.toneMappingExposure = 1.06;
+stage.print.surfaceOpacity.value = 0.54;
+stage.print.naturalSky.value = true;
+stage.print.cyanotypeTone.value = 0.7;
+stage.print.halftone.uniforms.screenEnabled.value = false;
+stage.print.halftone.uniforms.dotSize.value = 3;
+stage.print.halftone.uniforms.toneStrength.value = 1.45;
+stage.print.halftone.uniforms.colorOffset.value = 0.52;
+stage.print.highlightGlow.strength = 0.44;
 const meadow = addMeadowLandscape(stage.scene);
 const { restingPoints } = meadow;
 

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Typewriter</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/artwork.css" />
+  </head>
+  <body data-work="typewriter">
+    <main class="stage">
+      <img class="cover" src="./assets/previews/typewriter.jpg" alt="" />
+      <canvas
+        tabindex="0"
+        aria-label="Typewriter. Drag to rotate. Press the model keys or type on your keyboard."
+      ></canvas>
+    </main>
+    <output class="device-status" aria-live="polite"></output>
+    <a class="home" href="./index.html" aria-label="Back to gallery"></a>
+    <script type="module" src="./src/device-view.ts"></script>
+  </body>
+</html>

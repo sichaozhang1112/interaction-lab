@@ -1,12 +1,16 @@
 import * as THREE from "three";
 
 export const butterflies = [
-  { id: "morpho", name: "蓝闪蝶", latin: "Morpho peleides" },
-  { id: "swallowtail", name: "金凤蝶", latin: "Papilio machaon" },
-  { id: "monarch", name: "帝王蝶", latin: "Danaus plexippus" },
-  { id: "peacock", name: "孔雀蛱蝶", latin: "Aglais io" },
-  { id: "mormon", name: "玉带凤蝶（雄蝶）", latin: "Papilio polytes" },
-  { id: "white", name: "东方菜粉蝶", latin: "Pieris canidia" },
+  { id: "morpho", name: "Blue morpho", latin: "Morpho peleides" },
+  {
+    id: "swallowtail",
+    name: "Old World swallowtail",
+    latin: "Papilio machaon",
+  },
+  { id: "monarch", name: "Monarch", latin: "Danaus plexippus" },
+  { id: "peacock", name: "European peacock", latin: "Aglais io" },
+  { id: "mormon", name: "Common Mormon (male)", latin: "Papilio polytes" },
+  { id: "white", name: "Indian cabbage white", latin: "Pieris canidia" },
 ] as const;
 export type ButterflyId = (typeof butterflies)[number]["id"];
 

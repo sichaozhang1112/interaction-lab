@@ -1,13 +1,13 @@
 # Anna Atkins
 
-英国植物图像制作者、收藏者和摄影家 Anna Atkins（1799–1871）面对过一个很实际的难题：有些海藻的分枝细到难以准确描摹。她采用约翰·赫歇尔（John Herschel）的蓝晒工艺，让标本直接在感光纸上留下影像。1843 年起，她自行分册出版《Photographs of British Algae: Cyanotype Impressions》，到 1853 年形成三卷。伦敦自然历史博物馆将它列为第一部用摄影图像作插图的书。[自然历史博物馆的馆藏介绍](https://www.nhm.ac.uk/discover/anna-atkins-cyanotypes-the-first-book-of-photographs.html) · [纽约公共图书馆的图集及前言记录](https://old-digitalcollections.nypl.org/collections/photographs-of-british-algae-cyanotype-impressions)
+British botanical artist, collector and photographer Anna Atkins (1799–1871) faced a practical problem. Some seaweeds had branches too fine to draw accurately. She used John Herschel's cyanotype process to let the specimens leave their own images on sensitized paper. From 1843 she issued *Photographs of British Algae: Cyanotype Impressions* in parts, completing three volumes by 1853. London's Natural History Museum identifies it as the first book illustrated with photographs. [Natural History Museum collection account](https://www.nhm.ac.uk/discover/anna-atkins-cyanotypes-the-first-book-of-photographs.html) · [New York Public Library plates and preface](https://old-digitalcollections.nypl.org/collections/photographs-of-british-algae-cyanotype-impressions)
 
-## 标本怎样成为图像
+## How a specimen becomes an image
 
-将标本平铺在涂有感光铁盐的纸上，曝光后用水冲洗。光照充分的区域留下普鲁士蓝，遮光充分的部位保留纸白，透过标本的光则形成中间调。这种无相机的接触印相（photogram）把物体与纸面的接触、遮光程度直接转成明暗。Atkins 还把标本排在玻璃上，便于重复印制。同一物种的学名与其形态一起出现在书页上，读者据此可以比较不同图版。[V&A 的无相机摄影说明](https://www.vam.ac.uk/articles/cameraless-photography) · [纽约公共图书馆馆藏说明](https://old-digitalcollections.nypl.org/collections/photographs-of-british-algae-cyanotype-impressions)
+Lay a specimen flat on paper coated with light-sensitive iron salts, expose it, then wash the sheet in water. Exposed areas retain Prussian blue, fully shielded areas retain the white of the paper, and light passing through the specimen produces intermediate tones. This cameraless contact print, or photogram, records both contact and the amount of light blocked. Atkins also arranged specimens on glass so she could print them repeatedly. Each page pairs the organism's form with its scientific name, allowing comparisons across plates. [V&A on cameraless photography](https://www.vam.ac.uk/articles/cameraless-photography) · [NYPL collection notes](https://old-digitalcollections.nypl.org/collections/photographs-of-british-algae-cyanotype-impressions)
 
-## 怎样读《Dictyota dichotoma》
+## Reading *Dictyota dichotoma*
 
-《Dictyota dichotoma》收在《Photographs of British Algae》第一卷。英国皇家学会保存的这张图版编号为 RS-12698，深蓝纸面上留着浅色的藻体轮廓，标本下方有手写学名。[皇家学会图版记录](https://prints.royalsociety.org/products/dictyota-dichotoma-rs-12698)
+*Dictyota dichotoma* appears in the first volume. The Royal Society's plate RS-12698 shows the pale outline against deep blue, with the scientific name handwritten beneath the specimen. [Royal Society plate record](https://prints.royalsociety.org/products/dictyota-dichotoma-rs-12698)
 
-顺着藻体下方较宽的亮部向上看，越接近梢端，蓝色背景越能穿进两条分枝之间。几束枝条交叠处几乎合成一片白色，边缘零散的细丝仍各自可辨。这个画面适合观察分叉的次数、走向和间隙；若要知道藻体原有的颜色或前后遮挡次序，还需要其他记录。借用这种方法做视觉研究时，可以先把同一标本摊平、折叠成两种摆法，比较哪一种保存了更多可辨认的末梢。
+Follow the broad light area at the base toward the tips. Blue penetrates farther between successive branches. Several overlapping branches nearly merge into white, yet fine filaments at the margins remain distinguishable. The print reveals the number, direction and spacing of forks. Recovering the original color or the order of overlapping branches requires other records. As a visual exercise, print the same specimen spread flat and folded, then compare how many tips remain identifiable.

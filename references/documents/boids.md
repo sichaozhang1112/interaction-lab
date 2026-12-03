@@ -1,30 +1,30 @@
-# Boids 算法
+# The Boids algorithm
 
-一群鸟转弯时，可以为每只鸟画一条路径，也可以只规定一只鸟遇到邻居时怎样调整航向。Craig Reynolds 在 1986 年做出的 Boids 选择了后者，1987 年在 SIGGRAPH 发表。每个模拟个体带有自己的位置和速度，根据附近个体决定下一步。邻居集合一路变化，局部转向便能在群体中传开。[Reynolds 的原论文及动画](https://www.red3d.com/cwr/papers/1987/boids.html)
+A flock's turn could be animated by drawing a path for each bird or by specifying how each bird steers when it encounters neighbors. Craig Reynolds chose local steering for Boids in 1986 and published it at SIGGRAPH in 1987. Each simulated individual carries its own position and velocity. Its next move depends on nearby individuals. As neighborhoods change, a local turn propagates through the flock. [Reynolds's paper and animation](https://www.red3d.com/cwr/papers/1987/boids.html)
 
-## 一只个体怎么选方向
+## How one individual chooses a direction
 
-| 行为 | 使用的信息 | 转向效果 |
+| Behavior | Information used | Steering effect |
 | --- | --- | --- |
-| 分离（separation） | 哪些邻居已靠得太近，它们位于哪一侧 | 向远离拥挤的一侧转，拉开近距离间隔 |
-| 对齐（alignment） | 邻居当前的平均航向 | 调整自身速度方向，让相邻个体逐渐同向 |
-| 聚合（cohesion） | 邻居位置的平均值 | 朝局部群体的中心靠近，维持联系 |
+| Separation | Which neighbors are too close, and on which side | Turn away from crowding to restore short-range spacing |
+| Alignment | Average heading of nearby individuals | Adjust velocity so neighbors gradually travel in a common direction |
+| Cohesion | Average position of neighbors | Approach the local center to stay with the group |
 
-这里的“邻居”可以由感知距离和视野角度限定。每只鸟看到的中心都可能不同。想象一群正在向右飞的鸟，左侧有两只几乎挨在一起，它们先稍稍分开，同时继续参照其余邻居的方向向右走。群体就能既保持共同航向，又给各个个体留出空间。[作者对三种行为的图解](https://www.red3d.com/cwr/boids/)
+Perception distance and field of view can define a neighborhood. Each bird may see a different center. Imagine a flock flying right with two birds almost touching on its left. They separate a little while continuing to follow the other birds to the right. A common heading leaves room for individual spacing. [The author's diagrams of the three behaviors](https://www.red3d.com/cwr/boids/)
 
-## 一种二维实现
+## A two-dimensional implementation
 
-用三角形的尖端表示朝向。每个时间步先冻结所有位置和速度，再为每个个体查找邻居。把三种行为换算为转向加速度，按权重合成 $\mathbf a$，并限制其长度。更新速度和位置时可用
+Use the tip of a triangle to show heading. At each time step, freeze all positions and velocities before finding neighbors. Convert the three behaviors into steering accelerations, combine them with weights to obtain $\mathbf a$, and limit its magnitude. One possible velocity and position update is
 
 $$
-\mathbf v' = \operatorname{限速}(\mathbf v+\mathbf a\,\Delta t),
+\mathbf v' = \operatorname{limitSpeed}(\mathbf v+\mathbf a\,\Delta t),
 \qquad \mathbf p' = \mathbf p+\mathbf v'\,\Delta t.
 $$
 
-取不到邻居时，让个体沿原航向继续。整群算完后一起写回新状态，这样第一只和最后一只看到的是同一时刻的邻居。若画面左右或上下首尾相接，应跨边界按最短位移计算方向，否则刚越过边缘的近邻会被误判成在画布另一端。加权求和是便于调试的实现选择，原论文还讨论了行为冲突时如何优先分配转向能力。[Reynolds 1987，行为组合与优先级](https://www.cs.toronto.edu/~dt/siggraph97-course/cwr87/)
+An individual without neighbors continues along its current heading. Write back the entire flock together so the first and last birds see neighbors from the same instant. For a wrapping canvas, use the shortest displacement across each boundary or a neighbor that just crossed the edge will appear a canvas-width away. Weighted summation is convenient for debugging. The original paper also discusses allocating steering capacity by priority when behaviors conflict. [Reynolds on combining behaviors and priorities, 1987](https://www.cs.toronto.edu/~dt/siggraph97-course/cwr87/)
 
-## 对照观察
+## Comparing runs
 
-固定随机种子和初始速度，保留一份三种规则都开启的动画，再分别将一项权重调成零。关闭分离时观察最近邻间距，关闭对齐时观察相邻尖端之间的夹角，关闭聚合时观察小群分开后能否重新靠拢。这些比较比单看一张漂亮的群飞截图更容易辨认每条规则的作用。
+Fix the seed and initial velocities. Save one run with all three rules, then set each weight to zero in turn. Without separation, examine nearest-neighbor distances. Without alignment, compare the angles between adjacent triangle tips. Without cohesion, watch whether small groups reunite after separating. The comparison reveals each rule's contribution more clearly than a single attractive flock image.
 
-如果主体换成蝴蝶，Boids 可以决定胸部向哪里移动。扇翅、停驻和起飞各自需要独立的动作规则。要用它解释某个物种的行为，还要拿实测轨迹检验感知范围和转向假设。
+For butterflies, Boids can determine where the thorax moves. Wingbeats, perching and takeoff need their own motion rules. Using the simulation to explain a species would also require testing its perception and steering assumptions against measured trajectories.

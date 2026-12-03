@@ -1,22 +1,22 @@
-# 康威生命游戏（Conway’s Game of Life）
+# Conway's Game of Life
 
-在方格纸上摆五枚棋子，只按周围相邻棋子的数量增减棋子。四轮后，同一个形状可以在斜下方再次出现。康威生命游戏是一种二维元胞自动机，由数学家 John Horton Conway 设计，Martin Gardner 在 1970 年 10 月的《科学美国人》专栏中把它介绍给读者。给定初始棋局，就能确定此后的每一代。[Gardner 的原刊文章](https://www.scientificamerican.com/article/mathematical-games-1970-10/)
+Place five counters on graph paper and update them using only the number of adjacent counters. Four rounds later the same shape can reappear diagonally displaced. John Horton Conway designed this two-dimensional cellular automaton. Martin Gardner introduced it in his October 1970 *Scientific American* column. The initial configuration determines every later generation. [Gardner's original column](https://www.scientificamerican.com/article/mathematical-games-1970-10/)
 
-## 每一格如何更新
+## Updating one cell
 
-棋盘可以向四面无限延伸，每格只有“活”和“死”两种状态。数一格正上、下、左、右及四个对角位置的活格，共八个邻居，本格不计入。规则记作 **B3/S23**。B 指出生（birth），S 指存活（survival）。[原文全文及规则](https://www.ibiblio.org/lifepatterns/october1970.html)
+The board can extend infinitely in all directions. Each cell is alive or dead. Count the eight cells above, below, beside and diagonally adjacent to it, excluding the cell itself. The rule is **B3/S23**, where B means birth and S means survival. [Full article and rules](https://www.ibiblio.org/lifepatterns/october1970.html)
 
-| 本代状态 | 周围活格数 | 下一代状态 |
+| Current state | Live neighbors | Next state |
 | --- | --- | --- |
-| 死 | 恰好 3 个 | 活 |
-| 活 | 2 或 3 个 | 活 |
-| 其余情况 | | 死 |
+| Dead | Exactly 3 | Alive |
+| Alive | 2 or 3 | Alive |
+| All other cases | | Dead |
 
-所有格子同步演化。手算时先在第二张方格纸上画好下一代，再把第一张收起。若改完一个格子就立刻让相邻格子读取这个新值，扫描方向会影响结果。
+All cells update simultaneously. By hand, draw the next generation on a second sheet before setting the first aside. If neighbors read a newly updated value immediately, the scanning direction changes the outcome.
 
-## 五枚棋子怎样向右下滑行
+## Five counters gliding down and right
 
-以下是一个滑翔机（glider）的五代棋局。每组都是同一块 5 × 5 观察窗口，窗口外起初全为空，`#` 为活格，`.` 为死格。纵向读一组能看到形状，横向读能追踪同一格随时间的变化。
+The diagrams show five generations of a glider in the same 5 × 5 window. All cells outside it start dead. `#` marks a live cell and `.` a dead one. Read down one diagram to see the shape and across the sequence to follow one location over time.
 
 ```text
 t=0    t=1    t=2    t=3    t=4
@@ -27,10 +27,10 @@ t=0    t=1    t=2    t=3    t=4
 .....  .....  .....  .....  .....
 ```
 
-从左上角按第 1 行、第 1 列起算。初始时，第 2 行第 1 列紧邻上方斜角的一枚棋子及下方的两枚棋子，因此下一代出生。第 1 行第 2 列原有一枚棋子，却只有一个活邻居，因此下一代消失。按同样办法再数三轮，第 4 代的形状与初始相同，整体向右、向下各偏移一格。棋盘上每一格的位置始终固定，沿对角线传播的是由五格组成的结构。这个区分也是观察[涌现](emergence.md)的一种方法。
+Number rows and columns from one at the upper left. At first, row 2 column 1 touches one live cell diagonally above and two below, so it is born. Row 1 column 2 starts alive with only one live neighbor, so it dies. Three more updates give the initial shape shifted one cell right and one down at generation four. The board's locations stay fixed while the five-cell pattern travels. This distinction is one way to observe emergence. [Emergence](emergence.md)
 
-## 比较三种轨迹
+## Comparing three trajectories
 
-在相同棋盘上分别放入 2 × 2 实心方块、三个连续的横排活格和图中的滑翔机。方块会保持原状，横排每代在横竖之间切换，滑翔机每四代平移一次。给曾经亮过的格子留下浅色残影，即可从痕迹区分静止、振荡和移动；计算邻居时只读取本代活格。[Gardner 文中的稳定图形、振荡子与滑翔机](https://www.ibiblio.org/lifepatterns/october1970.html)
+On equivalent boards place a filled 2 × 2 block, three adjacent live cells in a row, and the glider. The block persists, the row alternates between horizontal and vertical, and the glider translates every four generations. Leave a faint trace of previously lit cells to distinguish stillness, oscillation and motion. Count neighbors only in the current generation. [Gardner on still lifes, oscillators and gliders](https://www.ibiblio.org/lifepatterns/october1970.html)
 
-在有限屏幕上，边界也是实验条件。若边缘以外固定为空，滑翔机到达边缘时会被截断；若左右、上下各自首尾相接，它会从另一侧回来。“生”“死”在这里分别表示格子的两个状态。要研究真实种群，还需另外描述资源、生长和竞争等过程。
+Boundaries are experimental conditions on a finite screen. A permanently dead exterior truncates a glider at the edge. Wrapping both pairs of edges brings it back on the opposite side. Life and death here denote the two cell states. Studying real populations also requires accounts of resources, growth and competition.
