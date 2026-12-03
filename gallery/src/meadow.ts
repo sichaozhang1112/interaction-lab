@@ -9,7 +9,7 @@ import {
   stepFlock,
   wingAngle,
 } from "./butterfly-motion";
-import { addMeadowLandscape } from "./meadow-landscape";
+import { addMeadowLandscape, meadowFlightZ } from "./meadow-landscape";
 import { createModelMaterial, createPrintStage } from "./print-stage";
 
 const camera = new THREE.PerspectiveCamera(43, 16 / 9, 0.1, 260);
@@ -17,10 +17,11 @@ camera.position.set(0, 2.7, 18);
 camera.lookAt(0, 3.6, -3);
 const stage = createPrintStage(camera, {
   pixelRatioLimit: 1.5,
-  pigmentStrength: 0.52,
+  pigmentStrength: 0.76,
 });
 stage.renderer.toneMappingExposure = 0.85;
-const restingPoints = addMeadowLandscape(stage.scene);
+const meadow = addMeadowLandscape(stage.scene);
+const { restingPoints } = meadow;
 
 function sceneFlock() {
   const agents = createFlock(18, restingPoints);
@@ -28,9 +29,9 @@ function sceneFlock() {
     agent.flightHeight = 2 + ((i * 1.7) % 6.5);
     if (i % 4 === 0) return;
     agent.position = [
-      -8 + ((i * 4.7) % 16),
-      2 + ((i * 1.1) % 7),
-      ((i % 4) - 1.5) * 1.2,
+      -13 + ((i * 7.3) % 26),
+      2.4 + ((i * 1.4) % 7.8),
+      meadowFlightZ + ((i % 5) - 2) * 2.1,
     ];
     beginBehavior(agent, "flying");
     agent.age = (i % 5) * 0.7;
@@ -98,9 +99,11 @@ stage.start(
   (dt) => {
     if (reduced.matches) return false;
     accumulator += dt;
+    if (accumulator < 1 / 60) return false;
     while (accumulator >= 1 / 60) {
-      stepFlock(flock, restingPoints, 1 / 60);
       time += 1 / 60;
+      meadow.update(time);
+      stepFlock(flock, restingPoints, 1 / 60);
       accumulator -= 1 / 60;
     }
     updateGeometry();

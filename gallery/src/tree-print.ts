@@ -43,6 +43,24 @@ const paperTexture = `
   }
 `;
 
+const layeredPigment = `
+  uniform sampler2D behindMask, behindPigment;
+  struct InkLayers { vec3 color; float opacity; float transmittedLight; };
+  InkLayers pigmentThroughShell(vec2 uv, vec4 surface) {
+    vec4 front = texture2D(pigmentMap, uv);
+    vec4 next = texture2D(behindPigment, uv);
+    vec4 nextSurface = texture2D(behindMask, uv);
+    float first = surface.g * surface.b * front.a;
+    float through = (1.0-first) * nextSurface.g * next.a;
+    float second = through * nextSurface.b;
+    float ink = first + second;
+    // The rear silhouette and its lit edge remain visible through a thin front face.
+    float contrast = dot(next.rgb - front.rgb, vec3(0.2126,0.7152,0.0722));
+    return InkLayers((front.rgb * first + next.rgb * second) / max(ink,0.0001),
+      ink, through * (0.24 * contrast + 0.10 * nextSurface.r));
+  }
+`;
+
 export class TreePrint {
   private readonly paperMap: THREE.Texture;
   readonly composer: EffectComposer;
@@ -108,6 +126,8 @@ export class TreePrint {
         resolution: { value: new THREE.Vector2(1, 1) },
         surfaceMask: { value: null },
         pigmentMap: { value: null },
+        behindMask: { value: null },
+        behindPigment: { value: null },
         usePigmentValues: { value: false },
       },
       vertexShader,
@@ -115,6 +135,7 @@ export class TreePrint {
         uniform sampler2D tDiffuse;
         uniform vec2 resolution;
         uniform sampler2D surfaceMask, pigmentMap;
+        ${layeredPigment}
         uniform bool usePigmentValues;
         varying vec2 vUv;
         ${palette}
@@ -126,13 +147,14 @@ export class TreePrint {
           vec3 source = texture2D(tDiffuse, sampleUv).rgb;
           float light = dot(source, vec3(0.2126, 0.7152, 0.0722));
           if (usePigmentValues) {
-            vec4 inkColor = texture2D(pigmentMap, sampleUv);
-            float coverage = texture2D(surfaceMask, sampleUv).g * inkColor.a;
-            float value = dot(inkColor.rgb, vec3(0.2126,0.7152,0.0722));
+            vec4 surface = texture2D(surfaceMask, sampleUv);
+            InkLayers dye = pigmentThroughShell(sampleUv, surface);
+            float coverage = surface.g * texture2D(pigmentMap, sampleUv).a;
+            float value = dot(dye.color, vec3(0.2126,0.7152,0.0722));
             // The pigment sets the diffuse value; the library shell supplies relief and highlights.
-            float diffuse = 0.018 + 0.62 * pow(value, 2.8);
+            float diffuse = (0.018 + 0.62 * pow(value, 2.8)) * dye.opacity;
             float reflected = light * (0.14 + 0.78 * value);
-            light = mix(light, diffuse + (1.0 - diffuse) * reflected * 0.72, coverage);
+            light = mix(light, diffuse + (1.0 - diffuse) * reflected * 0.72 + dye.transmittedLight, coverage);
           }
           float exposure = smoothstep(0.13, 0.82, light);
           float tooth = noise(pixel / 1.6);
@@ -158,6 +180,8 @@ export class TreePrint {
         surfaceFollow: { value: 0 },
         pigmentStrength: { value: 0 },
         pigmentMap: { value: null },
+        behindMask: { value: null },
+        behindPigment: { value: null },
       },
       vertexShader,
       fragmentShader: `
@@ -174,6 +198,7 @@ export class TreePrint {
         uniform float surfaceFollow;
         uniform float pigmentStrength;
         uniform sampler2D pigmentMap;
+        ${layeredPigment}
         varying vec2 vUv;
         ${palette}
         ${paperTexture}
@@ -231,11 +256,11 @@ export class TreePrint {
             result = mix(source, result, mix(1.0, coverageByShape, shape.g));
             if (pigmentStrength > 0.0) {
               // Tint the developed ink at its existing luminance, keeping paper and highlights.
-              vec4 dye = texture2D(pigmentMap, vUv);
-              vec3 chroma = dye.rgb - dot(dye.rgb, vec3(0.2126,0.7152,0.0722));
+              InkLayers dye = pigmentThroughShell(vUv, surface);
+              vec3 chroma = dye.color - dot(dye.color, vec3(0.2126,0.7152,0.0722));
               float saturation = max(max(chroma.r,chroma.g),chroma.b) - min(min(chroma.r,chroma.g),chroma.b);
               float luminance = dot(result, vec3(0.2126,0.7152,0.0722));
-              float wash = pigmentStrength * shape.g * dye.a * smoothstep(0.035,0.24,saturation);
+              float wash = pigmentStrength * dye.opacity * smoothstep(0.035,0.24,saturation);
               wash *= smoothstep(0.07,0.30,luminance) * (1.0-smoothstep(0.68,1.0,luminance));
               result += wash * (chroma * 1.20 - (result - luminance) * 0.72);
             }
@@ -244,7 +269,12 @@ export class TreePrint {
         }
       `,
     });
-    for (const key of ["surfaceMask", "pigmentMap"]) {
+    for (const key of [
+      "surfaceMask",
+      "pigmentMap",
+      "behindMask",
+      "behindPigment",
+    ]) {
       this.cyanotype.uniforms[key] = this.halftone.uniforms[key];
     }
     for (const pass of [this.cyanotype, this.halftone, this.projectionOutput]) {

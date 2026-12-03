@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { TreePrint } from "./tree-print";
 import { vaporVertex } from "./cloud-field";
+import { windVertex } from "./meadow-wind";
 
 type ModelMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
 export interface PrintSurface {
@@ -9,13 +10,42 @@ export interface PrintSurface {
   surfaceGeometry?: THREE.BufferGeometry;
 }
 
+const plateDepth = `
+  uniform vec2 printSize, printClip;
+  float plateDistance(float depth) {
+    return printClip.x * printClip.y / (printClip.y - depth * (printClip.y - printClip.x));
+  }
+`;
+
+// The pigment plates and the visible shells use the same face and edge coverage.
+const opticalFilm = `
+  uniform float shellSurface, shellEdge;
+  float shellStructure(vec3 n, float facing) {
+    float thickness = smoothstep(0.04, 0.32, 1.0 - max(max(abs(n.x),abs(n.y)),abs(n.z)));
+    return max(pow(1.0-facing, 2.1), thickness * 0.32);
+  }
+  float shellOpacity(vec3 point, float structure) {
+    float film = shellSurface * (0.88 + 0.12 * sin(point.x * 12.0 + sin(point.y * 9.0)));
+    return clamp(film + structure * shellEdge, 0.0, 1.0);
+  }
+`;
+
 function shellMaterials(
   front: THREE.MeshPhysicalMaterial,
-  hasJoins: boolean,
-  cloud: boolean,
+  geometry: THREE.BufferGeometry,
   innerScale: number,
   depthUniforms: Record<string, THREE.IUniform> | null,
 ) {
+  const hasJoins = geometry.hasAttribute("joinVisibility");
+  const cloud = geometry.userData.cloudBank === true;
+  const wind = geometry.userData.windTime as THREE.IUniform<number> | undefined;
+  const petals = geometry.hasAttribute("petalTint");
+  const wings = !!depthUniforms && geometry.hasAttribute("wingSide");
+  const plantInputs =
+    (wind ? windVertex : "") + (petals ? "attribute float petalTint;\n" : "");
+  const instanceInk = petals
+    ? "mix(vec3(1.0), instanceColor.rgb, petalTint)"
+    : "instanceColor.rgb";
   const joinVertex = hasJoins
     ? "attribute float joinVisibility; varying float shellJoin;\n"
     : "";
@@ -40,30 +70,61 @@ function shellMaterials(
       Object.assign(shader.uniforms, uniforms, {
         shellBack: { value: rear ? 1 : 0 },
       });
+      if (wind) {
+        shader.uniforms.meadowTime = wind;
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <beginnormal_vertex>",
+          `
+          #include <beginnormal_vertex>
+          vec2 bend = stemBend();
+          objectNormal = bendNormal(objectNormal, position.y, bend);
+        `,
+        );
+      }
+      if (petals) {
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <color_vertex>",
+          `
+          #include <color_vertex>
+          #ifdef USE_INSTANCING_COLOR
+            vColor.rgb = color.rgb * ${instanceInk};
+          #endif
+        `,
+        );
+      }
       if (depthUniforms) {
         Object.assign(shader.uniforms, depthUniforms);
         shader.fragmentShader =
-          "uniform sampler2D surfaceDepth; uniform vec2 printSize, printClip;\n" +
+          "uniform sampler2D surfaceDepth, behindDepth;\n" +
+          plateDepth +
           shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <clipping_planes_fragment>",
           `
           #include <clipping_planes_fragment>
-          float nearestZ = texture2D(surfaceDepth, gl_FragCoord.xy / printSize).r;
-          float nearest = printClip.x * printClip.y / (printClip.y - nearestZ * (printClip.y - printClip.x));
-          // Hidden plants must not expose the same area of paper through dozens of shells.
-          if (vViewPosition.z > nearest + max(0.12, nearest * 0.018)) discard;
+          vec2 plateUv = gl_FragCoord.xy / printSize;
+          float nearest = plateDistance(texture2D(surfaceDepth, plateUv).r);
+          float behind = plateDistance(texture2D(behindDepth, plateUv).r);
+          // Develop the next surface through the first. Fade deeper layers so dense beds retain detail.
+          float gap = vViewPosition.z - nearest;
+          float layerTransmission = mix(1.0, 0.70, smoothstep(0.08, max(0.35, nearest * 0.025), gap));
+          layerTransmission *= 1.0 - smoothstep(behind + 0.25, behind + max(1.0, behind * 0.045), vViewPosition.z);
+          if (layerTransmission < 0.005) discard;
         `,
         );
       }
       shader.vertexShader =
+        plantInputs +
         joinVertex +
         volumeVertex +
         "varying vec3 shellLocalNormal; varying vec3 shellLocalPosition;\n" +
         shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nshellLocalNormal = normal; shellLocalPosition = position;" +
+        "#include <begin_vertex>\n" +
+          (wind
+            ? "transformed = bendPosition(transformed, bend); shellLocalNormal = objectNormal; shellLocalPosition = transformed;"
+            : "shellLocalNormal = normal; shellLocalPosition = position;") +
           joinAssign +
           volumeAssign +
           (rear
@@ -75,7 +136,8 @@ function shellMaterials(
       shader.fragmentShader =
         joinFragment +
         (cloud ? "varying vec2 vapor;\n" : "") +
-        `varying vec3 shellLocalNormal; varying vec3 shellLocalPosition;\nuniform float shellSurface, shellEdge, shellHighlight, shellOverlap, shellBack;\n` +
+        opticalFilm +
+        `varying vec3 shellLocalNormal; varying vec3 shellLocalPosition;\nuniform float shellHighlight, shellOverlap, shellBack;\n` +
         shader.fragmentShader;
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
@@ -83,23 +145,22 @@ function shellMaterials(
         ${joinClip}
         float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
         float rim = pow(1.0 - facing, 2.1);
-        float thicknessEdge = smoothstep(0.04, 0.32, 1.0 - max(max(abs(shellLocalNormal.x), abs(shellLocalNormal.y)), abs(shellLocalNormal.z)));
-        float structure = max(rim, thicknessEdge * 0.32);
-        float film = shellSurface * (0.88 + 0.12 * sin(shellLocalPosition.x * 12.0 + sin(shellLocalPosition.y * 9.0)));
+        float structure = shellStructure(shellLocalNormal, facing);
         float highlightLevel = smoothstep(0.55, 1.7, max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b));
-        float coat = clamp(film + structure * shellEdge, 0.0, 1.0);
+        float coat = shellOpacity(shellLocalPosition, structure);
         coat *= 1.0 - shellHighlight * highlightLevel * (1.0 - rim) * 0.65;
         outgoingLight += vec3(structure * shellEdge * 0.6);
         if (shellBack > 0.5) coat *= shellOverlap * 0.8;
         ${cloud ? "coat *= vapor.x; outgoingLight = 0.05 * outgoingLight + vec3(0.13 + 0.57 * vapor.y);" : ""}
         #include <opaque_fragment>
         gl_FragColor.a *= coat;
+        ${depthUniforms ? "gl_FragColor.a *= layerTransmission;" : ""}
         ${hasJoins ? "gl_FragColor.a *= smoothstep(0.0, 1.0, shellJoin);" : ""}
       `,
       );
     };
     material.customProgramCacheKey = () =>
-      `thin-shell-${rear}-${hasJoins}-${cloud}-${rear ? innerScale : 1}-${!!depthUniforms}`;
+      `thin-shell-${rear}-${hasJoins}-${cloud}-${!!wind}-${petals}-${rear ? innerScale : 1}-${!!depthUniforms}`;
     material.needsUpdate = true;
   }
   const rear = front.clone();
@@ -111,17 +172,29 @@ function shellMaterials(
   const mask = new THREE.ShaderMaterial({
     vertexColors: !!depthUniforms,
     depthWrite: !cloud,
+    uniforms: {
+      ...uniforms,
+      ...depthUniforms,
+      ...(wind ? { meadowTime: wind } : {}),
+    },
     vertexShader:
+      (cloud && depthUniforms ? "uniform bool peel;\n" : "") +
+      (wings ? "attribute float wingSide; varying float matteWing;\n" : "") +
+      plantInputs +
       joinVertex +
       volumeVertex +
       `
-      varying vec3 n, v, localNormal, pigment;
+      varying vec3 n, v, localNormal, localPosition, pigment;
       void main() {
+        ${cloud && depthUniforms ? "if (peel) { gl_Position=vec4(2.0,2.0,2.0,1.0); return; }" : ""}
         ${joinAssign} ${volumeAssign}
-        localNormal = normal;
-        ${depthUniforms ? "pigment = color.rgb;\n#ifdef USE_INSTANCING_COLOR\n pigment *= instanceColor;\n#endif" : ""}
+        ${wings ? "matteWing = abs(wingSide);" : ""}
+        ${depthUniforms ? `pigment = color.rgb;\n#ifdef USE_INSTANCING_COLOR\n pigment *= ${instanceInk};\n#endif` : ""}
         vec4 local = vec4(position, 1.0);
         vec3 objectNormal = normal;
+        ${wind ? "vec2 bend = stemBend(); local.xyz = bendPosition(position, bend); objectNormal = bendNormal(normal, position.y, bend);" : ""}
+        localNormal = objectNormal;
+        localPosition = local.xyz;
         #ifdef USE_INSTANCING
           local = instanceMatrix * local;
           mat3 basis = mat3(instanceMatrix);
@@ -134,19 +207,38 @@ function shellMaterials(
       }`,
     fragmentShader:
       joinFragment +
+      opticalFilm +
       (cloud ? "varying vec2 vapor;\n" : "") +
-      (depthUniforms ? "layout(location=1) out vec4 pigmentOutput;\n" : "") +
+      (wings ? "varying float matteWing;\n" : "") +
+      (depthUniforms
+        ? `layout(location=1) out vec4 pigmentOutput;
+        uniform bool peel;
+        uniform sampler2D peelFront;
+        ${plateDepth}
       `
-      varying vec3 n, v, localNormal, pigment;
+        : "") +
+      `
+      varying vec3 n, v, localNormal, localPosition, pigment;
       void main() {
         ${joinClip}
         float facing = abs(dot(normalize(n),normalize(v)));
+        ${
+          depthUniforms
+            ? `if (peel) {
+          float d = texture2D(peelFront, gl_FragCoord.xy / printSize).r;
+          float first = plateDistance(d);
+          if (v.z <= first + max(0.012, first * 0.0008)) discard;
+        }`
+            : ""
+        }
         float rim = pow(1.0-facing, 1.5);
         vec3 a = abs(normalize(localNormal));
         float rounded = smoothstep(0.005,0.18,1.0-max(max(a.x,a.y),a.z));
         float coverage = ${cloud ? "vapor.x" : "1.0"};
         if (coverage < 0.01) discard;
-        gl_FragColor = vec4(max(rim,rounded*.75), coverage, 0.0, 1.0);
+        float film = shellOpacity(localPosition, shellStructure(localNormal,facing));
+        ${wings ? "film = mix(film, 1.0, matteWing);" : ""}
+        gl_FragColor = vec4(max(rim,rounded*.75), coverage, film, 1.0);
         ${depthUniforms ? `pigmentOutput = sRGBTransferOETF(vec4(pigment, ${cloud ? "0.0" : "1.0"}));` : ""}
       }`,
   });
@@ -177,15 +269,21 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
   const bufferSize = new THREE.Vector2();
   const clip = new THREE.Vector2();
   target.depthTexture = colored ? new THREE.DepthTexture(1, 1) : null;
-  const depthUniforms = colored
+  const behind = colored ? target.clone() : null;
+  const depthUniforms = behind
     ? {
         surfaceDepth: { value: target.depthTexture },
+        behindDepth: { value: behind.depthTexture },
+        peel: { value: false },
+        peelFront: { value: null as THREE.DepthTexture | null },
         printSize: { value: bufferSize },
         printClip: { value: clip },
       }
     : null;
-  if (colored) {
+  if (behind) {
     print.halftone.uniforms.pigmentMap.value = target.textures[1];
+    print.halftone.uniforms.behindMask.value = behind.texture;
+    print.halftone.uniforms.behindPigment.value = behind.textures[1];
     print.cyanotype.uniforms.usePigmentValues.value = true;
   }
   const maskScene = new THREE.Scene();
@@ -199,14 +297,22 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
         : 1;
       const joined = mesh.geometry.hasAttribute("joinVisibility");
       const cloud = mesh.geometry.userData.cloudBank === true;
-      const key = [mesh.material.uuid, joined, cloud, innerScale].join("/");
+      const key = [
+        mesh.material.uuid,
+        joined,
+        cloud,
+        !!mesh.geometry.userData.windTime,
+        mesh.geometry.hasAttribute("petalTint"),
+        mesh.geometry.hasAttribute("wingSide"),
+        innerScale,
+      ].join("/");
       let pair = materials.get(key);
       if (!pair) {
         const front = patched.has(mesh.material)
           ? mesh.material.clone()
           : mesh.material;
         patched.add(mesh.material);
-        pair = shellMaterials(front, joined, cloud, innerScale, depthUniforms);
+        pair = shellMaterials(front, mesh.geometry, innerScale, depthUniforms);
         materials.set(key, pair);
       }
       mesh.material = pair.front;
@@ -255,11 +361,21 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
     if (!colored && !print.halftone.enabled) return;
     clip.set(camera.near, camera.far);
     const size = renderer.getDrawingBufferSize(bufferSize);
-    if (target.width !== size.x || target.height !== size.y)
+    if (target.width !== size.x || target.height !== size.y) {
       target.setSize(size.x, size.y);
+      behind?.setSize(size.x, size.y);
+    }
     const previous = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     renderer.render(maskScene, camera);
+    if (behind && depthUniforms) {
+      depthUniforms.peel.value = true;
+      depthUniforms.peelFront.value = target.depthTexture;
+      renderer.setRenderTarget(behind);
+      renderer.render(maskScene, camera);
+      depthUniforms.peel.value = false;
+      depthUniforms.peelFront.value = null;
+    }
     renderer.setRenderTarget(previous);
   };
 }

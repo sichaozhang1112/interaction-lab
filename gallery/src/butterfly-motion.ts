@@ -86,6 +86,16 @@ export function stepFlock(
 ): void {
   if (!(dt > 0 && dt <= 1 / 30))
     throw new Error("Use a fixed step of at most 1/30 s.");
+  if (!flowers.length)
+    throw new Error("A flock needs at least one landing site.");
+  let fieldX = 0,
+    fieldZ = 0;
+  for (const [x, , z] of flowers) {
+    fieldX += x;
+    fieldZ += z;
+  }
+  fieldX /= flowers.length;
+  fieldZ /= flowers.length;
   const snapshot = agents.map((a) => ({
     p: [...a.position],
     v: [...a.velocity],
@@ -94,6 +104,10 @@ export function stepFlock(
   agents.forEach((agent, index) => {
     agent.age += dt;
     if (agent.state === "waiting") {
+      const flower = flowers[agent.target];
+      agent.position[0] = flower[0];
+      agent.position[1] = flower[1];
+      agent.position[2] = flower[2];
       if (agent.age >= agent.duration) beginBehavior(agent, "taking-off");
       return;
     }
@@ -133,7 +147,7 @@ export function stepFlock(
       const attraction =
         k === 1
           ? (agent.flightHeight ?? 3.5) - agent.position[k]
-          : -agent.position[k] * 0.075;
+          : ((k === 0 ? fieldX : fieldZ) - agent.position[k]) * 0.075;
       const turn = neighbours
         ? settings.alignment *
             (alignment[k] / neighbours - agent.velocity[k]) *

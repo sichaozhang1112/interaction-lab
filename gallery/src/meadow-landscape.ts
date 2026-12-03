@@ -4,11 +4,17 @@ import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 import type { Vec3 } from "./butterfly-motion";
 import { createModelMaterial } from "./print-stage";
 import { PrintedSky } from "./printed-sky";
+import { crosswind, meadowBreeze, windblown } from "./meadow-wind";
 
 const turn = Math.PI * 2;
 const noise = new ImprovedNoise();
 const farmX = -17,
   farmZ = -48;
+export const meadowFlightZ = -18;
+const petalPalettes = [
+  [0xf4efdf, 0xf6cf59, 0xef9762],
+  [0xe6a1b8, 0xd95565, 0xa989de, 0xa64287],
+];
 
 function groundHeight(x: number, z: number): number {
   const radius = Math.hypot(x, z);
@@ -127,6 +133,7 @@ function wildflower(daisy: boolean) {
   }
 
   const count = daisy ? 13 : 8;
+  const petalStart = parts.length;
   for (let i = 0; i < count; i++) {
     // Cup a closed petal around the disk, as in the historical botanical study.
     const petal = new THREE.SphereGeometry(1, 8, 4);
@@ -146,13 +153,18 @@ function wildflower(daisy: boolean) {
     parts.push(
       tint(
         petal.rotateX(tilt).translate(head.x, head.y, head.z),
-        daisy ? 0xf4efdf : 0xd77997,
+        0xffffff,
         0.96 + 0.06 * Math.sin(i * 4),
       ),
     );
   }
   const disk = oval(0, 0.022, 0, 0.083, 0.054, 0.083, 0xdda52e);
   parts.push(disk.rotateX(tilt).translate(head.x, head.y, head.z));
+  parts.forEach((part, i) => {
+    const mask = new Float32Array(part.getAttribute("position").count);
+    if (i >= petalStart && i < petalStart + count) mask.fill(1);
+    part.setAttribute("petalTint", new THREE.BufferAttribute(mask, 1));
+  });
   const perch = new THREE.Vector3(0, 0.076, 0)
     .applyAxisAngle(new THREE.Vector3(1, 0, 0), tilt)
     .add(head);
@@ -275,34 +287,40 @@ function placement(
     .setPosition(x, y, z);
 }
 
-export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
+export function addMeadowLandscape(scene: THREE.Scene) {
   let seed = 35917;
   const random = (min: number, max: number) => {
     seed = (seed * 16807) % 2147483647;
     return min + (max - min) * (seed / 2147483647);
   };
   const material = createModelMaterial();
+  const windTime = { value: 0 };
   function plant(
     name: string,
     geometry: THREE.BufferGeometry,
     matrices: THREE.Matrix4[],
+    inks?: number[],
   ) {
     const group = new THREE.Group();
     group.name = name;
     // A ground-level camera sees only a slice of the meadow. Cull entire patches together.
-    const patches = new Map<string, THREE.Matrix4[]>();
-    for (const matrix of matrices) {
+    const patches = new Map<string, number[]>();
+    matrices.forEach((matrix, i) => {
       const key =
         Math.floor(matrix.elements[12] / 16) +
         "," +
         Math.floor(matrix.elements[14] / 16);
       const patch = patches.get(key);
-      if (patch) patch.push(matrix);
-      else patches.set(key, [matrix]);
-    }
+      if (patch) patch.push(i);
+      else patches.set(key, [i]);
+    });
+    const color = new THREE.Color();
     for (const patch of patches.values()) {
       const batch = new THREE.InstancedMesh(geometry, material, patch.length);
-      patch.forEach((matrix, i) => batch.setMatrixAt(i, matrix));
+      patch.forEach((source, i) => {
+        batch.setMatrixAt(i, matrices[source]);
+        if (inks) batch.setColorAt(i, color.setHex(inks[source]));
+      });
       batch.castShadow = batch.receiveShadow = true;
       group.add(batch);
     }
@@ -343,7 +361,8 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
 
   const flowers = [wildflower(true), wildflower(false)];
   const plantings: THREE.Matrix4[][] = [[], []];
-  const perches: Vec3[] = [];
+  const flowerInks: number[][] = [[], []];
+  const candidates: { rest: Vec3; x: number; z: number; flex: number }[] = [];
   for (let patch = 0; patch < 180; patch++) {
     const angle = random(0, turn);
     const radius = Math.sqrt(random(0, 1)) * (patch < 72 ? 23 : 51);
@@ -351,24 +370,38 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
       const x = Math.sin(angle) * radius + random(-2.6, 2.6);
       const z = Math.cos(angle) * radius + random(-2.6, 2.6);
       const kind = i < 8 ? patch % 2 : 1 - (patch % 2);
-      const matrix = placement(
-        x,
-        groundHeight(x, z) - 0.035,
-        z,
-        random(0, turn),
-        random(0.6, 1.31),
-      );
+      const yaw = random(0, turn),
+        size = random(0.6, 1.31);
+      const matrix = placement(x, groundHeight(x, z) - 0.035, z, yaw, size);
       plantings[kind].push(matrix);
-      if (i === 0 && Math.abs(x) < 12 && Math.abs(z) < 10) {
-        perches.push(
-          flowers[kind].perch.clone().applyMatrix4(matrix).toArray(),
-        );
+      const palette = petalPalettes[kind];
+      const ink =
+        (Math.floor(patch / 2) + (i % 4 === 0 ? i + 1 : 0)) % palette.length;
+      flowerInks[kind].push(palette[ink]);
+      if (i % 3 === 0 && Math.abs(x) < 16 && Math.abs(z - meadowFlightZ) < 8) {
+        const tip = flowers[kind].perch;
+        candidates.push({
+          rest: tip.clone().applyMatrix4(matrix).toArray(),
+          x,
+          z,
+          flex: size * tip.y ** 2,
+        });
       }
     }
   }
   const flowerBeds = [
-    plant("Daisies", flowers[0].geometry, plantings[0]),
-    plant("Cosmos", flowers[1].geometry, plantings[1]),
+    plant(
+      "Daisies",
+      windblown(flowers[0].geometry, windTime),
+      plantings[0],
+      flowerInks[0],
+    ),
+    plant(
+      "Cosmos",
+      windblown(flowers[1].geometry, windTime),
+      plantings[1],
+      flowerInks[1],
+    ),
   ];
 
   const blades = Array.from({ length: 9 }, (_, i) =>
@@ -392,7 +425,7 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
       random(0.65, 1.41),
     );
   });
-  plant("Meadow grasses", mergeParts(blades), tufts);
+  plant("Meadow grasses", windblown(mergeParts(blades), windTime), tufts);
 
   const trees: THREE.Matrix4[][] = [[], []];
   for (let i = 0; i < 410; i++) {
@@ -472,9 +505,23 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
     0,
     2.025,
   );
-  return perches.filter((perch) => {
-    ray.ray.origin.fromArray(perch).y += 2;
+  const anchors = candidates.filter(({ rest }) => {
+    ray.ray.origin.fromArray(rest).y += 2;
     const [hit] = ray.intersectObjects(flowerBeds);
-    return hit && Math.abs(hit.point.y - perch[1]) < 0.015;
+    return hit && Math.abs(hit.point.y - rest[1]) < 0.015;
   });
+  const restingPoints = anchors.map(({ rest }) => [...rest] as Vec3);
+  return {
+    restingPoints,
+    update(seconds: number) {
+      windTime.value = seconds;
+      anchors.forEach(({ rest, x, z, flex }, i) => {
+        const offset = meadowBreeze(x, z, seconds) * flex;
+        restingPoints[i][0] = rest[0] + offset;
+        restingPoints[i][2] = rest[2] + offset * crosswind;
+      });
+      // Advect the modeled banks around the horizon without a visible reset.
+      clouds.rotation.y = -((seconds * 0.0045) % turn);
+    },
+  };
 }
