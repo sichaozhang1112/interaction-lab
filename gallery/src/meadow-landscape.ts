@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 import type { Vec3 } from "./butterfly-motion";
-import { createMeadowCloudMaterial } from "./meadow-clouds";
+import { createModelMaterial } from "./print-stage";
+import { PrintedSky } from "./printed-sky";
 
 const turn = Math.PI * 2;
 const noise = new ImprovedNoise();
@@ -280,20 +281,11 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
     seed = (seed * 16807) % 2147483647;
     return min + (max - min) * (seed / 2147483647);
   };
-  const foliage = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.86,
-  });
-  const petals = new THREE.MeshPhysicalMaterial({
-    vertexColors: true,
-    roughness: 0.58,
-    specularIntensity: 0.38,
-  });
+  const material = createModelMaterial();
   function plant(
     name: string,
     geometry: THREE.BufferGeometry,
     matrices: THREE.Matrix4[],
-    material: THREE.Material = foliage,
   ) {
     const group = new THREE.Group();
     group.name = name;
@@ -335,7 +327,8 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
       0,
       1,
     );
-    pigment.lerpColors(turf, sunlitTurf, patch);
+    // Leave a deeper ink bed underneath the fine stems and leaf edges.
+    pigment.lerpColors(turf, sunlitTurf, patch).multiplyScalar(0.47);
     groundColors.push(pigment.r, pigment.g, pigment.b);
   }
   ground.setAttribute(
@@ -343,7 +336,7 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
     new THREE.Float32BufferAttribute(groundColors, 3),
   );
   ground.computeVertexNormals();
-  const field = new THREE.Mesh(ground, foliage);
+  const field = new THREE.Mesh(ground, material);
   field.name = "Meadow terrain";
   field.receiveShadow = true;
   scene.add(field);
@@ -374,8 +367,8 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
     }
   }
   const flowerBeds = [
-    plant("Daisies", flowers[0].geometry, plantings[0], petals),
-    plant("Cosmos", flowers[1].geometry, plantings[1], petals),
+    plant("Daisies", flowers[0].geometry, plantings[0]),
+    plant("Cosmos", flowers[1].geometry, plantings[1]),
   ];
 
   const blades = Array.from({ length: 9 }, (_, i) =>
@@ -423,7 +416,7 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
   plant("Broadleaf woodland", woodlandTree(false), trees[0]);
   plant("Poplar woodland", woodlandTree(true), trees[1]);
 
-  const house = new THREE.Mesh(farmhouse(), foliage);
+  const house = new THREE.Mesh(farmhouse(), material);
   house.name = "Farmhouse";
   house.position.set(farmX, groundHeight(farmX, farmZ), farmZ);
   house.rotation.y = 0.42;
@@ -431,27 +424,11 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
   house.castShadow = house.receiveShadow = true;
   scene.add(house);
 
-  const sky = new THREE.SphereGeometry(190, 48, 28);
-  const skyColors: number[] = [];
-  const zenith = new THREE.Color(0x5599ce),
-    horizon = new THREE.Color(0xd6e4e8);
-  for (let i = 0; i < sky.getAttribute("position").count; i++) {
-    const altitude = sky.getAttribute("position").getY(i) / 190;
-    pigment.lerpColors(zenith, horizon, Math.exp(-Math.max(0, altitude) * 5));
-    skyColors.push(pigment.r, pigment.g, pigment.b);
-  }
-  sky.setAttribute("color", new THREE.Float32BufferAttribute(skyColors, 3));
-  const dome = new THREE.Mesh(
-    sky,
-    new THREE.MeshBasicMaterial({
-      vertexColors: true,
-      side: THREE.BackSide,
-      fog: false,
-    }),
-  );
-  dome.name = "Sky dome";
-  scene.add(dome);
-  scene.fog = new THREE.FogExp2(0xc7d7d8, 0.008);
+  const sky = new PrintedSky(false);
+  sky.setIllumination(1.5);
+  sky.mesh.name = "Sky dome";
+  scene.add(sky.mesh);
+  scene.fog = new THREE.FogExp2(0x314753, 0.009);
   const banks = [
     placement(-25, 20, -40, 0.83, 4.1, 3.9, 4.2),
     placement(33, 21, -51, -0.81, 6.0, 5.2, 5.0),
@@ -478,11 +455,12 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
   }
   const clouds = new THREE.Group();
   clouds.name = "Cumulus banks";
-  const bounds = new THREE.SphereGeometry(1, 24, 16);
-  const vapor = createMeadowCloudMaterial();
+  const cloudMaterial = createModelMaterial();
+  const volume = tint(new THREE.SphereGeometry(1, 80, 48), 0xf3f4ec);
+  volume.userData.cloudBank = true;
   const bankSize = new THREE.Vector3(4.2, 2.2, 1.85);
   for (const matrix of banks) {
-    const bank = new THREE.Mesh(bounds, vapor);
+    const bank = new THREE.Mesh(volume, cloudMaterial);
     bank.applyMatrix4(matrix.scale(bankSize));
     clouds.add(bank);
   }

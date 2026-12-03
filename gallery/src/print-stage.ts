@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { setupTranslucency } from "./model-translucency";
+import { setupTranslucency, type PrintSurface } from "./model-translucency";
 import { TreePrint } from "./tree-print";
 
 export function createModelMaterial(
@@ -29,10 +29,12 @@ export function createPrintStage(
     toneMapping = THREE.ACESFilmicToneMapping,
     pixelRatioLimit = 2,
     fitPortrait = false,
+    pigmentStrength = 0,
   }: {
     toneMapping?: THREE.ToneMapping;
     pixelRatioLimit?: number;
     fitPortrait?: boolean;
+    pigmentStrength?: number;
   } = {},
 ) {
   const canvas = document.querySelector("canvas")!;
@@ -43,15 +45,19 @@ export function createPrintStage(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x050505);
   // The gallery studies all used the same diffuse room and paper exposure.
-  const room = new RoomEnvironment();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(room, 0.6);
+  function captureRoom() {
+    const room = new RoomEnvironment();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const target = pmrem.fromScene(room, 0.6);
+    room.dispose();
+    pmrem.dispose();
+    return target;
+  }
+  let environment = captureRoom();
   scene.environment = environment.texture;
   scene.environmentIntensity = 1.45 * 1.5;
   scene.environmentRotation.y = THREE.MathUtils.degToRad(42);
   scene.add(new THREE.HemisphereLight(0xe5f4ff, 0x507893, 2.5 * 0.67 * 1.5));
-  room.dispose();
-  pmrem.dispose();
 
   let dirty = true;
   const invalidate = () => {
@@ -64,6 +70,7 @@ export function createPrintStage(
     }),
   );
   const print = new TreePrint(renderer, scene, camera, textures);
+  print.halftone.uniforms.pigmentStrength.value = pigmentStrength;
   const resize = () => {
     const { width, height } = canvas.getBoundingClientRect();
     renderer.setSize(width, height, false);
@@ -82,12 +89,20 @@ export function createPrintStage(
     shrinkInner = true,
     surfaceGeometry = mesh.geometry,
   ) {
-    const renderMask = setupTranslucency(
-      mesh,
-      print,
-      shrinkInner,
-      surfaceGeometry,
-    );
+    const surfaces: PrintSurface[] = [];
+    scene.traverse((part) => {
+      if (
+        part instanceof THREE.Mesh &&
+        part.material instanceof THREE.MeshPhysicalMaterial
+      ) {
+        surfaces.push(
+          part === mesh
+            ? { mesh, shrinkInner, surfaceGeometry }
+            : { mesh: part },
+        );
+      }
+    });
+    const renderMask = setupTranslucency(surfaces, print);
     let previous = performance.now();
     renderer.setAnimationLoop((now) => {
       const dt = Math.min(0.1, Math.max(0, (now - previous) / 1000));
@@ -108,7 +123,12 @@ export function createPrintStage(
     canvas.addEventListener("webglcontextlost", () =>
       canvas.classList.remove("ready"),
     );
-    canvas.addEventListener("webglcontextrestored", invalidate);
+    canvas.addEventListener("webglcontextrestored", () => {
+      environment.dispose();
+      environment = captureRoom();
+      scene.environment = environment.texture;
+      invalidate();
+    });
     window.addEventListener("pageshow", invalidate);
   }
   return { canvas, renderer, scene, print, invalidate, start };

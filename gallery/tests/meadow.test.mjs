@@ -14,12 +14,19 @@ const { addMeadowLandscape } = await vite.ssrLoadModule(
 const { createArthropod, createButterflyMesh } = await vite.ssrLoadModule(
   "/src/arthropod-models.ts",
 );
+const { createModelMaterial } = await vite.ssrLoadModule("/src/print-stage.ts");
+const { PrintedSky } = await vite.ssrLoadModule("/src/printed-sky.ts");
+const { setupTranslucency } = await vite.ssrLoadModule(
+  "/src/model-translucency.ts",
+);
 
 test("the thinner flower field has natural pigments, one distant farmhouse and reachable blossoms", () => {
   const scene = new THREE.Scene();
   const perches = addMeadowLandscape(scene);
   scene.updateMatrixWorld(true);
   const counts = new Map();
+  const specimen = createModelMaterial();
+  const skyStudy = new PrintedSky();
   for (const name of [
     "Meadow terrain",
     "Daisies",
@@ -41,7 +48,36 @@ test("the thinner flower field has natural pigments, one distant farmhouse and r
       const size = part.geometry.boundingBox.getSize(new THREE.Vector3());
       assert.ok(Math.min(size.x, size.y, size.z) > 0, name + " has depth");
       assert.ok(!part.material.map, name + " is built from geometry");
-      if (name !== "Cumulus banks") {
+      if (name === "Sky dome") {
+        assert.equal(
+          part.material.fragmentShader,
+          skyStudy.mesh.material.fragmentShader,
+        );
+      } else {
+        assert.ok(
+          part.material.isMeshPhysicalMaterial,
+          name + " uses the gallery shell",
+        );
+        for (const property of [
+          "roughness",
+          "transmission",
+          "thickness",
+          "ior",
+          "clearcoat",
+          "clearcoatRoughness",
+        ]) {
+          assert.equal(
+            part.material[property],
+            specimen[property],
+            name + " shares the specimen material",
+          );
+        }
+        assert.ok(part.material.color.equals(specimen.color));
+        assert.ok(
+          part.material.attenuationColor.equals(specimen.attenuationColor),
+        );
+      }
+      if (name !== "Cumulus banks" && name !== "Sky dome") {
         const colors = part.geometry.getAttribute("color");
         assert.ok(
           colors.array.some(
@@ -89,23 +125,17 @@ test("the thinner flower field has natural pigments, one distant farmhouse and r
   }
 });
 
-test("daylight wings can catch light while the single specimen keeps its matte wing pigment", () => {
+test("flock and specimen wings carry the same matte pigment on their animated geometry", () => {
   for (const detail of ["animated", "flock"]) {
     const source = createArthropod("butterfly", 0, "morpho", "clavata", detail);
-    const shell = new THREE.MeshPhysicalMaterial({ clearcoat: 1 });
-    const daylight = new THREE.MeshPhysicalMaterial({ vertexColors: true });
-    const body = createButterflyMesh(
-      source,
-      shell,
-      detail === "flock" ? daylight : undefined,
-    );
+    const shell = createModelMaterial();
+    const body = createButterflyMesh(source, shell);
     const wings = body.getObjectByName("Butterfly wings");
     assert.equal(body.material, shell);
-    if (detail === "flock") assert.equal(wings.material, daylight);
-    else
-      assert.ok(
-        wings.material.isMeshBasicMaterial && wings.material.vertexColors,
-      );
+    assert.ok(
+      wings.material.isMeshBasicMaterial && wings.material.vertexColors,
+    );
+    assert.equal(wings.material.color.getHex(), 0x818181);
     assert.equal(
       wings.geometry.attributes.position,
       source.attributes.position,
@@ -119,4 +149,70 @@ test("daylight wings can catch light while the single specimen keeps its matte w
       side.count,
     );
   }
+});
+
+test("instanced plants register their two shells and their pigment at the same world positions", () => {
+  const scene = new THREE.Scene();
+  const plants = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(),
+    createModelMaterial(),
+    2,
+  );
+  plants.setMatrixAt(0, new THREE.Matrix4().makeTranslation(-8, 1, 3));
+  plants.setMatrixAt(1, new THREE.Matrix4().makeTranslation(9, 2, -3));
+  plants.position.set(4, 0, -12);
+  plants.scale.setScalar(1.4);
+  scene.add(plants);
+
+  const uniforms = Object.fromEntries(
+    [
+      "surfaceMask",
+      "surfaceAware",
+      "surfaceCoverage",
+      "surfaceFollow",
+      "pigmentMap",
+      "pigmentStrength",
+    ].map((key) => [key, { value: 0 }]),
+  );
+  uniforms.pigmentStrength.value = 0.52;
+  const print = {
+    halftone: { enabled: true, uniforms },
+    cyanotype: { uniforms: { usePigmentValues: { value: false } } },
+  };
+  const draw = setupTranslucency([{ mesh: plants }], print);
+  let target;
+  const camera = new THREE.PerspectiveCamera();
+  draw(
+    {
+      getDrawingBufferSize: (size) => size.set(640, 360),
+      getRenderTarget: () => null,
+      setRenderTarget: (next) => {
+        target = next;
+      },
+      render(maskScene) {
+        maskScene.updateMatrixWorld(true);
+        const mask = maskScene.children[0];
+        assert.equal(mask.instanceMatrix, plants.instanceMatrix);
+        assert.equal(mask.count, plants.count);
+        assert.ok(mask.matrixWorld.equals(plants.matrixWorld));
+        assert.equal(uniforms.surfaceMask.value, target.textures[0]);
+        assert.equal(uniforms.pigmentMap.value, target.textures[1]);
+        assert.ok(
+          target.depthTexture,
+          "hidden flowers must not repeatedly expose the same paper",
+        );
+      },
+    },
+    camera,
+  );
+  const rear = scene.children.find(
+    (part) => part.material.side === THREE.BackSide,
+  );
+  assert.equal(rear.instanceMatrix, plants.instanceMatrix);
+  scene.updateMatrixWorld(true);
+  assert.ok(
+    rear.matrixWorld.equals(plants.matrixWorld),
+    "shrinking shells must not move the plants toward the batch origin",
+  );
+  assert.equal(target, null);
 });

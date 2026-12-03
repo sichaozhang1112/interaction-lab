@@ -106,11 +106,16 @@ export class TreePrint {
         tDiffuse: { value: null },
         paperMap: { value: null },
         resolution: { value: new THREE.Vector2(1, 1) },
+        surfaceMask: { value: null },
+        pigmentMap: { value: null },
+        usePigmentValues: { value: false },
       },
       vertexShader,
       fragmentShader: `
         uniform sampler2D tDiffuse;
         uniform vec2 resolution;
+        uniform sampler2D surfaceMask, pigmentMap;
+        uniform bool usePigmentValues;
         varying vec2 vUv;
         ${palette}
         ${paperTexture}
@@ -120,6 +125,15 @@ export class TreePrint {
           vec2 sampleUv = clamp(vUv + drag * 1.8 / resolution, vec2(0.0), vec2(1.0));
           vec3 source = texture2D(tDiffuse, sampleUv).rgb;
           float light = dot(source, vec3(0.2126, 0.7152, 0.0722));
+          if (usePigmentValues) {
+            vec4 inkColor = texture2D(pigmentMap, sampleUv);
+            float coverage = texture2D(surfaceMask, sampleUv).g * inkColor.a;
+            float value = dot(inkColor.rgb, vec3(0.2126,0.7152,0.0722));
+            // The pigment sets the diffuse value; the library shell supplies relief and highlights.
+            float diffuse = 0.018 + 0.62 * pow(value, 2.8);
+            float reflected = light * (0.14 + 0.78 * value);
+            light = mix(light, diffuse + (1.0 - diffuse) * reflected * 0.72, coverage);
+          }
           float exposure = smoothstep(0.13, 0.82, light);
           float tooth = noise(pixel / 1.6);
           // Small local losses in the emulsion soften silhouettes without a uniform halo.
@@ -142,6 +156,8 @@ export class TreePrint {
         surfaceAware: { value: false },
         surfaceCoverage: { value: 1 },
         surfaceFollow: { value: 0 },
+        pigmentStrength: { value: 0 },
+        pigmentMap: { value: null },
       },
       vertexShader,
       fragmentShader: `
@@ -156,6 +172,8 @@ export class TreePrint {
         uniform bool surfaceAware;
         uniform float surfaceCoverage;
         uniform float surfaceFollow;
+        uniform float pigmentStrength;
+        uniform sampler2D pigmentMap;
         varying vec2 vUv;
         ${palette}
         ${paperTexture}
@@ -205,16 +223,30 @@ export class TreePrint {
             result = mix(result, mix(result, vec3(0.65, 0.26, 0.43), 0.65), roseMask * (1.0 - cyanMask) * strength * 0.85);
           }
           if (surfaceAware) {
-            vec2 shape = texture2D(surfaceMask, vUv).rg;
+            vec4 surface = texture2D(surfaceMask, vUv);
+            vec2 shape = surface.rg;
             float coverageByShape = mix(surfaceCoverage, mix(surfaceCoverage * 0.25, 1.0, shape.r), surfaceFollow);
             // Highest highlights become continuous thin lines; clear faces keep a faint wash.
             coverageByShape *= 1.0 - smoothstep(0.72, 0.98, tone) * surfaceFollow;
             result = mix(source, result, mix(1.0, coverageByShape, shape.g));
+            if (pigmentStrength > 0.0) {
+              // Tint the developed ink at its existing luminance, keeping paper and highlights.
+              vec4 dye = texture2D(pigmentMap, vUv);
+              vec3 chroma = dye.rgb - dot(dye.rgb, vec3(0.2126,0.7152,0.0722));
+              float saturation = max(max(chroma.r,chroma.g),chroma.b) - min(min(chroma.r,chroma.g),chroma.b);
+              float luminance = dot(result, vec3(0.2126,0.7152,0.0722));
+              float wash = pigmentStrength * shape.g * dye.a * smoothstep(0.035,0.24,saturation);
+              wash *= smoothstep(0.07,0.30,luminance) * (1.0-smoothstep(0.68,1.0,luminance));
+              result += wash * (chroma * 1.20 - (result - luminance) * 0.72);
+            }
           }
           gl_FragColor = vec4(result, 1.0);
         }
       `,
     });
+    for (const key of ["surfaceMask", "pigmentMap"]) {
+      this.cyanotype.uniforms[key] = this.halftone.uniforms[key];
+    }
     for (const pass of [this.cyanotype, this.halftone, this.projectionOutput]) {
       pass.uniforms.paperMap.value = this.paperMap;
     }

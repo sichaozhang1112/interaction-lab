@@ -7,7 +7,11 @@ export class PrintedSky {
   private readonly material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
-    uniforms: { drift: { value: 0 }, illumination: { value: 1 } },
+    uniforms: {
+      drift: { value: 0 },
+      illumination: { value: 1 },
+      domeClouds: { value: true },
+    },
     vertexShader: `
       varying vec3 direction;
       void main() {
@@ -18,6 +22,7 @@ export class PrintedSky {
     fragmentShader: `
       uniform float drift;
       uniform float illumination;
+      uniform bool domeClouds;
       varying vec3 direction;
       ${cloudField}
       vec2 bankOffset(vec2 angular, vec2 center) {
@@ -27,6 +32,11 @@ export class PrintedSky {
       }
       void main() {
         vec3 d = normalize(direction);
+        float sky = mix(0.004, 0.010, pow(1.0 - max(d.y, 0.0), 2.0));
+        if (!domeClouds) {
+          gl_FragColor = vec4(vec3(sky * illumination), 1.0);
+          return;
+        }
         // Angular cloud banks sit in the sky, so their projection follows the frozen camera.
         vec2 angular = vec2(atan(d.x, -d.z), asin(clamp(d.y, -1.0, 1.0)));
         angular.x += drift;
@@ -40,7 +50,6 @@ export class PrintedSky {
         vec2 sampleCloud = cloudDensityLight(p, envelope);
         float density = sampleCloud.x * smoothstep(-0.2, 0.05, d.y);
         float volume = sampleCloud.y;
-        float sky = mix(0.004, 0.010, pow(1.0 - max(d.y, 0.0), 2.0));
         float luminance = mix(sky, mix(0.040, 0.080, volume), density * 0.78);
         gl_FragColor = vec4(vec3(luminance * illumination), 1.0);
       }
@@ -48,7 +57,8 @@ export class PrintedSky {
   });
   readonly mesh = new THREE.Mesh(this.geometry, this.material);
 
-  constructor() {
+  constructor(domeClouds = true) {
+    this.material.uniforms.domeClouds.value = domeClouds;
     this.mesh.renderOrder = -10;
     this.mesh.frustumCulled = false;
   }

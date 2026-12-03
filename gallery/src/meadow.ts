@@ -10,51 +10,17 @@ import {
   wingAngle,
 } from "./butterfly-motion";
 import { addMeadowLandscape } from "./meadow-landscape";
+import { createModelMaterial, createPrintStage } from "./print-stage";
 
-const canvas = document.querySelector("canvas")!;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const camera = new THREE.PerspectiveCamera(43, 16 / 9, 0.1, 260);
 camera.position.set(0, 2.7, 18);
 camera.lookAt(0, 3.6, -3);
-
-const scene = new THREE.Scene();
-const restingPoints = addMeadowLandscape(scene);
-scene.add(new THREE.HemisphereLight(0xdcecff, 0x988359, 1.15));
-const sun = new THREE.DirectionalLight(0xffeed5, 2.35);
-sun.position.set(-24, 35, 21);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-Object.assign(sun.shadow.camera, {
-  left: -40,
-  right: 40,
-  top: 40,
-  bottom: -40,
-  far: 105,
+const stage = createPrintStage(camera, {
+  pixelRatioLimit: 1.5,
+  pigmentStrength: 0.52,
 });
-sun.shadow.camera.updateProjectionMatrix();
-sun.shadow.normalBias = 0.028;
-scene.add(sun);
-// The landscape is static. Compute its shadows once and keep the flock animated.
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.shadowMap.autoUpdate = false;
-renderer.shadowMap.needsUpdate = true;
-
-// Sample the meadow's own sky and vegetation for broad daylight reflections.
-function captureDaylight() {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(scene, 0, 0.2, 240, {
-    size: 64,
-    position: new THREE.Vector3(0, 3, 0),
-  });
-  scene.environment = target.texture;
-  pmrem.dispose();
-  return target;
-}
-let environment = captureDaylight();
-scene.environmentIntensity = 0.4;
+stage.renderer.toneMappingExposure = 0.85;
+const restingPoints = addMeadowLandscape(stage.scene);
 
 function sceneFlock() {
   const agents = createFlock(18, restingPoints);
@@ -78,20 +44,8 @@ const templates = butterflies.map((species) =>
 const geometries = flock.map((_, i) => templates[i % templates.length].clone());
 const deformations = geometries.map((g) => new ButterflyDeformation(g));
 const merged = mergeGeometries(geometries, false)!;
-const body = new THREE.MeshPhysicalMaterial({
-  vertexColors: true,
-  roughness: 0.73,
-  specularIntensity: 0.35,
-});
-const wings = new THREE.MeshPhysicalMaterial({
-  vertexColors: true,
-  roughness: 0.53,
-  specularIntensity: 0.42,
-  clearcoat: 0.06,
-  clearcoatRoughness: 0.65,
-});
-const swarm = createButterflyMesh(merged, body, wings);
-scene.add(swarm);
+const swarm = createButterflyMesh(merged, createModelMaterial());
+stage.scene.add(swarm);
 
 let time = 0;
 let accumulator = 0;
@@ -139,32 +93,10 @@ function updateGeometry(): void {
 }
 updateGeometry();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let dirty = true;
-function resize() {
-  const { width, height } = canvas.getBoundingClientRect();
-  renderer.setSize(width, height, false);
-  dirty = true;
-}
-new ResizeObserver(resize).observe(canvas);
-resize();
-canvas.addEventListener("webglcontextlost", () =>
-  canvas.classList.remove("ready"),
-);
-canvas.addEventListener("webglcontextrestored", () => {
-  scene.environment = null;
-  environment.dispose();
-  swarm.visible = false;
-  renderer.shadowMap.needsUpdate = true;
-  environment = captureDaylight();
-  swarm.visible = true;
-  dirty = true;
-});
-let previous = performance.now();
-renderer.setAnimationLoop((now) => {
-  const dt = Math.min(0.1, Math.max(0, (now - previous) / 1000));
-  previous = now;
-  if (document.hidden || renderer.getContext().isContextLost()) return;
-  if (!reduced.matches) {
+stage.start(
+  swarm,
+  (dt) => {
+    if (reduced.matches) return false;
     accumulator += dt;
     while (accumulator >= 1 / 60) {
       stepFlock(flock, restingPoints, 1 / 60);
@@ -172,10 +104,8 @@ renderer.setAnimationLoop((now) => {
       accumulator -= 1 / 60;
     }
     updateGeometry();
-  } else if (!dirty) {
-    return;
-  }
-  renderer.render(scene, camera);
-  canvas.classList.add("ready");
-  dirty = false;
-});
+    return true;
+  },
+  true,
+  merged,
+);

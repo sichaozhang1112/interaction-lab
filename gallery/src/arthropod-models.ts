@@ -192,10 +192,6 @@ export function createArthropod(
 export function createButterflyMesh(
   geometry: THREE.BufferGeometry,
   bodyMaterial: THREE.MeshPhysicalMaterial,
-  wingMaterial: THREE.Material = new THREE.MeshBasicMaterial({
-    color: 0x818181,
-    vertexColors: true,
-  }),
 ) {
   const body = new THREE.BufferGeometry();
   const wings = new THREE.BufferGeometry();
@@ -213,7 +209,13 @@ export function createButterflyMesh(
   body.setIndex(bodyIndices);
   wings.setIndex(wingIndices);
   const butterfly = new THREE.Mesh(body, bodyMaterial);
-  const wingMesh = new THREE.Mesh(wings, wingMaterial);
+  const wingMesh = new THREE.Mesh(
+    wings,
+    new THREE.MeshBasicMaterial({
+      color: 0x818181,
+      vertexColors: true,
+    }),
+  );
   wingMesh.name = "Butterfly wings";
   butterfly.add(wingMesh);
   // In the meadow the shared vertices move between flowers in world space.
