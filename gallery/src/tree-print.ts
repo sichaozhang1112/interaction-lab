@@ -4,6 +4,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { printScreen } from "./print-screen";
 
 const vertexShader = `
   varying vec2 vUv;
@@ -21,9 +22,7 @@ const palette = `
 // Fixed screen-space paper: no time term, so a paused print never shimmers.
 const paperTexture = `
   uniform sampler2D paperMap;
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-  }
+  ${printScreen}
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
@@ -167,12 +166,9 @@ export class TreePrint {
           vec3 light = blue ? paperColor(pixel) : vec3(0.96);
           vec3 range = light - dark;
           float tone = clamp(dot(source - dark, range) / max(dot(range, range), 0.0001), 0.0, 1.0);
-          vec2 rotated = mat2(0.7071, -0.7071, 0.7071, 0.7071) * pixel;
-          vec2 grid = (experiment == 1 ? pixel : rotated) / dotSize;
-          vec2 id = floor(grid);
-          float seed = hash(id);
-          vec2 jitter = vec2(seed, hash(id + 19.7)) - 0.5;
-          vec2 cell = fract(grid) - 0.5 + jitter * (experiment == 1 ? 0.0 : 0.24);
+          vec2 grid, jitter;
+          float seed, radius, aa;
+          screenCell(pixel, dotSize, experiment == 1, grid, seed, jitter);
           // Lift the paper body of the tree; keep the fine silhouette from the source.
           // Anchor the blue field, including its paper flecks, before shaping midtones.
           float toneWeight = smoothstep(0.10, 0.30, tone);
@@ -180,16 +176,7 @@ export class TreePrint {
             ? clamp(mix(pow(tone, 0.48), smoothstep(0.035, 0.88, tone), toneStrength * toneWeight), 0.0, 1.0) : pow(tone, 0.48);
           float coverage = 1.0 - paperTone;
           // Continuous blue ink dots, merging in shadows instead of flipping polarity.
-          float radius = coverage < 0.7854
-            ? sqrt(coverage / 3.14159265)
-            : mix(0.5, 0.71, (coverage - 0.7854) / 0.2146);
-          radius *= 0.65 + 0.70 * seed;
-          if (experiment == 1) radius = 0.5 * sqrt(coverage);
-          float angle = atan(cell.y, cell.x);
-          float distance = length(cell) * (1.0 + 0.055 * sin(angle * 5.0 + seed * 6.28));
-          if (experiment == 1) distance = max(abs(cell.x), abs(cell.y));
-          float aa = max(fwidth(distance) * 0.65, 0.001);
-          float inkDot = 1.0 - smoothstep(radius - aa, radius + aa, distance);
+          float inkDot = screenInk(grid, seed, jitter, coverage, experiment == 1, radius, aa);
           float printed = 1.0 - inkDot;
           // Shared paper tooth breaks both ink-dot edges and pale botanical contours.
           float tooth = noise(pixel / 1.25);

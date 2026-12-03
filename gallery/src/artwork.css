@@ -36,6 +36,10 @@ canvas.orbit:active {
   cursor: grabbing;
 }
 
+body[data-work="meadow"] {
+  background: #1a1e1b;
+}
+
 [data-work="meadow"] .stage {
   width: min(100vw, 177.7778svh);
   height: min(56.25vw, 100svh);

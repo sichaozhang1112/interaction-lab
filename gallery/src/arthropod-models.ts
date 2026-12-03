@@ -188,10 +188,14 @@ export function createArthropod(
   return merged;
 }
 
-/** Both draws share the animated vertices. Only the body goes through the shell pass. */
+/** Both materials share the animated positions and the original wing markings. */
 export function createButterflyMesh(
   geometry: THREE.BufferGeometry,
   bodyMaterial: THREE.MeshPhysicalMaterial,
+  wingMaterial: THREE.Material = new THREE.MeshBasicMaterial({
+    color: 0x818181,
+    vertexColors: true,
+  }),
 ) {
   const body = new THREE.BufferGeometry();
   const wings = new THREE.BufferGeometry();
@@ -209,13 +213,7 @@ export function createButterflyMesh(
   body.setIndex(bodyIndices);
   wings.setIndex(wingIndices);
   const butterfly = new THREE.Mesh(body, bodyMaterial);
-  const wingMesh = new THREE.Mesh(
-    wings,
-    new THREE.MeshBasicMaterial({
-      color: 0x818181,
-      vertexColors: true,
-    }),
-  );
+  const wingMesh = new THREE.Mesh(wings, wingMaterial);
   wingMesh.name = "Butterfly wings";
   butterfly.add(wingMesh);
   // In the meadow the shared vertices move between flowers in world space.

@@ -2,10 +2,12 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 import type { Vec3 } from "./butterfly-motion";
-import { createCloudGeometry } from "./cloud-volume";
+import { createMeadowCloudMaterial } from "./meadow-clouds";
 
 const turn = Math.PI * 2;
 const noise = new ImprovedNoise();
+const farmX = -17,
+  farmZ = -48;
 
 function groundHeight(x: number, z: number): number {
   const radius = Math.hypot(x, z);
@@ -14,7 +16,7 @@ function groundHeight(x: number, z: number): number {
   return (
     -1.55 +
     0.55 * noise.noise(x * 0.085, z * 0.085, 2) +
-    2.1 * Math.exp(-(((x - 16) / 15) ** 2 + ((z + 32) / 11) ** 2)) +
+    2.1 * Math.exp(-(((x - farmX) / 15) ** 2 + ((z - farmZ) / 11) ** 2)) +
     ridge(65, 12) * (3.4 + 2.6 * Math.sin(x * 0.073 + z * 0.046)) +
     ridge(103, 17) * (7 + 4.5 * Math.cos(z * 0.064 - x * 0.058))
   );
@@ -23,13 +25,13 @@ function groundHeight(x: number, z: number): number {
 // Keep local pigments on each part when the geometry is merged for instancing.
 function tint(
   geometry: THREE.BufferGeometry,
-  gray: number,
+  pigment: THREE.ColorRepresentation,
+  brightness = 1,
 ): THREE.BufferGeometry {
+  const color = new THREE.Color(pigment).multiplyScalar(brightness);
   const colors = new Float32Array(geometry.getAttribute("position").count * 3);
-  geometry.setAttribute(
-    "color",
-    new THREE.BufferAttribute(colors.fill(gray), 3),
-  );
+  for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   return geometry;
 }
 
@@ -54,14 +56,19 @@ function oval(
   rx: number,
   ry: number,
   rz: number,
-  gray: number,
+  color: number,
 ) {
   const geometry = new THREE.SphereGeometry(1, 9, 5);
-  return tint(geometry.scale(rx, ry, rz).translate(x, y, z), gray);
+  return tint(geometry.scale(rx, ry, rz).translate(x, y, z), color);
 }
 
 // A tapered blade with a folded midrib and a closed triangular cross section.
-function blade(height: number, width: number, bend: number, gray: number) {
+function blade(
+  height: number,
+  width: number,
+  bend: number,
+  color: THREE.ColorRepresentation,
+) {
   const positions: number[] = [];
   const indices: number[] = [];
   for (let i = 0; i < 4; i++) {
@@ -94,7 +101,7 @@ function blade(height: number, width: number, bend: number, gray: number) {
   );
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  return tint(geometry, gray);
+  return tint(geometry, color);
 }
 
 function wildflower(daisy: boolean) {
@@ -109,10 +116,12 @@ function wildflower(daisy: boolean) {
     new THREE.Vector3(-0.055, head.y * 0.55, 0.06),
     head,
   ]);
-  const parts = [tint(new THREE.TubeGeometry(stem, 6, 0.015, 5, false), 0.063)];
+  const parts = [
+    tint(new THREE.TubeGeometry(stem, 6, 0.015, 5, false), 0x567642),
+  ];
   for (let i = 0; i < 4; i++) {
     const base = stem.getPoint(0.18 + i * 0.135);
-    const leaf = blade(0.22, 0.038, 0.28, 0.075 + i * 0.014);
+    const leaf = blade(0.22, 0.038, 0.28, i % 2 ? 0x668845 : 0x53773e);
     parts.push(leaf.rotateY(i * 2.4).translate(base.x, base.y, base.z));
   }
 
@@ -136,11 +145,12 @@ function wildflower(daisy: boolean) {
     parts.push(
       tint(
         petal.rotateX(tilt).translate(head.x, head.y, head.z),
-        (daisy ? 0.4 : 0.32) + 0.045 * Math.sin(i * 4),
+        daisy ? 0xf4efdf : 0xd77997,
+        0.96 + 0.06 * Math.sin(i * 4),
       ),
     );
   }
-  const disk = oval(0, 0.022, 0, 0.083, 0.054, 0.083, 0.115);
+  const disk = oval(0, 0.022, 0, 0.083, 0.054, 0.083, 0xdda52e);
   parts.push(disk.rotateX(tilt).translate(head.x, head.y, head.z));
   const perch = new THREE.Vector3(0, 0.076, 0)
     .applyAxisAngle(new THREE.Vector3(1, 0, 0), tilt)
@@ -163,7 +173,7 @@ function branch(base: THREE.Vector3, tip: THREE.Vector3, radius: number) {
     ),
   );
   const midpoint = base.clone().lerp(tip, 0.5);
-  return tint(wood.translate(midpoint.x, midpoint.y, midpoint.z), 0.038);
+  return tint(wood.translate(midpoint.x, midpoint.y, midpoint.z), 0x5b4b39);
 }
 
 function woodlandTree(slender: boolean) {
@@ -196,7 +206,8 @@ function woodlandTree(slender: boolean) {
     parts.push(
       tint(
         lobe.translate(crown.x, crown.y, crown.z),
-        0.034 + t * 0.034 + 0.012 * Math.sin(i),
+        slender ? 0x577b4c : 0x405f43,
+        0.78 + t * 0.36 + 0.1 * Math.sin(i),
       ),
     );
   }
@@ -211,9 +222,10 @@ function farmhouse() {
     w: number,
     h: number,
     d: number,
-    gray: number,
-  ) => tint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), gray);
-  const parts = [box(0, 0.61, 0, 2.5, 1.62, 2, 0.27)];
+    color: number,
+  ) => tint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), color);
+  const plaster = 0xe7d4a9;
+  const parts = [box(0, 0.61, 0, 2.5, 1.62, 2, plaster)];
   const gable = new THREE.Shape();
   gable.moveTo(-1.25, 1.42);
   gable.lineTo(1.25, 1.42);
@@ -225,21 +237,24 @@ function farmhouse() {
         depth: 2,
         bevelEnabled: false,
       }).translate(0, 0, -1),
-      0.27,
+      plaster,
     ),
   );
   for (const side of [-1, 1]) {
     const roof = new THREE.BoxGeometry(1.71, 0.14, 2.35);
     parts.push(
-      tint(roof.rotateZ(-side * 0.585).translate(side * 0.68, 1.83, 0), 0.052),
+      tint(
+        roof.rotateZ(-side * 0.585).translate(side * 0.68, 1.83, 0),
+        0x995b40,
+      ),
     );
     for (const z of [-0.47, 0.47])
-      parts.push(box(side * 1.25, 0.83, z, 0.055, 0.39, 0.29, 0.045));
-    parts.push(box(side * 0.7, 0.88, 1.01, 0.33, 0.43, 0.05, 0.044));
+      parts.push(box(side * 1.25, 0.83, z, 0.055, 0.39, 0.29, 0x3d535c));
+    parts.push(box(side * 0.7, 0.88, 1.01, 0.33, 0.43, 0.05, 0x3d535c));
   }
   parts.push(
-    box(0, 0.46, 1.01, 0.34, 0.95, 0.05, 0.055),
-    box(0.62, 2.1, -0.39, 0.29, 0.95, 0.32, 0.13),
+    box(0, 0.46, 1.01, 0.34, 0.95, 0.05, 0x71543d),
+    box(0.62, 2.1, -0.39, 0.29, 0.95, 0.32, 0x995f47),
   );
   return mergeParts(parts);
 }
@@ -259,68 +274,26 @@ function placement(
     .setPosition(x, y, z);
 }
 
-function cloudBank(variant: number) {
-  const geometry = createCloudGeometry({
-    fullness: 70 + variant * 9,
-    billow: 88,
-    spread: 24 + variant * 14,
-  });
-  const points = geometry.getAttribute("position"),
-    normals = geometry.getAttribute("normal"),
-    colors = geometry.getAttribute("color");
-  const puff = (x: number, y: number, z: number) =>
-    0.3 * noise.noise(x * 1.55 + variant * 8, y * 1.9, z * 1.6) +
-    0.09 * noise.noise(x * 4.5, y * 4.2 + variant, z * 4.3);
-  const normal = new THREE.Vector3(),
-    slope = new THREE.Vector3();
-  for (let i = 0; i < points.count; i++) {
-    const x = points.getX(i),
-      y = points.getY(i),
-      z = points.getZ(i);
-    const center = x - [-1.15, 0.5, 1.45][variant];
-    const tower = Math.exp(-((center / 1.28) ** 2));
-    const lift = 0.68 + tower * 1.12;
-    const d = puff(x, y, z);
-    normal.fromBufferAttribute(normals, i);
-    points.setXYZ(
-      i,
-      x + normal.x * d,
-      (y + 0.74) * lift - 0.74 + normal.y * d,
-      z + normal.z * d,
-    );
-    // Follow the raised crown and its smaller lobes with a continuous surface normal.
-    slope
-      .set(
-        puff(x + 0.03, y, z) - d,
-        puff(x, y + 0.03, z) - d,
-        puff(x, y, z + 0.03) - d,
-      )
-      .divideScalar(0.03);
-    slope.addScaledVector(normal, -slope.dot(normal));
-    normal.sub(slope).normalize();
-    normal.y /= lift;
-    normal.x += (normal.y * (y + 0.74) * tower * 2.24 * center) / 1.28 ** 2;
-    normal.normalize();
-    normals.setXYZ(i, normal.x, normal.y, normal.z);
-    const shade = 0.115 + 0.21 * THREE.MathUtils.smoothstep(y + d, -0.95, 1.1);
-    colors.setXYZ(i, shade, shade, shade);
-  }
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
-  return geometry;
-}
-
 export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
   let seed = 35917;
   const random = (min: number, max: number) => {
     seed = (seed * 16807) % 2147483647;
     return min + (max - min) * (seed / 2147483647);
   };
-  const matte = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const foliage = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.86,
+  });
+  const petals = new THREE.MeshPhysicalMaterial({
+    vertexColors: true,
+    roughness: 0.58,
+    specularIntensity: 0.38,
+  });
   function plant(
     name: string,
     geometry: THREE.BufferGeometry,
     matrices: THREE.Matrix4[],
+    material: THREE.Material = foliage,
   ) {
     const group = new THREE.Group();
     group.name = name;
@@ -336,7 +309,7 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
       else patches.set(key, [matrix]);
     }
     for (const patch of patches.values()) {
-      const batch = new THREE.InstancedMesh(geometry, matte, patch.length);
+      const batch = new THREE.InstancedMesh(geometry, material, patch.length);
       patch.forEach((matrix, i) => batch.setMatrixAt(i, matrix));
       batch.castShadow = batch.receiveShadow = true;
       group.add(batch);
@@ -350,19 +323,27 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
   );
   const points = ground.getAttribute("position");
   const groundColors: number[] = [];
+  const turf = new THREE.Color(0x526d3c),
+    sunlitTurf = new THREE.Color(0x92a261);
+  const pigment = new THREE.Color();
   for (let i = 0; i < points.count; i++) {
     const x = points.getX(i),
       z = points.getZ(i);
     points.setY(i, groundHeight(x, z));
-    const shade = 0.047 + 0.031 * noise.noise(x * 0.16, z * 0.16, 1);
-    groundColors.push(shade, shade, shade);
+    const patch = THREE.MathUtils.clamp(
+      0.44 + 0.7 * noise.noise(x * 0.16, z * 0.16, 1),
+      0,
+      1,
+    );
+    pigment.lerpColors(turf, sunlitTurf, patch);
+    groundColors.push(pigment.r, pigment.g, pigment.b);
   }
   ground.setAttribute(
     "color",
     new THREE.Float32BufferAttribute(groundColors, 3),
   );
   ground.computeVertexNormals();
-  const field = new THREE.Mesh(ground, matte);
+  const field = new THREE.Mesh(ground, foliage);
   field.name = "Meadow terrain";
   field.receiveShadow = true;
   scene.add(field);
@@ -370,9 +351,9 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
   const flowers = [wildflower(true), wildflower(false)];
   const plantings: THREE.Matrix4[][] = [[], []];
   const perches: Vec3[] = [];
-  for (let patch = 0; patch < 300; patch++) {
+  for (let patch = 0; patch < 180; patch++) {
     const angle = random(0, turn);
-    const radius = Math.sqrt(random(0, 1)) * (patch < 120 ? 23 : 51);
+    const radius = Math.sqrt(random(0, 1)) * (patch < 72 ? 23 : 51);
     for (let i = 0; i < 10; i++) {
       const x = Math.sin(angle) * radius + random(-2.6, 2.6);
       const z = Math.cos(angle) * radius + random(-2.6, 2.6);
@@ -393,8 +374,8 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
     }
   }
   const flowerBeds = [
-    plant("Daisies", flowers[0].geometry, plantings[0]),
-    plant("Cosmos", flowers[1].geometry, plantings[1]),
+    plant("Daisies", flowers[0].geometry, plantings[0], petals),
+    plant("Cosmos", flowers[1].geometry, plantings[1], petals),
   ];
 
   const blades = Array.from({ length: 9 }, (_, i) =>
@@ -402,7 +383,7 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
       random(0.38, 0.93),
       random(0.018, 0.038),
       random(0.14, 0.43),
-      random(0.052, 0.12),
+      pigment.lerpColors(turf, sunlitTurf, random(0.2, 0.95)),
     ).rotateY(i * 2.4),
   );
   const tufts = Array.from({ length: 4200 }, () => {
@@ -442,30 +423,22 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
   plant("Broadleaf woodland", woodlandTree(false), trees[0]);
   plant("Poplar woodland", woodlandTree(true), trees[1]);
 
-  const houses = [
-    [11, -29, 1.43, -0.37],
-    [17, -33, 1.24, 0.51],
-    [22, -30, 0.96, -0.69],
-    [26, -40, 1.08, 0.21],
-    [-10, -38, 0.78, -0.25],
-    [-14, -42, 0.9, 0.78],
-    [34, 8, 1.02, 2.05],
-    [-33, 23, 1.14, 2.68],
-  ];
-  plant(
-    "Farmhouses",
-    farmhouse(),
-    houses.map(([x, z, size, angle]) =>
-      placement(x, groundHeight(x, z), z, angle, size),
-    ),
-  );
+  const house = new THREE.Mesh(farmhouse(), foliage);
+  house.name = "Farmhouse";
+  house.position.set(farmX, groundHeight(farmX, farmZ), farmZ);
+  house.rotation.y = 0.42;
+  house.scale.setScalar(1.2);
+  house.castShadow = house.receiveShadow = true;
+  scene.add(house);
 
   const sky = new THREE.SphereGeometry(190, 48, 28);
   const skyColors: number[] = [];
+  const zenith = new THREE.Color(0x5599ce),
+    horizon = new THREE.Color(0xd6e4e8);
   for (let i = 0; i < sky.getAttribute("position").count; i++) {
     const altitude = sky.getAttribute("position").getY(i) / 190;
-    const shade = 0.019 + 0.135 * Math.exp(-Math.max(0, altitude) * 6);
-    skyColors.push(shade, shade, shade);
+    pigment.lerpColors(zenith, horizon, Math.exp(-Math.max(0, altitude) * 5));
+    skyColors.push(pigment.r, pigment.g, pigment.b);
   }
   sky.setAttribute("color", new THREE.Float32BufferAttribute(skyColors, 3));
   const dome = new THREE.Mesh(
@@ -478,7 +451,7 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
   );
   dome.name = "Sky dome";
   scene.add(dome);
-  scene.fog = new THREE.FogExp2(0x68717a, 0.01);
+  scene.fog = new THREE.FogExp2(0xc7d7d8, 0.008);
   const banks = [
     placement(-25, 20, -40, 0.83, 4.1, 3.9, 4.2),
     placement(33, 21, -51, -0.81, 6.0, 5.2, 5.0),
@@ -503,13 +476,17 @@ export function addMeadowLandscape(scene: THREE.Scene): Vec3[] {
       ),
     );
   }
-  for (let i = 0; i < 3; i++) {
-    plant(
-      "Cumulus bank " + (i + 1),
-      cloudBank(i),
-      banks.filter((_, j) => j % 3 === i),
-    );
+  const clouds = new THREE.Group();
+  clouds.name = "Cumulus banks";
+  const bounds = new THREE.SphereGeometry(1, 24, 16);
+  const vapor = createMeadowCloudMaterial();
+  const bankSize = new THREE.Vector3(4.2, 2.2, 1.85);
+  for (const matrix of banks) {
+    const bank = new THREE.Mesh(bounds, vapor);
+    bank.applyMatrix4(matrix.scale(bankSize));
+    clouds.add(bank);
   }
+  scene.add(clouds);
   // A taller flower in the same patch can cover an otherwise valid landing site.
   const ray = new THREE.Raycaster(
     undefined,
