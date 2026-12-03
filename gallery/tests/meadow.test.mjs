@@ -246,6 +246,7 @@ test("instanced plants register their two shells and their pigment at the same w
   );
   uniforms.pigmentStrength.value = 0.52;
   const print = {
+    surfaceOpacity: new THREE.Uniform(0.4),
     halftone: { enabled: true, uniforms },
     cyanotype: { uniforms: { usePigmentValues: { value: false } } },
   };
@@ -263,6 +264,11 @@ test("instanced plants register their two shells and their pigment at the same w
       render(maskScene) {
         maskScene.updateMatrixWorld(true);
         const mask = maskScene.children[0];
+        assert.equal(
+          mask.material.uniforms.shellSurface,
+          print.surfaceOpacity,
+          "translucency adjustments must also affect the deposited pigments",
+        );
         assert.equal(mask.instanceMatrix, plants.instanceMatrix);
         assert.equal(mask.count, plants.count);
         assert.ok(mask.matrixWorld.equals(plants.matrixWorld));

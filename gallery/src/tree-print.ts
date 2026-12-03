@@ -62,6 +62,7 @@ const layeredPigment = `
 `;
 
 export class TreePrint {
+  readonly surfaceOpacity = new THREE.Uniform(0.4);
   private readonly paperMap: THREE.Texture;
   readonly composer: EffectComposer;
   readonly cyanotype: ShaderPass;

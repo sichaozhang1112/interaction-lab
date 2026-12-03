@@ -11,6 +11,7 @@ import {
 } from "./butterfly-motion";
 import { addMeadowLandscape, meadowFlightZ } from "./meadow-landscape";
 import { createModelMaterial, createPrintStage } from "./print-stage";
+import { setupMeadowControls } from "./meadow-controls";
 
 const camera = new THREE.PerspectiveCamera(43, 16 / 9, 0.1, 260);
 camera.position.set(0, 2.7, 18);
@@ -112,3 +113,4 @@ stage.start(
   true,
   merged,
 );
+setupMeadowControls(stage);

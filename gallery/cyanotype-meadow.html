@@ -6,12 +6,75 @@
     <title>蝶群与花海</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/artwork.css" />
+    <link rel="stylesheet" href="./src/meadow-controls.css" />
   </head>
   <body data-work="meadow">
     <main class="stage">
       <canvas role="img" aria-label="蝶群与花海"></canvas>
     </main>
     <a class="home" href="./index.html" aria-label="返回画廊"></a>
+    <button
+      id="picture-toggle"
+      type="button"
+      aria-label="画面调节"
+      title="画面调节"
+      aria-controls="picture-panel"
+      aria-expanded="false"
+      hidden
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <g class="adjust-icon">
+          <path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h6m4 0h8" />
+          <circle cx="8" cy="6" r="2" />
+          <circle cx="16" cy="12" r="2" />
+          <circle cx="11" cy="18" r="2" />
+        </g>
+        <path class="close-icon" d="m6 6 12 12M6 18 18 6" />
+      </svg>
+    </button>
+    <section id="picture-panel" aria-labelledby="picture-heading" hidden>
+      <header>
+        <h2 id="picture-heading">画面调节</h2>
+        <button id="picture-reset" type="button">恢复默认</button>
+      </header>
+      <label>
+        <span>曝光</span><span class="reading" aria-hidden="true"></span>
+        <input name="exposure" type="range" min="0.3" max="1.6" step="0.01" />
+      </label>
+      <label>
+        <span>着色浓度</span><span class="reading" aria-hidden="true"></span>
+        <input name="pigment" type="range" min="0" max="1.5" step="0.01" />
+      </label>
+      <label>
+        <span>表层通透度</span><span class="reading" aria-hidden="true"></span>
+        <input name="translucency" type="range" min="0" max="1" step="0.01" />
+      </label>
+      <label>
+        <span>网点大小</span><span class="reading" aria-hidden="true"></span>
+        <input name="dots" type="range" min="3" max="12" step="1" />
+      </label>
+      <label>
+        <span>半调反差</span><span class="reading" aria-hidden="true"></span>
+        <input name="contrast" type="range" min="0" max="2" step="0.01" />
+      </label>
+      <label>
+        <span>套色偏移</span><span class="reading" aria-hidden="true"></span>
+        <input name="offset" type="range" min="0" max="2" step="0.01" />
+      </label>
+      <label>
+        <span>高光光晕</span><span class="reading" aria-hidden="true"></span>
+        <input name="glow" type="range" min="0" max="1.5" step="0.01" />
+      </label>
+    </section>
     <script type="module" src="./src/meadow.ts"></script>
   </body>
 </html>

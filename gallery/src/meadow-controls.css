@@ -1,0 +1,144 @@
+body[data-work="meadow"] {
+  --tools-top: max(16px, env(safe-area-inset-top));
+  --tools-right: max(16px, env(safe-area-inset-right));
+  --tool-ink: #f0f0dd;
+  --tool-accent: #cce4ba;
+  --tool-border: #b3d9d284;
+}
+
+#picture-toggle {
+  position: fixed;
+  top: var(--tools-top);
+  right: calc(var(--tools-right) + 54px);
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--tool-border);
+  border-radius: 2px;
+  background: #08365c;
+  color: var(--tool-ink);
+  cursor: pointer;
+}
+
+#picture-toggle[hidden],
+#picture-panel[hidden],
+#picture-toggle .close-icon,
+#picture-toggle[aria-expanded="true"] .adjust-icon {
+  display: none;
+}
+
+#picture-toggle[aria-expanded="true"] .close-icon {
+  display: inline;
+}
+
+#picture-toggle:hover,
+#picture-toggle[aria-expanded="true"] {
+  background: #164e6b;
+  border-color: var(--tool-accent);
+}
+
+#picture-toggle:focus-visible,
+#picture-panel :focus-visible {
+  outline: 2px solid var(--tool-accent);
+  outline-offset: 2px;
+}
+
+#picture-panel {
+  --panel-top: calc(var(--tools-top) + 54px);
+  position: fixed;
+  top: var(--panel-top);
+  right: var(--tools-right);
+  box-sizing: border-box;
+  width: min(286px, calc(100vw - 32px));
+  max-height: calc(
+    100dvh - var(--panel-top) - max(12px, env(safe-area-inset-bottom))
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 18px 12px;
+  border: 1px solid var(--tool-border);
+  border-radius: 2px;
+  background:
+    linear-gradient(145deg, #0c3953ed, #082a42f7),
+    url("../assets/fiber-paper-01.jpg") center / cover;
+  color: var(--tool-ink);
+  color-scheme: dark;
+  box-shadow: 0 8px 28px #001b304d;
+  font:
+    14px/1.4 system-ui,
+    "PingFang SC",
+    sans-serif;
+}
+
+#picture-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  border-bottom: 1px dashed #bad9ce66;
+}
+
+#picture-panel h2 {
+  margin: 0;
+  font:
+    500 19px/1.4 "Songti SC",
+    "STSong",
+    serif;
+}
+
+#picture-reset {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--tool-accent);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#picture-reset:hover {
+  text-decoration: underline;
+}
+
+#picture-panel label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding-top: 5px;
+}
+
+#picture-panel .reading {
+  color: #c1dbd3;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+#picture-panel input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--tool-accent);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .picture-open[data-work="meadow"] .stage {
+    inset: calc(var(--tools-top) + 54px) 0 auto;
+    margin: 0 auto;
+  }
+
+  #picture-panel {
+    --panel-top: calc(var(--tools-top) + 54px + 56.25vw + 10px);
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    width: auto;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+}

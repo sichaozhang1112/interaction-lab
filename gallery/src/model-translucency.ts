@@ -35,6 +35,7 @@ function shellMaterials(
   geometry: THREE.BufferGeometry,
   innerScale: number,
   depthUniforms: Record<string, THREE.IUniform> | null,
+  surfaceOpacity: THREE.IUniform<number>,
 ) {
   const hasJoins = geometry.hasAttribute("joinVisibility");
   const cloud = geometry.userData.cloudBank === true;
@@ -57,7 +58,7 @@ function shellMaterials(
     ? "vapor = cloudVolume(position, (inverse(modelMatrix) * vec4(cameraPosition,1.0)).xyz, dot(modelMatrix[3].xz, vec2(0.17,0.23)));"
     : "";
   const uniforms = {
-    shellSurface: { value: 0.4 },
+    shellSurface: surfaceOpacity,
     shellEdge: { value: 0.64 },
     shellHighlight: { value: 0.43 },
     shellOverlap: { value: 0.66 },
@@ -312,7 +313,13 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
           ? mesh.material.clone()
           : mesh.material;
         patched.add(mesh.material);
-        pair = shellMaterials(front, mesh.geometry, innerScale, depthUniforms);
+        pair = shellMaterials(
+          front,
+          mesh.geometry,
+          innerScale,
+          depthUniforms,
+          print.surfaceOpacity,
+        );
         materials.set(key, pair);
       }
       mesh.material = pair.front;
