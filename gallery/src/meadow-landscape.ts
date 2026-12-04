@@ -3,22 +3,23 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 import type { Vec3 } from "./butterfly-motion";
 import { createModelMaterial } from "./print-stage";
-import { PrintedSky } from "./printed-sky";
+import { cloudDriftRate, PrintedSky } from "./printed-sky";
 import { crosswind, meadowBreeze, windblown } from "./meadow-wind";
 
 const turn = Math.PI * 2;
 const noise = new ImprovedNoise();
+const cameraZ = 18;
 const farmX = -20,
   farmZ = -57;
 export const meadowFlightZ = -27;
 const petalPalettes = [
-  [0xe9e4cf, 0xdcc281, 0xd19c85],
-  [0xe6c7bb, 0xc78c98, 0xb0a1c3, 0x9a7187],
+  [0xe9e4cf, 0xe0c172, 0xd7997e],
+  [0xeac6b7, 0xcd8897, 0xb1a0c8, 0x9e6e88],
 ];
 
 export function createMeadowCamera() {
   const camera = new THREE.PerspectiveCamera(43, 16 / 9, 0.1, 260);
-  camera.position.set(0, 1.05, 18);
+  camera.position.set(0, 1.05, cameraZ);
   camera.lookAt(0, 3.12, -3);
   return camera;
 }
@@ -555,7 +556,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
         ? random(14, 40)
         : random(39, 83);
     const centerX = random(-0.94, 0.94) * distance;
-    const centerZ = 18 - distance;
+    const centerZ = cameraZ - distance;
     const drift = noise.noise(centerX * 0.1, centerZ * 0.115, 4.2);
     const patchSize = Math.min(1800 - i, Math.floor(random(2, 7)));
     for (let j = 0; j < patchSize; j++, i++) {
@@ -567,14 +568,16 @@ export function addMeadowLandscape(scene: THREE.Scene) {
       const width = near ? random(0.32, 0.72) : random(0.39, 0.82);
       let height = near ? random(0.37, 0.8) : random(0.52, 1.02);
       if (z > farmZ) {
-        const sightline = Math.abs(x / (18 - z) - farmX / (18 - farmZ));
+        const sightline = Math.abs(
+          x / (cameraZ - z) - farmX / (cameraZ - farmZ),
+        );
         height *= THREE.MathUtils.lerp(
           0.5,
           1,
           THREE.MathUtils.smoothstep(sightline, 0.025, 0.082),
         );
       }
-      sow(kind, x, z, random(0, turn), width, height, ink, i % 4 === 0);
+      sow(kind, x, z, random(0, turn), width, height, ink, i % 2 === 0);
     }
   }
   const flowerBeds = [
@@ -607,7 +610,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
   const tufts = Array.from({ length: 4200 }, () => {
     const d = 3.1 + 72 * Math.pow(random(0, 1), 0.79);
     const x = random(-0.74, 0.74) * d,
-      z = 18 - d;
+      z = cameraZ - d;
     return placement(
       x,
       groundHeight(x, z) - 0.026,
@@ -763,11 +766,18 @@ export function addMeadowLandscape(scene: THREE.Scene) {
   const volume = tint(new THREE.SphereGeometry(1, 80, 48), 0xf3f4ec);
   volume.userData.cloudBank = true;
   const bankSize = new THREE.Vector3(4.2, 2.2, 1.85);
-  for (const matrix of banks) {
+  const cloudTracks = banks.map((matrix) => {
     const bank = new THREE.Mesh(volume, cloudMaterial);
     bank.applyMatrix4(matrix.scale(bankSize));
+    const { x, z } = bank.position;
     clouds.add(bank);
-  }
+    return {
+      bank,
+      radius: Math.hypot(x, cameraZ - z),
+      azimuth: Math.atan2(x, cameraZ - z),
+      yaw: bank.rotation.y,
+    };
+  });
   scene.add(clouds);
   // A taller flower in the same patch can cover an otherwise valid landing site.
   const ray = new THREE.Raycaster(
@@ -791,7 +801,19 @@ export function addMeadowLandscape(scene: THREE.Scene) {
         restingPoints[i][0] = rest[0] + offset;
         restingPoints[i][2] = rest[2] + offset * crosswind;
       });
-      clouds.rotation.y = -0.067 * Math.sin(seconds * 0.031);
+      // At either end of this arc the entire cloud hull is outside the fixed camera's view.
+      const halfArc = 1.1;
+      const drift = seconds * cloudDriftRate;
+      for (const { bank, radius, azimuth, yaw } of cloudTracks) {
+        const angle =
+          THREE.MathUtils.euclideanModulo(
+            azimuth - drift + halfArc,
+            2 * halfArc,
+          ) - halfArc;
+        bank.position.x = radius * Math.sin(angle);
+        bank.position.z = cameraZ - radius * Math.cos(angle);
+        bank.rotation.y = yaw + azimuth - angle;
+      }
     },
   };
 }

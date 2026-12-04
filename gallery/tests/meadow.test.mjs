@@ -268,7 +268,7 @@ test("the fixed view frames an unobstructed farmhouse beneath the descending tre
   );
 });
 
-test("wind moves blossoms and clouds while a resting butterfly stays on its flower", () => {
+test("wind sways blossoms while a resting butterfly stays on its flower", () => {
   const scene = new THREE.Scene();
   const field = addMeadowLandscape(scene);
   const sites = field.restingPoints;
@@ -289,7 +289,6 @@ test("wind moves blossoms and clouds while a resting butterfly stays on its flow
   assert.ok(sites.some((p, i) => Math.abs(p[0] - initial[i][0]) > 0.05));
   stepFlock(agent, sites, 1 / 60);
   assert.deepEqual(agent[0].position, sites[agent[0].target]);
-  assert.ok(scene.getObjectByName("Cumulus banks").rotation.y < 0);
   assert.ok(house.position.equals(fixedHouse));
   field.update(0);
   assert.deepEqual(sites, initial);
@@ -311,6 +310,62 @@ test("wind moves blossoms and clouds while a resting butterfly stays on its flow
     flights > 0 && flightZ / flights < -12,
     "the flock keeps flying over the distant flowers after takeoff",
   );
+});
+
+test("modeled meadow clouds follow the tree sky's steady leftward drift and recycle beyond the frame", () => {
+  const scene = new THREE.Scene();
+  const meadow = addMeadowLandscape(scene);
+  const camera = createMeadowCamera();
+  camera.updateMatrixWorld();
+  const view = new THREE.Frustum().setFromProjectionMatrix(
+    camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse),
+  );
+  const treeSky = new PrintedSky();
+  treeSky.update(2, camera);
+  const expectedTravel = treeSky.mesh.material.uniforms.drift.value;
+  treeSky.dispose();
+  assert.ok(expectedTravel > 0);
+
+  const banks = scene.getObjectByName("Cumulus banks").children;
+  function sample() {
+    return banks.map((bank) => {
+      bank.updateWorldMatrix(true, false);
+      return {
+        angle: Math.atan2(
+          bank.position.x - camera.position.x,
+          camera.position.z - bank.position.z,
+        ),
+        visible: view.intersectsObject(bank),
+      };
+    });
+  }
+  let previous = sample();
+  const recycled = new Set();
+  for (let second = 2; second <= 200; second += 2) {
+    meadow.update(second);
+    const current = sample();
+    assert.ok(
+      current.some((bank) => bank.visible),
+      "clouds keep entering the sky on long visits",
+    );
+    current.forEach((bank, i) => {
+      const travel = previous[i].angle - bank.angle;
+      if (travel < 0) {
+        assert.ok(
+          !previous[i].visible && !bank.visible,
+          "a bank can wrap only when its full hull is offscreen",
+        );
+        recycled.add(i);
+      } else {
+        assert.ok(
+          Math.abs(travel - expectedTravel) < 1e-8,
+          "each bank keeps the tree sky's angular speed",
+        );
+      }
+    });
+    previous = current;
+  }
+  assert.equal(recycled.size, banks.length);
 });
 
 test("flock and specimen wings carry the same matte pigment on their animated geometry", () => {

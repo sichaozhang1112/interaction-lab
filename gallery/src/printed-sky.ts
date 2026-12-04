@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { cloudField } from "./cloud-field";
 
+// Angular travel in radians per second for both gallery skies.
+export const cloudDriftRate = 0.012;
+
 /** A distant sky dome, rendered through the same cyanotype and paper passes as the tree. */
 export class PrintedSky {
   private readonly geometry = new THREE.SphereGeometry(140, 32, 20);
@@ -69,7 +72,7 @@ export class PrintedSky {
 
   update(seconds: number, camera: THREE.Camera): void {
     this.mesh.position.copy(camera.position);
-    this.material.uniforms.drift.value = (seconds * 0.012) % 1.6;
+    this.material.uniforms.drift.value = (seconds * cloudDriftRate) % 1.6;
   }
 
   dispose(): void {

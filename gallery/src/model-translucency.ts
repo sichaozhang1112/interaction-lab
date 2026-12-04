@@ -36,9 +36,10 @@ function shellMaterials(
   innerScale: number,
   depthUniforms: Record<string, THREE.IUniform> | null,
   surfaceOpacity: THREE.IUniform<number>,
+  cloudSeed: number | null,
 ) {
   const hasJoins = geometry.hasAttribute("joinVisibility");
-  const cloud = geometry.userData.cloudBank === true;
+  const cloud = cloudSeed !== null;
   const terrainBed = geometry.userData.terrainBed === true;
   const foliageMass = geometry.userData.foliageMass === true;
   const grassTuft = geometry.userData.grassTuft === true;
@@ -64,11 +65,12 @@ function shellMaterials(
   const joinFragment = hasJoins ? "varying float shellJoin;\n" : "";
   const joinAssign = hasJoins ? "shellJoin = joinVisibility;" : "";
   const joinClip = hasJoins ? "if (shellJoin < 0.0) discard;" : "";
-  const volumeVertex = cloud ? vaporVertex : "";
+  const volumeVertex = cloud ? "uniform float cloudSeed;\n" + vaporVertex : "";
   const volumeAssign = cloud
-    ? "vapor = cloudVolume(position, (inverse(modelMatrix) * vec4(cameraPosition,1.0)).xyz, dot(modelMatrix[3].xz, vec2(0.17,0.23)));"
+    ? "vapor = cloudVolume(position, (inverse(modelMatrix) * vec4(cameraPosition,1.0)).xyz, cloudSeed);"
     : "";
   const uniforms = {
+    ...(cloud ? { cloudSeed: { value: cloudSeed } } : {}),
     shellSurface: surfaceOpacity,
     shellEdge: { value: 0.64 },
     shellHighlight: { value: 0.43 },
@@ -307,6 +309,7 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
   maskScene.background = new THREE.Color(0);
   const materials = new Map<string, ReturnType<typeof shellMaterials>>();
   const patched = new Set<THREE.Material>();
+  const cloudSeedAxis = new THREE.Vector3(0.17, 0, 0.23);
   const layers = surfaces.map(
     ({ mesh, shrinkInner = true, surfaceGeometry = mesh.geometry }) => {
       const innerScale = shrinkInner
@@ -314,13 +317,17 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
         : 1;
       const joined = mesh.geometry.hasAttribute("joinVisibility");
       const cloud = mesh.geometry.userData.cloudBank === true;
+      // Keep each bank's density field attached to the moving hull in both render passes.
+      const cloudSeed = cloud
+        ? mesh.getWorldPosition(new THREE.Vector3()).dot(cloudSeedAxis)
+        : null;
       const terrainBed = mesh.geometry.userData.terrainBed === true;
       const foliageMass = mesh.geometry.userData.foliageMass === true;
       const grassTuft = mesh.geometry.userData.grassTuft === true;
       const key = [
         mesh.material.uuid,
         joined,
-        cloud,
+        cloudSeed,
         terrainBed,
         foliageMass,
         grassTuft,
@@ -341,6 +348,7 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
           innerScale,
           depthUniforms,
           print.surfaceOpacity,
+          cloudSeed,
         );
         materials.set(key, pair);
       }
