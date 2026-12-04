@@ -9,6 +9,7 @@ import { crosswind, meadowBreeze, windblown } from "./meadow-wind";
 const turn = Math.PI * 2;
 const noise = new ImprovedNoise();
 const cameraZ = 18;
+const meadowCloudDriftRate = 0.7 * cloudDriftRate;
 const farmX = -20,
   farmZ = -57;
 export const meadowFlightZ = -27;
@@ -423,7 +424,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
     return min + (max - min) * (seed / 2147483647);
   };
   const material = createModelMaterial();
-  const windTime = { value: 0 };
+  const meadowTime = { value: 0 };
   function plant(
     name: string,
     geometry: THREE.BufferGeometry,
@@ -583,13 +584,13 @@ export function addMeadowLandscape(scene: THREE.Scene) {
   const flowerBeds = [
     plant(
       "Daisies",
-      windblown(flowers[0].geometry, windTime),
+      windblown(flowers[0].geometry, meadowTime),
       plantings[0],
       flowerInks[0],
     ),
     plant(
       "Cosmos",
-      windblown(flowers[1].geometry, windTime),
+      windblown(flowers[1].geometry, meadowTime),
       plantings[1],
       flowerInks[1],
     ),
@@ -619,7 +620,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
       random(0.54, 1.08),
     );
   });
-  const grassGeometry = windblown(mergeParts(blades), windTime);
+  const grassGeometry = windblown(mergeParts(blades), meadowTime);
   grassGeometry.userData.grassTuft = true;
   plant("Meadow grasses", grassGeometry, tufts);
   const ear = [blade(1.31, 0.008, 0.11, 0x87865c)];
@@ -634,7 +635,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
   }
   plant(
     "Grass seedheads",
-    windblown(mergeParts(ear), windTime),
+    windblown(mergeParts(ear), meadowTime),
     tufts.filter((_, i) => i % 5 === 0),
   );
 
@@ -765,6 +766,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
   const cloudMaterial = createModelMaterial();
   const volume = tint(new THREE.SphereGeometry(1, 80, 48), 0xf3f4ec);
   volume.userData.cloudBank = true;
+  volume.userData.cloudTime = meadowTime;
   const bankSize = new THREE.Vector3(4.2, 2.2, 1.85);
   const cloudTracks = banks.map((matrix) => {
     const bank = new THREE.Mesh(volume, cloudMaterial);
@@ -795,7 +797,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
   return {
     restingPoints,
     update(seconds: number) {
-      windTime.value = seconds;
+      meadowTime.value = seconds;
       anchors.forEach(({ rest, x, z, flex }, i) => {
         const offset = meadowBreeze(x, z, seconds) * flex;
         restingPoints[i][0] = rest[0] + offset;
@@ -803,7 +805,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
       });
       // At either end of this arc the entire cloud hull is outside the fixed camera's view.
       const halfArc = 1.1;
-      const drift = seconds * cloudDriftRate;
+      const drift = seconds * meadowCloudDriftRate;
       for (const { bank, radius, azimuth, yaw } of cloudTracks) {
         const angle =
           THREE.MathUtils.euclideanModulo(

@@ -312,7 +312,7 @@ test("wind sways blossoms while a resting butterfly stays on its flower", () => 
   );
 });
 
-test("modeled meadow clouds follow the tree sky's steady leftward drift and recycle beyond the frame", () => {
+test("meadow clouds evolve as they drift more slowly than the tree sky and recycle beyond the frame", () => {
   const scene = new THREE.Scene();
   const meadow = addMeadowLandscape(scene);
   const camera = createMeadowCamera();
@@ -322,11 +322,11 @@ test("modeled meadow clouds follow the tree sky's steady leftward drift and recy
   );
   const treeSky = new PrintedSky();
   treeSky.update(2, camera);
-  const expectedTravel = treeSky.mesh.material.uniforms.drift.value;
+  const treeTravel = treeSky.mesh.material.uniforms.drift.value;
   treeSky.dispose();
-  assert.ok(expectedTravel > 0);
 
   const banks = scene.getObjectByName("Cumulus banks").children;
+  const clock = banks[0].geometry.userData.cloudTime;
   function sample() {
     return banks.map((bank) => {
       bank.updateWorldMatrix(true, false);
@@ -340,9 +340,20 @@ test("modeled meadow clouds follow the tree sky's steady leftward drift and recy
     });
   }
   let previous = sample();
+  meadow.update(2);
+  const expectedTravel = previous[0].angle - sample()[0].angle;
+  assert.ok(
+    expectedTravel > 0 && expectedTravel < treeTravel,
+    "the meadow has a gentler leftward wind",
+  );
   const recycled = new Set();
-  for (let second = 2; second <= 200; second += 2) {
+  for (let second = 2; second <= 300; second += 2) {
     meadow.update(second);
+    assert.equal(
+      clock.value,
+      second,
+      "cloud density follows scene time across the offscreen wrap",
+    );
     const current = sample();
     assert.ok(
       current.some((bank) => bank.visible),
@@ -359,13 +370,19 @@ test("modeled meadow clouds follow the tree sky's steady leftward drift and recy
       } else {
         assert.ok(
           Math.abs(travel - expectedTravel) < 1e-8,
-          "each bank keeps the tree sky's angular speed",
+          "each bank keeps the same steady wind",
         );
       }
     });
     previous = current;
   }
   assert.equal(recycled.size, banks.length);
+  meadow.update(0);
+  assert.equal(
+    clock.value,
+    0,
+    "a still opening frame uses the original cloud shapes",
+  );
 });
 
 test("flock and specimen wings carry the same matte pigment on their animated geometry", () => {

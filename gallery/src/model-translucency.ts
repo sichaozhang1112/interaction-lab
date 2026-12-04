@@ -65,12 +65,19 @@ function shellMaterials(
   const joinFragment = hasJoins ? "varying float shellJoin;\n" : "";
   const joinAssign = hasJoins ? "shellJoin = joinVisibility;" : "";
   const joinClip = hasJoins ? "if (shellJoin < 0.0) discard;" : "";
-  const volumeVertex = cloud ? "uniform float cloudSeed;\n" + vaporVertex : "";
+  const volumeVertex = cloud
+    ? "uniform float cloudSeed, cloudTime;\n" + vaporVertex
+    : "";
   const volumeAssign = cloud
     ? "vapor = cloudVolume(position, (inverse(modelMatrix) * vec4(cameraPosition,1.0)).xyz, cloudSeed);"
     : "";
   const uniforms = {
-    ...(cloud ? { cloudSeed: { value: cloudSeed } } : {}),
+    ...(cloud
+      ? {
+          cloudSeed: { value: cloudSeed },
+          cloudTime: geometry.userData.cloudTime ?? { value: 0 },
+        }
+      : {}),
     shellSurface: surfaceOpacity,
     shellEdge: { value: 0.64 },
     shellHighlight: { value: 0.43 },

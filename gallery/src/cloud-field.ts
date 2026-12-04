@@ -40,7 +40,11 @@ export const vaporVertex = `
     return exp(-dot(offset,offset));
   }
   vec2 cloudVolume(vec3 point, vec3 eye, float seed) {
-    vaporPoint = point * vec3(9.4, 7.6, 8.0) + vec3(seed * 1.7, 1.3, seed * 0.9);
+    // Each bank starts at its composed shape. Its flanks and crest then billow at different rates.
+    vec3 phase = seed * vec3(0.71, 1.09, 0.47) + vec3(0.4, 2.1, 4.0);
+    vec3 swell = sin(phase + cloudTime * vec3(0.092, 0.071, 0.106)) - sin(phase);
+    vec3 flow = vec3(-0.24 * swell.y, 0.22 * swell.z, 0.16 * swell.x);
+    vaporPoint = point * vec3(9.4, 7.6, 8.0) + vec3(seed * 1.7, 1.3, seed * 0.9) + flow;
     vec3 ray = normalize(point-eye);
     vec3 closest = eye - dot(eye,ray)*ray;
     float halfChord = sqrt(max(0.0,1.0-dot(closest,closest)));
@@ -50,25 +54,31 @@ export const vaporVertex = `
     float s1 = sin(seed * 1.37);
     float s2 = cos(seed * 2.13);
     float s3 = sin(seed * 3.07);
+    vec3 leftCenter = vec3(-0.32 + 0.12 * s1, -0.02 + 0.08 * s3, 0.05) + vec3(-0.042, 0.066, 0.018) * swell.x;
+    vec3 rightCenter = vec3(0.36 - 0.10 * s2, 0.02 + 0.09 * s1, -0.06) + vec3(0.046, 0.055, -0.016) * swell.y;
+    vec3 crestCenter = vec3(-0.10 * s3, 0.36, -0.03) + vec3(0.032, 0.086, 0.021) * swell.z;
+    vec3 leftRadii = vec3(0.28, 0.34, 0.34) * (1.0 + 0.14 * swell.x);
+    vec3 rightRadii = vec3(0.27, 0.32, 0.34) * (1.0 + 0.13 * swell.y);
+    vec3 crestRadii = vec3(0.24, 0.28, 0.26) * (1.0 + 0.17 * swell.z);
     for (int i=0; i<12; i++) {
       // Multi-scale turbulent displacement breaks the smooth ellipsoid into craggy cumulus billows.
       vec3 warp = vec3(
-        noise(q * 2.8 + seed) - 0.5,
-        noise(q * 3.1 + seed + 11.4) - 0.5,
-        noise(q * 2.8 + seed + 23.7) - 0.5
+        noise(q * 2.8 + seed + flow) - 0.5,
+        noise(q * 3.1 + seed + 11.4 + flow) - 0.5,
+        noise(q * 2.8 + seed + 23.7 + flow) - 0.5
       ) * vec3(0.36, 0.34, 0.28);
       vec3 billow = q + warp;
       float envelope = 0.85 * lobe(billow, vec3(0.0, -0.24, 0.0), vec3(0.68, 0.19, 0.52))
-        + (0.88 + 0.18 * s2) * lobe(billow, vec3(-0.32 + 0.12 * s1, -0.02 + 0.08 * s3, 0.05), vec3(0.28, 0.34, 0.34))
+        + (0.88 + 0.18 * s2) * lobe(billow, leftCenter, leftRadii)
         + (1.08 + 0.16 * s1) * lobe(billow, vec3(0.18 * s1, 0.18 + 0.10 * s2, 0.02), vec3(0.30, 0.42, 0.38))
-        + (0.82 - 0.15 * s3) * lobe(billow, vec3(0.36 - 0.10 * s2, 0.02 + 0.09 * s1, -0.06), vec3(0.27, 0.32, 0.34))
+        + (0.82 - 0.15 * s3) * lobe(billow, rightCenter, rightRadii)
         + 0.62 * lobe(billow, vec3(-0.54, -0.14 + 0.06 * s2, -0.04), vec3(0.24, 0.20, 0.26))
         + 0.58 * lobe(billow, vec3(0.54, -0.12 - 0.05 * s1, 0.05), vec3(0.24, 0.20, 0.26))
-        + 0.72 * lobe(billow, vec3(-0.10 * s3, 0.36, -0.03), vec3(0.24, 0.28, 0.26));
+        + 0.72 * lobe(billow, crestCenter, crestRadii);
       // Fade density completely before the hull boundary so no ellipsoid rim ever appears.
       envelope *= 1.0 - smoothstep(0.30, 0.86, dot(q,q));
       if (envelope > 0.04) {
-        vec2 field = cloudDensityLight(q*vec3(5.6,3.8,3.4)+vec3(seed,1.8,3.1), envelope);
+        vec2 field = cloudDensityLight(q*vec3(5.6,3.8,3.4)+vec3(seed,1.8,3.1)+flow, envelope);
         float absorb = 1.0-exp(-2.4*field.x*stride);
         // Sculpted cumulus self-shadowing: luminous upper-left billows, deep cyanotype undersides.
         float sun = smoothstep(0.06, 0.94, field.y * 0.82 + q.y * 0.84 - q.x * 0.22 - 0.02);
