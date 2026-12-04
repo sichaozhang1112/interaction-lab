@@ -48,6 +48,10 @@ export function setupMeadowControls(
   bind("tone", print.cyanotypeTone.value, (value) => {
     print.cyanotypeTone.value = value;
   });
+  const grain = print.projectionOutput.uniforms.filmGrainStrength;
+  bind("grain", grain.value, (value) => {
+    grain.value = value;
+  });
   panel
     .querySelectorAll<HTMLButtonElement>(".picture-disclosure")
     .forEach((button) => {

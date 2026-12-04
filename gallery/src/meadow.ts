@@ -117,6 +117,9 @@ stage.start(
       stepFlock(flock, restingPoints, 1 / 60);
       accumulator -= 1 / 60;
     }
+    stage.print.projectionOutput.uniforms.filmFrame.value = Math.floor(
+      time * 24,
+    );
     updateGeometry();
     return true;
   },

@@ -88,6 +88,8 @@ export class TreePrint {
       paperMap: { value: null },
       resolution: { value: new THREE.Vector2(1, 1) },
       modelOpacity: { value: 1 },
+      filmGrainStrength: { value: 0 },
+      filmFrame: { value: 0 },
       dotSize: { value: 5 },
       blue: { value: true },
     },
@@ -96,6 +98,7 @@ export class TreePrint {
       uniform sampler2D tDiffuse;
       uniform vec2 resolution;
       uniform float modelOpacity;
+      uniform float filmGrainStrength, filmFrame;
       uniform bool naturalSky;
       uniform sampler2D surfaceMask, pigmentMap;
       uniform mat4 cameraWorld, clipToView;
@@ -119,6 +122,17 @@ export class TreePrint {
           sky = mix(sky, cloud, smoothstep(0.08,0.48,brightness));
           sky = mix(sky, pigment(vUv * resolution), 0.065);
           source.rgb = mix(sky, source.rgb, solid);
+        }
+        if (filmGrainStrength > 0.0) {
+          vec2 p = mat2(0.8, 0.6, -0.6, 0.8) * (vUv * resolution);
+          vec2 offset = mod(filmFrame * vec2(37.0, 61.0), vec2(233.0, 251.0));
+          float fine = noise(p * 1.17 + offset);
+          float clusters = noise(p * 0.52 - offset + 19.7);
+          float grain = mix(fine, clusters, 0.22) - 0.5;
+          // Grain varies in density across the finished image and tapers at the tonal extremes.
+          float luma = clamp(dot(source.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+          float midtones = 4.0 * luma * (1.0 - luma);
+          source.rgb += 0.32 * filmGrainStrength * midtones * grain;
         }
         if (modelOpacity >= 1.0) { gl_FragColor = source; return; }
         // The same paper used by the documents, independent of scene lighting.

@@ -88,6 +88,22 @@
           <input name="tone" type="range" min="0" max="1" step="0.01" />
         </label>
       </div>
+      <button
+        id="grain-toggle"
+        class="picture-disclosure"
+        type="button"
+        aria-controls="grain-control"
+        aria-expanded="false"
+      >
+        Film grain
+      </button>
+      <div id="grain-control" hidden>
+        <label>
+          <span>Grain strength</span
+          ><span class="reading" aria-hidden="true"></span>
+          <input name="grain" type="range" min="0" max="1" step="0.01" />
+        </label>
+      </div>
     </section>
     <script type="module" src="./src/meadow.ts"></script>
   </body>
