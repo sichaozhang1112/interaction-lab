@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { cloudField } from "./cloud-field";
 
-// Angular travel in radians per second for both gallery skies.
+// Angular travel in radians per second across the tree study's sky dome.
 export const cloudDriftRate = 0.012;
 
 /** A distant sky dome, rendered through the same cyanotype and paper passes as the tree. */

@@ -66,7 +66,7 @@ function shellMaterials(
   const joinAssign = hasJoins ? "shellJoin = joinVisibility;" : "";
   const joinClip = hasJoins ? "if (shellJoin < 0.0) discard;" : "";
   const volumeVertex = cloud
-    ? "uniform float cloudSeed, cloudTime;\n" + vaporVertex
+    ? "uniform float cloudSeed, cloudTime, cloudDensity;\n" + vaporVertex
     : "";
   const volumeAssign = cloud
     ? "vapor = cloudVolume(position, (inverse(modelMatrix) * vec4(cameraPosition,1.0)).xyz, cloudSeed);"
@@ -76,6 +76,7 @@ function shellMaterials(
       ? {
           cloudSeed: { value: cloudSeed },
           cloudTime: geometry.userData.cloudTime ?? { value: 0 },
+          cloudDensity: front.userData.cloudDensity ?? { value: 1 },
         }
       : {}),
     shellSurface: surfaceOpacity,

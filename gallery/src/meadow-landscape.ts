@@ -3,13 +3,13 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 import type { Vec3 } from "./butterfly-motion";
 import { createModelMaterial } from "./print-stage";
-import { cloudDriftRate, PrintedSky } from "./printed-sky";
+import { PrintedSky } from "./printed-sky";
 import { crosswind, meadowBreeze, windblown } from "./meadow-wind";
 
 const turn = Math.PI * 2;
 const noise = new ImprovedNoise();
 const cameraZ = 18;
-const meadowCloudDriftRate = 0.7 * cloudDriftRate;
+const cloudApproachSpeed = 0.4; // World units per second toward the viewer.
 const farmX = -20,
   farmZ = -57;
 export const meadowFlightZ = -27;
@@ -763,23 +763,42 @@ export function addMeadowLandscape(scene: THREE.Scene) {
   ];
   const clouds = new THREE.Group();
   clouds.name = "Cumulus banks";
-  const cloudMaterial = createModelMaterial();
   const volume = tint(new THREE.SphereGeometry(1, 80, 48), 0xf3f4ec);
   volume.userData.cloudBank = true;
   volume.userData.cloudTime = meadowTime;
   const bankSize = new THREE.Vector3(4.2, 2.2, 1.85);
-  const cloudTracks = banks.map((matrix) => {
-    const bank = new THREE.Mesh(volume, cloudMaterial);
-    bank.applyMatrix4(matrix.scale(bankSize));
-    const { x, z } = bank.position;
-    clouds.add(bank);
-    return {
-      bank,
-      radius: Math.hypot(x, cameraZ - z),
-      azimuth: Math.atan2(x, cameraZ - z),
-      yaw: bank.rotation.y,
-    };
-  });
+  const layerSpacing = 128;
+  const cloudTracks = [0, layerSpacing].flatMap((offset) =>
+    banks.map((matrix) => {
+      const bank = new THREE.Mesh(volume, createModelMaterial());
+      bank.applyMatrix4(matrix);
+      bank.scale.multiply(bankSize);
+      bank.position.z -= offset;
+      const density = new THREE.Uniform(1);
+      bank.material.userData.cloudDensity = density;
+      clouds.add(bank);
+      return { bank, startDepth: cameraZ - bank.position.z, density };
+    }),
+  );
+  function moveClouds(seconds: number) {
+    // A new layer condenses on the horizon while the nearer one thins out overhead.
+    const nearBoundary = 16;
+    const travel = seconds * cloudApproachSpeed;
+    for (const { bank, startDepth, density } of cloudTracks) {
+      const depth =
+        nearBoundary +
+        THREE.MathUtils.euclideanModulo(
+          startDepth - nearBoundary - travel,
+          2 * layerSpacing,
+        );
+      bank.position.z = cameraZ - depth;
+      density.value =
+        THREE.MathUtils.smoothstep(depth, 24, 52) *
+        (1 - THREE.MathUtils.smoothstep(depth, 145, 205));
+      bank.visible = density.value > 0;
+    }
+  }
+  moveClouds(0);
   scene.add(clouds);
   // A taller flower in the same patch can cover an otherwise valid landing site.
   const ray = new THREE.Raycaster(
@@ -803,19 +822,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
         restingPoints[i][0] = rest[0] + offset;
         restingPoints[i][2] = rest[2] + offset * crosswind;
       });
-      // At either end of this arc the entire cloud hull is outside the fixed camera's view.
-      const halfArc = 1.1;
-      const drift = seconds * meadowCloudDriftRate;
-      for (const { bank, radius, azimuth, yaw } of cloudTracks) {
-        const angle =
-          THREE.MathUtils.euclideanModulo(
-            azimuth - drift + halfArc,
-            2 * halfArc,
-          ) - halfArc;
-        bank.position.x = radius * Math.sin(angle);
-        bank.position.z = cameraZ - radius * Math.cos(angle);
-        bank.rotation.y = yaw + azimuth - angle;
-      }
+      moveClouds(seconds);
     },
   };
 }

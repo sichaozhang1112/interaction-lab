@@ -312,7 +312,7 @@ test("wind sways blossoms while a resting butterfly stays on its flower", () => 
   );
 });
 
-test("meadow clouds evolve as they drift more slowly than the tree sky and recycle beyond the frame", () => {
+test("meadow clouds approach the fixed lens, grow in perspective and recycle only after dissolving", () => {
   const scene = new THREE.Scene();
   const meadow = addMeadowLandscape(scene);
   const camera = createMeadowCamera();
@@ -320,69 +320,93 @@ test("meadow clouds evolve as they drift more slowly than the tree sky and recyc
   const view = new THREE.Frustum().setFromProjectionMatrix(
     camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse),
   );
-  const treeSky = new PrintedSky();
-  treeSky.update(2, camera);
-  const treeTravel = treeSky.mesh.material.uniforms.drift.value;
-  treeSky.dispose();
-
   const banks = scene.getObjectByName("Cumulus banks").children;
   const clock = banks[0].geometry.userData.cloudTime;
   function sample() {
     return banks.map((bank) => {
       bank.updateWorldMatrix(true, false);
       return {
-        angle: Math.atan2(
-          bank.position.x - camera.position.x,
-          camera.position.z - bank.position.z,
-        ),
-        visible: view.intersectsObject(bank),
+        position: bank.position.clone(),
+        density: bank.material.userData.cloudDensity.value,
+        inFrame: bank.visible && view.intersectsObject(bank),
       };
     });
   }
-  let previous = sample();
-  meadow.update(2);
-  const expectedTravel = previous[0].angle - sample()[0].angle;
+  function projectedWidth(bank) {
+    bank.updateWorldMatrix(true, false);
+    const project = (x) =>
+      new THREE.Vector3(x, 0, 0).applyMatrix4(bank.matrixWorld).project(camera)
+        .x;
+    return Math.abs(project(0.5) - project(-0.5));
+  }
+  const initial = sample();
+  const index = initial.findIndex((bank) => bank.inFrame && bank.density === 1);
+  assert.ok(index >= 0);
+  const width = projectedWidth(banks[index]);
+  meadow.update(4);
+  const distance = banks[index].position.z - initial[index].position.z;
   assert.ok(
-    expectedTravel > 0 && expectedTravel < treeTravel,
-    "the meadow has a gentler leftward wind",
+    distance > 0 && distance < 2.4,
+    "a cloud covers a short forward distance in four seconds",
   );
+  assert.ok(
+    projectedWidth(banks[index]) > width,
+    "perspective makes the approaching cloud larger",
+  );
+
+  let previous = initial;
   const recycled = new Set();
-  for (let second = 2; second <= 300; second += 2) {
+  let condensing = false,
+    dissolving = false;
+  for (let second = 4; second <= 720; second += 4) {
     meadow.update(second);
-    assert.equal(
-      clock.value,
-      second,
-      "cloud density follows scene time across the offscreen wrap",
-    );
     const current = sample();
+    assert.equal(clock.value, second);
     assert.ok(
-      current.some((bank) => bank.visible),
-      "clouds keep entering the sky on long visits",
+      current.some((bank) => bank.inFrame && bank.density > 0.2),
+      "incoming layers keep the sky populated",
     );
     current.forEach((bank, i) => {
-      const travel = previous[i].angle - bank.angle;
-      if (travel < 0) {
-        assert.ok(
-          !previous[i].visible && !bank.visible,
-          "a bank can wrap only when its full hull is offscreen",
+      assert.equal(
+        bank.position.x,
+        initial[i].position.x,
+        "the bank holds its crosswind position",
+      );
+      assert.equal(
+        bank.position.y,
+        initial[i].position.y,
+        "the bank travels at cloud height",
+      );
+      const advance = bank.position.z - previous[i].position.z;
+      if (advance < 0) {
+        assert.equal(previous[i].density, 0);
+        assert.equal(
+          bank.density,
+          0,
+          "the recycled cloud starts clear at the far end",
         );
         recycled.add(i);
       } else {
         assert.ok(
-          Math.abs(travel - expectedTravel) < 1e-8,
-          "each bank keeps the same steady wind",
+          Math.abs(advance - distance) < 1e-8,
+          "the wind carries each bank steadily toward the camera",
         );
       }
+      const gain = bank.density - previous[i].density;
+      assert.ok(
+        Math.abs(gain) < 0.12,
+        "the bank fades smoothly during formation and dissipation",
+      );
+      if (gain > 0) condensing = true;
+      if (gain < 0) dissolving = true;
     });
     previous = current;
   }
   assert.equal(recycled.size, banks.length);
+  assert.ok(condensing && dissolving);
   meadow.update(0);
-  assert.equal(
-    clock.value,
-    0,
-    "a still opening frame uses the original cloud shapes",
-  );
+  assert.equal(clock.value, 0);
+  assert.deepEqual(sample(), initial, "the opening sky is reproducible");
 });
 
 test("flock and specimen wings carry the same matte pigment on their animated geometry", () => {
