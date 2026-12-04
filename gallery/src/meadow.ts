@@ -19,13 +19,17 @@ const stage = createPrintStage(camera, {
   pigmentStrength: 0.92,
 });
 stage.renderer.toneMappingExposure = 1.06;
-stage.print.backgroundRatio.value = 1;
+stage.print.backgroundRatio.value = 0.68;
 stage.print.surfaceOpacity.value = 1;
-stage.print.paperTextureStrength.value = 0.65;
+stage.print.paperTextureStrength.value = 0;
 stage.print.naturalSky.value = true;
-stage.print.cyanotypeTone.value = 0.37;
-stage.print.projectionOutput.uniforms.filmGradeStrength.value = 1;
-stage.print.projectionOutput.uniforms.filmGrainStrength.value = 0.18;
+stage.print.cyanotypeTone.value = 0.36;
+const film = stage.print.projectionOutput.uniforms;
+film.saturation.value = 1.61;
+film.filmGradeStrength.value = 0.66;
+film.filmWarmth.value = 0.09;
+film.filmContrast.value = 0.22;
+film.filmGrainStrength.value = 0.47;
 stage.print.halftone.uniforms.screenEnabled.value = false;
 stage.print.halftone.uniforms.dotSize.value = 3;
 stage.print.halftone.uniforms.toneStrength.value = 1.45;
@@ -118,9 +122,7 @@ stage.start(
       stepFlock(flock, restingPoints, 1 / 60);
       accumulator -= 1 / 60;
     }
-    stage.print.projectionOutput.uniforms.filmFrame.value = Math.floor(
-      time * 24,
-    );
+    film.filmFrame.value = Math.floor(time * 24);
     updateGeometry();
     return true;
   },
