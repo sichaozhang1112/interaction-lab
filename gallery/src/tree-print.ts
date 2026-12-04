@@ -92,6 +92,9 @@ export class TreePrint {
       resolution: { value: new THREE.Vector2(1, 1) },
       modelOpacity: { value: 1 },
       landscapeDepth: { value: null },
+      filmGradeStrength: { value: 0 },
+      filmWarmth: { value: 0 },
+      filmContrast: { value: 0 },
       filmGrainStrength: { value: 0 },
       filmFrame: { value: 0 },
       dotSize: { value: 5 },
@@ -102,6 +105,7 @@ export class TreePrint {
       uniform sampler2D tDiffuse;
       uniform vec2 resolution;
       uniform float modelOpacity;
+      uniform float filmGradeStrength, filmWarmth, filmContrast;
       uniform float filmGrainStrength, filmFrame;
       uniform bool naturalSky;
       uniform sampler2D surfaceMask, pigmentMap;
@@ -146,6 +150,8 @@ export class TreePrint {
             source.rgb = mix(source.rgb, vec3(0.64,0.72,0.75), air);
           }
           source.rgb = mix(sky, source.rgb, solid);
+        }
+        if (filmGradeStrength > 0.0) {
           // Lift the toe, roll pale petals into the shoulder, and keep the shadow dye slightly cool.
           float value = max(dot(source.rgb, vec3(0.2126,0.7152,0.0722)), 0.0);
           float shoulder = max(value - 0.69, 0.0);
@@ -154,7 +160,11 @@ export class TreePrint {
           filmValue -= 0.032 * exp(-25.0*(value-0.32)*(value-0.32));
           vec3 color = (source.rgb-value) * mix(0.99,0.77,highlights);
           vec3 balance = mix(vec3(-0.004,0.001,0.015),vec3(0.024,0.011,-0.008),highlights);
-          source.rgb = clamp(filmValue + color + balance, 0.0, 1.0);
+          float tone = clamp(filmValue, 0.0, 1.0);
+          filmValue += filmContrast * (smoothstep(0.0, 1.0, tone) - tone);
+          balance += filmWarmth * vec3(0.095,-0.012,-0.155) * (0.15 + 3.4*tone*(1.0-tone));
+          vec3 graded = clamp(filmValue + color + balance, 0.0, 1.0);
+          source.rgb = mix(clamp(source.rgb, 0.0, 1.0), graded, filmGradeStrength);
         }
         if (filmGrainStrength > 0.0) {
           vec2 p = mat2(0.8, 0.6, -0.6, 0.8) * (vUv * resolution);

@@ -123,6 +123,17 @@ body[data-work="meadow"] {
   content: "−";
 }
 
+#grade-control fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#grade-control fieldset:disabled {
+  opacity: 0.55;
+}
+
 #picture-panel label {
   display: grid;
   grid-template-columns: 1fr auto;

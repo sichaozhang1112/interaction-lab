@@ -89,6 +89,33 @@
         </label>
       </div>
       <button
+        id="grade-toggle"
+        class="picture-disclosure"
+        type="button"
+        aria-controls="grade-control"
+        aria-expanded="false"
+      >
+        Film color
+      </button>
+      <div id="grade-control" hidden>
+        <label>
+          <span>Grade strength</span
+          ><span class="reading" aria-hidden="true"></span>
+          <input name="grade" type="range" min="0" max="1" step="0.01" />
+        </label>
+        <fieldset aria-label="Film color adjustments">
+          <label>
+            <span>Warmth</span><span class="reading" aria-hidden="true"></span>
+            <input name="warmth" type="range" min="-1" max="1" step="0.01" />
+          </label>
+          <label>
+            <span>Contrast</span
+            ><span class="reading" aria-hidden="true"></span>
+            <input name="contrast" type="range" min="-1" max="1" step="0.01" />
+          </label>
+        </fieldset>
+      </div>
+      <button
         id="grain-toggle"
         class="picture-disclosure"
         type="button"

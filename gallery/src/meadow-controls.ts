@@ -9,7 +9,12 @@ export function setupMeadowControls(
   const defaults: (() => void)[] = [];
   const { print } = stage;
 
-  function bind(name: string, initial: number, set: (value: number) => void) {
+  function bind(
+    name: string,
+    initial: number,
+    set: (value: number) => void,
+    format = (value: number) => `${Math.round(value * 100)}%`,
+  ) {
     const input = panel.querySelector<HTMLInputElement>(
       `input[name="${name}"]`,
     )!;
@@ -17,7 +22,7 @@ export function setupMeadowControls(
       .closest("label")!
       .querySelector<HTMLElement>(".reading")!;
     function display() {
-      const text = `${Math.round(input.valueAsNumber * 100)}%`;
+      const text = format(input.valueAsNumber);
       reading.textContent = text;
       input.setAttribute("aria-valuetext", text);
     }
@@ -48,9 +53,36 @@ export function setupMeadowControls(
   bind("tone", print.cyanotypeTone.value, (value) => {
     print.cyanotypeTone.value = value;
   });
-  const grain = print.projectionOutput.uniforms.filmGrainStrength;
-  bind("grain", grain.value, (value) => {
-    grain.value = value;
+  const film = print.projectionOutput.uniforms;
+  const adjustments = panel.querySelector<HTMLFieldSetElement>(
+    "#grade-control fieldset",
+  )!;
+  adjustments.disabled = film.filmGradeStrength.value === 0;
+  bind("grade", film.filmGradeStrength.value, (value) => {
+    film.filmGradeStrength.value = value;
+    adjustments.disabled = value === 0;
+  });
+  bind(
+    "warmth",
+    film.filmWarmth.value,
+    (value) => {
+      film.filmWarmth.value = value;
+    },
+    (value) =>
+      value === 0
+        ? "Neutral"
+        : `${Math.round(Math.abs(value) * 100)}% ${value < 0 ? "cooler" : "warmer"}`,
+  );
+  bind(
+    "contrast",
+    film.filmContrast.value,
+    (value) => {
+      film.filmContrast.value = value;
+    },
+    (value) => `${value > 0 ? "+" : ""}${Math.round(value * 100)}%`,
+  );
+  bind("grain", film.filmGrainStrength.value, (value) => {
+    film.filmGrainStrength.value = value;
   });
   panel
     .querySelectorAll<HTMLButtonElement>(".picture-disclosure")

@@ -24,6 +24,7 @@ stage.print.surfaceOpacity.value = 1;
 stage.print.paperTextureStrength.value = 0.65;
 stage.print.naturalSky.value = true;
 stage.print.cyanotypeTone.value = 0.37;
+stage.print.projectionOutput.uniforms.filmGradeStrength.value = 1;
 stage.print.projectionOutput.uniforms.filmGrainStrength.value = 0.18;
 stage.print.halftone.uniforms.screenEnabled.value = false;
 stage.print.halftone.uniforms.dotSize.value = 3;
