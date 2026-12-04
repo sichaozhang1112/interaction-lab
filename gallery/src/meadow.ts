@@ -9,13 +9,11 @@ import {
   stepFlock,
   wingAngle,
 } from "./butterfly-motion";
-import { addMeadowLandscape, meadowFlightZ } from "./meadow-landscape";
+import { addMeadowLandscape, createMeadowCamera } from "./meadow-landscape";
 import { createModelMaterial, createPrintStage } from "./print-stage";
 import { setupMeadowControls } from "./meadow-controls";
 
-const camera = new THREE.PerspectiveCamera(43, 16 / 9, 0.1, 260);
-camera.position.set(0, 2.7, 18);
-camera.lookAt(0, 3.6, -3);
+const camera = createMeadowCamera();
 const stage = createPrintStage(camera, {
   pixelRatioLimit: 1.5,
   pigmentStrength: 0.92,
@@ -26,24 +24,26 @@ stage.print.surfaceOpacity.value = 1;
 stage.print.paperTextureStrength.value = 0.65;
 stage.print.naturalSky.value = true;
 stage.print.cyanotypeTone.value = 0.37;
+stage.print.projectionOutput.uniforms.filmGrainStrength.value = 0.18;
 stage.print.halftone.uniforms.screenEnabled.value = false;
 stage.print.halftone.uniforms.dotSize.value = 3;
 stage.print.halftone.uniforms.toneStrength.value = 1.45;
 stage.print.halftone.uniforms.colorOffset.value = 0.52;
 stage.print.highlightGlow.strength = 0.44;
+const sun = new THREE.DirectionalLight(0xfff4df, 2.2);
+sun.position.set(-32, 34, 24);
+stage.scene.add(sun);
 const meadow = addMeadowLandscape(stage.scene);
 const { restingPoints } = meadow;
 
 function sceneFlock() {
   const agents = createFlock(18, restingPoints);
   agents.forEach((agent, i) => {
-    agent.flightHeight = 2 + ((i * 1.7) % 6.5);
-    if (i % 4 === 0) return;
-    agent.position = [
-      -13 + ((i * 7.3) % 26),
-      2.4 + ((i * 1.4) % 7.8),
-      meadowFlightZ + ((i % 5) - 2) * 2.1,
-    ];
+    agent.flightHeight = 1.9 + ((i * 1.7) % 2.2);
+    if (i % 3 !== 1) return;
+    agent.position[0] += 1.6 * Math.sin(agent.phase);
+    agent.position[1] += 1.1 + ((i * 0.7) % 2.3);
+    agent.position[2] += 1.3 * Math.cos(agent.phase);
     beginBehavior(agent, "flying");
     agent.age = (i % 5) * 0.7;
   });
@@ -64,7 +64,7 @@ let accumulator = 0;
 const matrix = new THREE.Matrix4(),
   angles = new THREE.Euler(),
   rotation = new THREE.Quaternion(),
-  scale = new THREE.Vector3(0.32, 0.32, 0.32),
+  scale = new THREE.Vector3(0.16, 0.16, 0.16),
   position = new THREE.Vector3();
 function updateGeometry(): void {
   const outputPosition = merged.getAttribute("position").array as Float32Array;

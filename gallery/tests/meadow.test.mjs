@@ -8,9 +8,8 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
 });
 after(() => vite.close());
-const { addMeadowLandscape, meadowFlightZ } = await vite.ssrLoadModule(
-  "/src/meadow-landscape.ts",
-);
+const { addMeadowLandscape, createMeadowCamera, meadowFlightZ } =
+  await vite.ssrLoadModule("/src/meadow-landscape.ts");
 const { createArthropod, createButterflyMesh } = await vite.ssrLoadModule(
   "/src/arthropod-models.ts",
 );
@@ -35,6 +34,8 @@ test("the thinner flower field has natural pigments, one distant farmhouse and r
     "Daisies",
     "Cosmos",
     "Meadow grasses",
+    "Grass seedheads",
+    "Distant hedgerows",
     "Broadleaf woodland",
     "Poplar woodland",
     "Farmhouse",
@@ -148,6 +149,110 @@ test("the thinner flower field has natural pigments, one distant farmhouse and r
   }
 });
 
+test("the fixed view frames an unobstructed farmhouse beneath the descending tree line", () => {
+  const scene = new THREE.Scene();
+  addMeadowLandscape(scene);
+  const camera = createMeadowCamera();
+  camera.updateMatrixWorld();
+  scene.updateMatrixWorld(true);
+  function frame(point) {
+    point.project(camera);
+    return new THREE.Vector2((point.x + 1) / 2, (1 - point.y) / 2);
+  }
+
+  const house = scene.getObjectByName("Farmhouse");
+  const vertices = house.geometry.getAttribute("position");
+  const footprint = new THREE.Box2();
+  for (let i = 0; i < vertices.count; i++) {
+    const point = new THREE.Vector3().fromBufferAttribute(vertices, i);
+    footprint.expandByPoint(frame(house.localToWorld(point)));
+  }
+  const center = footprint.getCenter(new THREE.Vector2());
+  const size = footprint.getSize(new THREE.Vector2());
+  assert.ok(
+    Math.abs(center.x - 0.31) < 0.02 && Math.abs(center.y - 0.625) < 0.02,
+  );
+  assert.ok(
+    size.x > 0.05 && size.x < 0.071 && size.y > 0.033 && size.y < 0.054,
+    "the farmhouse reads as a small, low building on the horizon",
+  );
+  for (const window of [
+    new THREE.Vector3(-0.66, 0.91, 2.15),
+    new THREE.Vector3(1.34, 0.92, 0),
+  ]) {
+    const direction = house.localToWorld(window).sub(camera.position);
+    const ray = new THREE.Raycaster(
+      camera.position,
+      direction.clone().normalize(),
+      0,
+      direction.length() + 0.15,
+    );
+    assert.equal(
+      ray.intersectObjects(scene.children)[0]?.object,
+      house,
+      "foreground blossoms and trees leave the farmhouse windows visible",
+    );
+  }
+
+  const matrix = new THREE.Matrix4();
+  const nearFlowers = [false, false];
+  for (const name of ["Daisies", "Cosmos"]) {
+    for (const batch of scene.getObjectByName(name).children) {
+      const geo = batch.geometry;
+      const petal = new THREE.Vector3().fromBufferAttribute(
+        geo.getAttribute("position"),
+        geo.getAttribute("petalTint").array.indexOf(1),
+      );
+      for (let i = 0; i < batch.count; i++) {
+        batch.getMatrixAt(i, matrix);
+        const point = petal
+          .clone()
+          .applyMatrix4(matrix)
+          .applyMatrix4(batch.matrixWorld);
+        if (
+          point.z < 9 ||
+          new THREE.Vector3().setFromMatrixScale(matrix).x < 0.95
+        )
+          continue;
+        const p = frame(point);
+        if (p.y < 0.75 || p.y > 0.96) continue;
+        if (p.x > 0 && p.x < 0.13) nearFlowers[0] = true;
+        if (p.x > 0.85 && p.x < 1) nearFlowers[1] = true;
+      }
+    }
+  }
+  assert.ok(
+    nearFlowers.every(Boolean),
+    "large near blossoms frame both lower edges",
+  );
+  let left = 1,
+    right = 1;
+  for (const name of ["Broadleaf woodland", "Poplar woodland"]) {
+    for (const batch of scene.getObjectByName(name).children) {
+      batch.geometry.computeBoundingBox();
+      const top = batch.geometry.boundingBox.max.y;
+      for (let i = 0; i < batch.count; i++) {
+        batch.getMatrixAt(i, matrix);
+        const p = frame(
+          new THREE.Vector3(0, top, 0)
+            .applyMatrix4(matrix)
+            .applyMatrix4(batch.matrixWorld),
+        );
+        if (p.x >= 0 && p.x < 0.2) left = Math.min(left, p.y);
+        if (p.x >= 0.55 && p.x <= 1) right = Math.min(right, p.y);
+      }
+    }
+  }
+  assert.ok(
+    left > 0.43 &&
+      left < 0.5 &&
+      right > 0.55 &&
+      right < 0.63 &&
+      right - left > 0.1,
+    "tall crowns frame the left edge while the distant right hedgerows leave open sky",
+  );
+});
+
 test("wind moves blossoms and clouds while a resting butterfly stays on its flower", () => {
   const scene = new THREE.Scene();
   const field = addMeadowLandscape(scene);
@@ -248,6 +353,7 @@ test("instanced plants register their two shells and their pigment at the same w
   const print = {
     surfaceOpacity: new THREE.Uniform(0.4),
     halftone: { enabled: true, uniforms },
+    projectionOutput: { uniforms: { landscapeDepth: { value: null } } },
     cyanotype: { uniforms: { usePigmentValues: { value: false } } },
   };
   const draw = setupTranslucency([{ mesh: plants }], print);
@@ -309,6 +415,11 @@ test("instanced plants register their two shells and their pigment at the same w
   assert.ok(
     rear.matrixWorld.equals(plants.matrixWorld),
     "shrinking shells must not move the plants toward the batch origin",
+  );
+  assert.equal(
+    print.projectionOutput.uniforms.landscapeDepth.value,
+    passes[0].depthTexture,
+    "the lens focuses using the same foreground surfaces as the pigment pass",
   );
   assert.equal(target, null);
 });

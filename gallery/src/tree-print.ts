@@ -19,6 +19,9 @@ const palette = `
   const vec3 paper = vec3(0.94, 0.95, 0.89);
 `;
 
+// Carry cloud luminance below the paper bloom threshold until the sky is composed.
+const cloudSignalScale = 0.66;
+
 // Fixed screen-space paper: no time term, so a paused print never shimmers.
 const paperTexture = `
   uniform sampler2D paperMap;
@@ -62,7 +65,7 @@ const layeredPigment = `
     // The rear silhouette and its lit edge remain visible through a thin front face.
     float contrast = dot(next.rgb - front.rgb, vec3(0.2126,0.7152,0.0722));
     return InkLayers((front.rgb * first + next.rgb * second) / max(ink,0.0001),
-      ink, through * (0.24 * contrast + 0.10 * nextSurface.r));
+      ink, through * (0.26 * contrast + 0.14 * nextSurface.r));
   }
 `;
 
@@ -88,6 +91,7 @@ export class TreePrint {
       paperMap: { value: null },
       resolution: { value: new THREE.Vector2(1, 1) },
       modelOpacity: { value: 1 },
+      landscapeDepth: { value: null },
       filmGrainStrength: { value: 0 },
       filmFrame: { value: 0 },
       dotSize: { value: 5 },
@@ -101,6 +105,7 @@ export class TreePrint {
       uniform float filmGrainStrength, filmFrame;
       uniform bool naturalSky;
       uniform sampler2D surfaceMask, pigmentMap;
+      uniform sampler2D landscapeDepth;
       uniform mat4 cameraWorld, clipToView;
       uniform float dotSize;
       uniform bool blue;
@@ -114,14 +119,42 @@ export class TreePrint {
           float solid = surface.g * texture2D(pigmentMap, vUv).a;
           vec4 viewRay = clipToView * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
           float elevation = normalize(mat3(cameraWorld) * viewRay.xyz).y;
-          float altitude = 1.0 - exp(-4.2 * max(0.0, elevation));
-          vec3 sky = mix(vec3(0.82,0.875,0.90), vec3(0.36,0.60,0.82), altitude);
+          float altitude = pow(clamp(elevation / 0.53, 0.0, 1.0), 0.78);
+          vec3 sky = mix(vec3(0.80,0.87,0.92), vec3(0.155,0.375,0.655), altitude);
           // The scene has already composited all overlapping cloud volumes in depth order.
-          float brightness = source.r;
-          vec3 cloud = mix(vec3(0.69,0.75,0.81), vec3(0.985,0.98,0.965), smoothstep(0.25,0.82,brightness));
-          sky = mix(sky, cloud, smoothstep(0.08,0.48,brightness));
+          float brightness = source.r / ${cloudSignalScale};
+          vec3 cloud = mix(vec3(0.60,0.68,0.75), vec3(0.975,0.969,0.94), smoothstep(0.28,0.93,brightness));
+          float cloudContrast = mix(0.30, 1.0, smoothstep(0.025,0.24,elevation));
+          sky = mix(sky, cloud, cloudContrast * smoothstep(0.09,0.56,brightness));
           sky = mix(sky, pigment(vUv * resolution), 0.065);
+          if (solid > 0.0) {
+            float depth = texture2D(landscapeDepth, vUv).r;
+            vec4 position = clipToView * vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+            float distanceToLens = -position.z / position.w;
+            // A close blossom falls in front of the focal plane. The film grain is added after the lens blur.
+            float blur = 3.2 * (1.0 - smoothstep(3.8, 11.0, distanceToLens)) * resolution.y / 720.0;
+            if (blur > 0.15) {
+              vec3 sum = 2.0 * source.rgb;
+              for (int i = 0; i < 8; i++) {
+                float n = float(i) + 0.5;
+                vec2 disc = vec2(cos(n*2.39996), sin(n*2.39996)) * sqrt(n/8.0);
+                sum += texture2D(tDiffuse, vUv + disc * blur / resolution).rgb;
+              }
+              source.rgb = sum * 0.1;
+            }
+            float air = 0.52 * smoothstep(35.0, 145.0, distanceToLens);
+            source.rgb = mix(source.rgb, vec3(0.64,0.72,0.75), air);
+          }
           source.rgb = mix(sky, source.rgb, solid);
+          // Lift the toe, roll pale petals into the shoulder, and keep the shadow dye slightly cool.
+          float value = max(dot(source.rgb, vec3(0.2126,0.7152,0.0722)), 0.0);
+          float shoulder = max(value - 0.69, 0.0);
+          float filmValue = min(value, 0.69) + 0.38 * (1.0-exp(-shoulder/0.38)) + 0.025 * exp(-7.5*value);
+          float highlights = smoothstep(0.42, 0.95, value);
+          filmValue -= 0.032 * exp(-25.0*(value-0.32)*(value-0.32));
+          vec3 color = (source.rgb-value) * mix(0.99,0.77,highlights);
+          vec3 balance = mix(vec3(-0.004,0.001,0.015),vec3(0.024,0.011,-0.008),highlights);
+          source.rgb = clamp(filmValue + color + balance, 0.0, 1.0);
         }
         if (filmGrainStrength > 0.0) {
           vec2 p = mat2(0.8, 0.6, -0.6, 0.8) * (vUv * resolution);
@@ -200,10 +233,15 @@ export class TreePrint {
             daylight = mix(source, dye.color * (0.52 + 0.55 * light) + dye.transmittedLight,
                            coverage * smoothstep(0.0, 0.62, dye.opacity));
             float value = dot(dye.color, vec3(0.2126,0.7152,0.0722));
+            float peak = max(max(dye.color.r, dye.color.g), dye.color.b);
+            float span = peak - min(min(dye.color.r, dye.color.g), dye.color.b);
+            // Lift vivid blossoms and wings without washing out dark turf and foliage shadows.
+            float floralLift = smoothstep(0.15, 0.48, span) * smoothstep(0.24, 0.78, peak);
+            float toneVal = mix(value, max(value, peak * 0.86), floralLift * 0.72);
             // The pigment sets the diffuse value; the library shell supplies relief and highlights.
-            float diffuse = (0.018 + 0.62 * pow(value, 2.8)) * dye.opacity;
-            float reflected = light * (0.14 + 0.78 * value);
-            light = mix(light, diffuse + (1.0 - diffuse) * reflected * 0.72 + dye.transmittedLight, coverage);
+            float diffuse = (0.014 + 0.56 * pow(toneVal, 2.05)) * dye.opacity;
+            float reflected = light * (0.12 + 0.82 * toneVal);
+            light = mix(light, diffuse + (1.0 - diffuse) * reflected * 0.78 + dye.transmittedLight, coverage);
           }
           float exposure = smoothstep(0.13, 0.82, light);
           float tooth = noise(pixel / 1.6);
@@ -211,7 +249,7 @@ export class TreePrint {
           exposure *= mix(1.0, 0.80 + 0.20 * smoothstep(0.20, 0.65, tooth), paperTextureStrength);
           vec3 developed = mix(pigment(pixel), paperColor(pixel), exposure);
           vec3 result = mix(daylight, developed, cyanotypeTone);
-          if (naturalSky) result = mix(vec3(skyLight), result, solid);
+          if (naturalSky) result = mix(vec3(${cloudSignalScale} * skyLight), result, solid);
           gl_FragColor = vec4(result, 1.0);
         }
       `,
@@ -321,9 +359,9 @@ export class TreePrint {
               vec3 chroma = dye.color - dot(dye.color, vec3(0.2126,0.7152,0.0722));
               float saturation = max(max(chroma.r,chroma.g),chroma.b) - min(min(chroma.r,chroma.g),chroma.b);
               float luminance = dot(result, vec3(0.2126,0.7152,0.0722));
-              float wash = cyanotypeTone * pigmentStrength * dye.opacity * smoothstep(0.035,0.24,saturation);
-              wash *= smoothstep(0.07,0.30,luminance) * (1.0-smoothstep(0.68,1.0,luminance));
-              result += wash * (chroma * 1.20 - (result - luminance) * 0.72);
+              float wash = cyanotypeTone * pigmentStrength * dye.opacity * smoothstep(0.03,0.22,saturation);
+              wash *= smoothstep(0.06,0.26,luminance) * (1.0-smoothstep(0.84,1.04,luminance));
+              result = clamp(result + wash * (chroma * 1.28 - (result - luminance) * 0.68), 0.0, 1.0);
             }
           }
           gl_FragColor = vec4(result, 1.0);

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { TreePrint } from "./tree-print";
-import { vaporVertex } from "./cloud-field";
+import { vaporFragment, vaporVertex } from "./cloud-field";
 import { windVertex } from "./meadow-wind";
 
 type ModelMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
@@ -39,9 +39,20 @@ function shellMaterials(
 ) {
   const hasJoins = geometry.hasAttribute("joinVisibility");
   const cloud = geometry.userData.cloudBank === true;
+  const terrainBed = geometry.userData.terrainBed === true;
+  const foliageMass = geometry.userData.foliageMass === true;
+  const grassTuft = geometry.userData.grassTuft === true;
   const wind = geometry.userData.windTime as THREE.IUniform<number> | undefined;
   const petals = geometry.hasAttribute("petalTint");
   const wings = !!depthUniforms && geometry.hasAttribute("wingSide");
+  const edgeWeight = terrainBed
+    ? 0.16
+    : foliageMass
+      ? 0.36
+      : grassTuft
+        ? 0.56
+        : 1.0;
+  const backWeight = terrainBed ? 0.0 : foliageMass ? 0.45 : 1.0;
   const plantInputs =
     (wind ? windVertex : "") + (petals ? "attribute float petalTint;\n" : "");
   const instanceInk = petals
@@ -136,7 +147,7 @@ function shellMaterials(
       );
       shader.fragmentShader =
         joinFragment +
-        (cloud ? "varying vec2 vapor;\n" : "") +
+        (cloud ? vaporFragment : "") +
         opticalFilm +
         `varying vec3 shellLocalNormal; varying vec3 shellLocalPosition;\nuniform float shellHighlight, shellOverlap, shellBack;\n` +
         shader.fragmentShader;
@@ -144,15 +155,17 @@ function shellMaterials(
         "#include <opaque_fragment>",
         `
         ${joinClip}
+        ${cloud ? "if (shellBack > 0.5) discard; vec2 cloudSample = cloudDetail(); if (cloudSample.x < 0.005) discard;" : ""}
+        ${terrainBed ? "if (shellBack > 0.5) discard;" : ""}
         float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
         float rim = pow(1.0 - facing, 2.1);
-        float structure = shellStructure(shellLocalNormal, facing);
+        float structure = shellStructure(shellLocalNormal, facing) * ${edgeWeight.toFixed(3)};
         float highlightLevel = smoothstep(0.55, 1.7, max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b));
         float coat = shellOpacity(shellLocalPosition, structure);
         coat *= 1.0 - shellHighlight * highlightLevel * (1.0 - rim) * 0.65;
         outgoingLight += vec3(structure * shellEdge * 0.6);
-        if (shellBack > 0.5) coat *= shellOverlap * 0.8;
-        ${cloud ? "coat *= vapor.x; outgoingLight = 0.05 * outgoingLight + vec3(0.13 + 0.57 * vapor.y);" : ""}
+        if (shellBack > 0.5) coat *= shellOverlap * ${(0.8 * backWeight).toFixed(3)};
+        ${cloud ? "coat = cloudSample.x * 0.89; outgoingLight = vec3(mix(0.055, 0.64, pow(cloudSample.y, 1.12)));" : ""}
         #include <opaque_fragment>
         gl_FragColor.a *= coat;
         ${depthUniforms ? "gl_FragColor.a *= layerTransmission;" : ""}
@@ -161,7 +174,7 @@ function shellMaterials(
       );
     };
     material.customProgramCacheKey = () =>
-      `thin-shell-${rear}-${hasJoins}-${cloud}-${!!wind}-${petals}-${rear ? innerScale : 1}-${!!depthUniforms}`;
+      `thin-shell-${rear}-${hasJoins}-${cloud}-${terrainBed}-${foliageMass}-${grassTuft}-${!!wind}-${petals}-${rear ? innerScale : 1}-${!!depthUniforms}`;
     material.needsUpdate = true;
   }
   const rear = front.clone();
@@ -209,7 +222,7 @@ function shellMaterials(
     fragmentShader:
       joinFragment +
       opticalFilm +
-      (cloud ? "varying vec2 vapor;\n" : "") +
+      (cloud ? vaporFragment : "") +
       (wings ? "varying float matteWing;\n" : "") +
       (depthUniforms
         ? `layout(location=1) out vec4 pigmentOutput;
@@ -235,11 +248,13 @@ function shellMaterials(
         float rim = pow(1.0-facing, 1.5);
         vec3 a = abs(normalize(localNormal));
         float rounded = smoothstep(0.005,0.18,1.0-max(max(a.x,a.y),a.z));
-        float coverage = ${cloud ? "vapor.x" : "1.0"};
+        ${cloud ? "vec2 cloudSample = cloudDetail(); float coverage = cloudSample.x;" : "float coverage = 1.0;"}
         if (coverage < 0.01) discard;
-        float film = shellOpacity(localPosition, shellStructure(localNormal,facing));
-        ${wings ? "film = mix(film, 1.0, matteWing);" : ""}
-        gl_FragColor = vec4(max(rim,rounded*.75), coverage, film, 1.0);
+        float structure = shellStructure(localNormal, facing) * ${edgeWeight.toFixed(3)};
+        float film = shellOpacity(localPosition, structure);
+        ${wings ? "film = mix(film, 0.82, matteWing);" : ""}
+        float edgeMask = ${cloud ? "0.0" : `max(rim, rounded * 0.75) * ${edgeWeight.toFixed(3)}`};
+        gl_FragColor = vec4(edgeMask, ${cloud ? "coverage * 0.72" : "coverage"}, ${cloud ? "coverage" : "film"}, 1.0);
         ${depthUniforms ? `pigmentOutput = sRGBTransferOETF(vec4(pigment, ${cloud ? "0.0" : "1.0"}));` : ""}
       }`,
   });
@@ -282,6 +297,7 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
       }
     : null;
   if (behind) {
+    print.projectionOutput.uniforms.landscapeDepth.value = target.depthTexture;
     print.halftone.uniforms.pigmentMap.value = target.textures[1];
     print.halftone.uniforms.behindMask.value = behind.texture;
     print.halftone.uniforms.behindPigment.value = behind.textures[1];
@@ -298,10 +314,16 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
         : 1;
       const joined = mesh.geometry.hasAttribute("joinVisibility");
       const cloud = mesh.geometry.userData.cloudBank === true;
+      const terrainBed = mesh.geometry.userData.terrainBed === true;
+      const foliageMass = mesh.geometry.userData.foliageMass === true;
+      const grassTuft = mesh.geometry.userData.grassTuft === true;
       const key = [
         mesh.material.uuid,
         joined,
         cloud,
+        terrainBed,
+        foliageMass,
+        grassTuft,
         !!mesh.geometry.userData.windTime,
         mesh.geometry.hasAttribute("petalTint"),
         mesh.geometry.hasAttribute("wingSide"),

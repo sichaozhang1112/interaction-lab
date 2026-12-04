@@ -30,32 +30,48 @@ export const cloudField = `
 `;
 
 // The cloud asset is a density volume. Sample its chord once per hull vertex;
-// front, rear and mask draws then interpolate the same soft optical boundary.
+// front and mask draws then refine the silhouette with fine wispy cumulus detail.
 export const vaporVertex = `
   varying vec2 vapor;
+  varying vec3 vaporPoint;
   ${cloudField}
   float lobe(vec3 q, vec3 center, vec3 radii) {
     vec3 offset = (q-center)/radii;
     return exp(-dot(offset,offset));
   }
   vec2 cloudVolume(vec3 point, vec3 eye, float seed) {
+    vaporPoint = point * vec3(9.4, 7.6, 8.0) + vec3(seed * 1.7, 1.3, seed * 0.9);
     vec3 ray = normalize(point-eye);
     vec3 closest = eye - dot(eye,ray)*ray;
     float halfChord = sqrt(max(0.0,1.0-dot(closest,closest)));
-    float stride = 2.0*halfChord/10.0;
+    float stride = 2.0*halfChord/12.0;
     vec3 q = closest + ray*(0.5*stride-halfChord);
     float transmission = 1.0, scattered = 0.0;
-    for (int i=0; i<10; i++) {
-      vec3 billow = q + (noise(q*3.4 + seed)-0.5)*vec3(0.24,0.32,0.18);
-      float envelope = lobe(billow,vec3(0,-0.19,0),vec3(0.78,0.28,0.62))
-        + 0.86*lobe(billow,vec3(-0.39,0.02,0.08),vec3(0.28,0.35,0.36))
-        + lobe(billow,vec3(0.19*sin(seed),0.19,0),vec3(0.31,0.43,0.49))
-        + 0.74*lobe(billow,vec3(0.43,0.03,-0.10),vec3(0.28,0.30,0.40));
-      envelope *= 1.0 - smoothstep(0.60,1.0,dot(q,q));
-      if (envelope > 0.06) {
-        vec2 field = cloudDensityLight(q*vec3(6.7,3.4,3.3)+vec3(seed,1.8,3.1),envelope);
-        float absorb = 1.0-exp(-2.3*field.x*stride);
-        float sun = smoothstep(0.18,0.95,field.y+q.y*0.65);
+    float s1 = sin(seed * 1.37);
+    float s2 = cos(seed * 2.13);
+    float s3 = sin(seed * 3.07);
+    for (int i=0; i<12; i++) {
+      // Multi-scale turbulent displacement breaks the smooth ellipsoid into craggy cumulus billows.
+      vec3 warp = vec3(
+        noise(q * 2.8 + seed) - 0.5,
+        noise(q * 3.1 + seed + 11.4) - 0.5,
+        noise(q * 2.8 + seed + 23.7) - 0.5
+      ) * vec3(0.36, 0.34, 0.28);
+      vec3 billow = q + warp;
+      float envelope = 0.85 * lobe(billow, vec3(0.0, -0.24, 0.0), vec3(0.68, 0.19, 0.52))
+        + (0.88 + 0.18 * s2) * lobe(billow, vec3(-0.32 + 0.12 * s1, -0.02 + 0.08 * s3, 0.05), vec3(0.28, 0.34, 0.34))
+        + (1.08 + 0.16 * s1) * lobe(billow, vec3(0.18 * s1, 0.18 + 0.10 * s2, 0.02), vec3(0.30, 0.42, 0.38))
+        + (0.82 - 0.15 * s3) * lobe(billow, vec3(0.36 - 0.10 * s2, 0.02 + 0.09 * s1, -0.06), vec3(0.27, 0.32, 0.34))
+        + 0.62 * lobe(billow, vec3(-0.54, -0.14 + 0.06 * s2, -0.04), vec3(0.24, 0.20, 0.26))
+        + 0.58 * lobe(billow, vec3(0.54, -0.12 - 0.05 * s1, 0.05), vec3(0.24, 0.20, 0.26))
+        + 0.72 * lobe(billow, vec3(-0.10 * s3, 0.36, -0.03), vec3(0.24, 0.28, 0.26));
+      // Fade density completely before the hull boundary so no ellipsoid rim ever appears.
+      envelope *= 1.0 - smoothstep(0.30, 0.86, dot(q,q));
+      if (envelope > 0.04) {
+        vec2 field = cloudDensityLight(q*vec3(5.6,3.8,3.4)+vec3(seed,1.8,3.1), envelope);
+        float absorb = 1.0-exp(-2.4*field.x*stride);
+        // Sculpted cumulus self-shadowing: luminous upper-left billows, deep cyanotype undersides.
+        float sun = smoothstep(0.06, 0.94, field.y * 0.82 + q.y * 0.84 - q.x * 0.22 - 0.02);
         scattered += transmission*absorb*sun;
         transmission *= 1.0-absorb;
       }
@@ -63,5 +79,33 @@ export const vaporVertex = `
     }
     float opacity = 1.0-transmission;
     return vec2(opacity,scattered/max(0.001,opacity));
+  }
+`;
+
+export const vaporFragment = `
+  varying vec2 vapor;
+  varying vec3 vaporPoint;
+  float vaporHash(vec3 p) {
+    return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+  }
+  float vaporNoise(vec3 p) {
+    vec3 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(vaporHash(i), vaporHash(i + vec3(1,0,0)), f.x),
+          mix(vaporHash(i + vec3(0,1,0)), vaporHash(i + vec3(1,1,0)), f.x), f.y),
+      mix(mix(vaporHash(i + vec3(0,0,1)), vaporHash(i + vec3(1,0,1)), f.x),
+          mix(vaporHash(i + vec3(0,1,1)), vaporHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+  }
+  vec2 cloudDetail() {
+    float n1 = vaporNoise(vaporPoint);
+    float n2 = vaporNoise(vaporPoint * 2.15 + 7.3);
+    float n3 = vaporNoise(vaporPoint * 4.4 + 19.1);
+    float n = n1 * 0.50 + n2 * 0.32 + n3 * 0.18;
+    // Feathery cumulus edges and powdery internal puff modulation.
+    float wisp = (n - 0.48) * 0.78 * smoothstep(0.0, 0.26, vapor.x);
+    float alpha = smoothstep(0.10, 0.78, vapor.x + wisp);
+    float shade = clamp(vapor.y * (0.72 + 0.44 * n) + (n2 - 0.5) * 0.26, 0.0, 1.0);
+    return vec2(alpha, shade);
   }
 `;
