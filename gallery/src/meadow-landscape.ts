@@ -377,7 +377,7 @@ function farmhouse() {
     parts.push(
       tint(
         roof.rotateZ(-side * 0.477).translate(side * 0.754, 1.82, 0),
-        side > 0 ? 0x687371 : 0x4c595a,
+        side > 0 ? 0xb84737 : 0x87382d,
       ),
     );
     parts.push(box(side * 1.51, 1.425, 0, 0.065, 0.094, 4.6, trim));
@@ -390,7 +390,7 @@ function farmhouse() {
     }
   }
   parts.push(
-    box(0, 2.228, 0, 0.092, 0.063, 4.63, 0x566163),
+    box(0, 2.228, 0, 0.092, 0.063, 4.63, 0x9d3f32),
     box(-0.66, 0.91, 2.149, 0.4, 0.47, 0.035, glass),
     box(0.38, 0.61, 2.148, 0.4, 0.94, 0.035, 0x64716c),
     box(0, 1.73, 2.144, 0.16, 0.23, 0.038, 0x566360),

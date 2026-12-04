@@ -92,6 +92,7 @@ export class TreePrint {
       resolution: { value: new THREE.Vector2(1, 1) },
       modelOpacity: { value: 1 },
       landscapeDepth: { value: null },
+      saturation: { value: 1 },
       filmGradeStrength: { value: 0 },
       filmWarmth: { value: 0 },
       filmContrast: { value: 0 },
@@ -105,6 +106,7 @@ export class TreePrint {
       uniform sampler2D tDiffuse;
       uniform vec2 resolution;
       uniform float modelOpacity;
+      uniform float saturation;
       uniform float filmGradeStrength, filmWarmth, filmContrast;
       uniform float filmGrainStrength, filmFrame;
       uniform bool naturalSky;
@@ -165,6 +167,11 @@ export class TreePrint {
           balance += filmWarmth * vec3(0.095,-0.012,-0.155) * (0.15 + 3.4*tone*(1.0-tone));
           vec3 graded = clamp(filmValue + color + balance, 0.0, 1.0);
           source.rgb = mix(clamp(source.rgb, 0.0, 1.0), graded, filmGradeStrength);
+        }
+        if (saturation != 1.0) {
+          vec3 color = clamp(source.rgb, 0.0, 1.0);
+          float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+          source.rgb = clamp(mix(vec3(luma), color, saturation), 0.0, 1.0);
         }
         if (filmGrainStrength > 0.0) {
           vec2 p = mat2(0.8, 0.6, -0.6, 0.8) * (vUv * resolution);

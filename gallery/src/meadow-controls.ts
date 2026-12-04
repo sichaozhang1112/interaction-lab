@@ -54,6 +54,9 @@ export function setupMeadowControls(
     print.cyanotypeTone.value = value;
   });
   const film = print.projectionOutput.uniforms;
+  bind("saturation", film.saturation.value, (value) => {
+    film.saturation.value = value;
+  });
   const adjustments = panel.querySelector<HTMLFieldSetElement>(
     "#grade-control fieldset",
   )!;

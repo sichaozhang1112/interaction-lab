@@ -105,6 +105,21 @@ test("the thinner flower field has natural pigments, one distant farmhouse and r
     house.position.x < 0 && house.position.z < -35,
     "the only house is on the far left of the view",
   );
+  const roofRay = new THREE.Raycaster(undefined, new THREE.Vector3(0, -1, 0));
+  const housePigment = house.geometry.getAttribute("color");
+  for (const x of [-0.75, 0, 0.75]) {
+    house.localToWorld(roofRay.ray.origin.set(x, 3, 1));
+    const [tile] = roofRay.intersectObject(house);
+    assert.ok(tile, "the ray reaches the roof");
+    const { r, g, b } = new THREE.Color().fromBufferAttribute(
+      housePigment,
+      tile.face.a,
+    );
+    assert.ok(
+      r > 2 * g && r > 2 * b,
+      "both pitches and the ridge carry red pigment",
+    );
+  }
   assert.ok(
     perches.length >= 18,
     "the flock has a choice of real landing sites",
