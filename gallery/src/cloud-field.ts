@@ -42,7 +42,8 @@ export const vaporVertex = `
   vec2 cloudVolume(vec3 point, vec3 eye, float seed) {
     // Each bank starts at its composed shape. Its flanks and crest then billow at different rates.
     vec3 phase = seed * vec3(0.71, 1.09, 0.47) + vec3(0.4, 2.1, 4.0);
-    vec3 swell = sin(phase + cloudTime * vec3(0.14, 0.102, 0.128)) - sin(phase);
+    float billowTime = cloudTime * 1.25;
+    vec3 swell = sin(phase + billowTime * vec3(0.14, 0.102, 0.128)) - sin(phase);
     vec3 flow = vec3(-0.38 * swell.y, 0.34 * swell.z, 0.22 * swell.x);
     vaporPoint = point * vec3(9.4, 7.6, 8.0) + vec3(seed * 1.7, 1.3, seed * 0.9) + flow;
     vec3 ray = normalize(point-eye);
