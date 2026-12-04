@@ -21,9 +21,11 @@ const stage = createPrintStage(camera, {
   pigmentStrength: 0.92,
 });
 stage.renderer.toneMappingExposure = 1.06;
-stage.print.surfaceOpacity.value = 0.54;
+stage.print.backgroundRatio.value = 1;
+stage.print.surfaceOpacity.value = 1;
+stage.print.paperTextureStrength.value = 0.65;
 stage.print.naturalSky.value = true;
-stage.print.cyanotypeTone.value = 0.7;
+stage.print.cyanotypeTone.value = 0.37;
 stage.print.halftone.uniforms.screenEnabled.value = false;
 stage.print.halftone.uniforms.dotSize.value = 3;
 stage.print.halftone.uniforms.toneStrength.value = 1.45;
