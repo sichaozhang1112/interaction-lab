@@ -17,13 +17,33 @@ const { createPondWater } = await vite.ssrLoadModule("/src/pond-water.ts");
 
 test("the pond has tall marsh plants at the far waterline and a submerged bed", () => {
   const scene = new THREE.Scene();
-  const { bed } = addPondLandscape(scene);
+  const { bed, clock } = addPondLandscape(scene);
   const { water } = createPondWater();
   scene.add(water);
   scene.updateMatrixWorld(true);
   for (const name of [
     "Farmhouse",
+    "Farmhouse terrace",
     "Waterside alder",
+    "Broadleaf trees",
+    "Poplars",
+    "Riparian copse",
+    "Riparian poplars",
+    "Bank thickets",
+    "Hillside grass",
+    "Bank seedheads",
+    "Bank ferns",
+    "Bank boulders",
+    "Shore irises",
+    "Bank clover",
+    "Farmhouse fence",
+    "Lakeside bench",
+    "Stepping path",
+    "Farmhouse yard",
+    "Pond landing",
+    "Moored rowboat",
+    "Lily pads",
+    "Water lilies",
     "Shore reeds",
     "Shallow gravel",
     "Cumulus",
@@ -35,6 +55,93 @@ test("the pond has tall marsh plants at the far waterline and a submerged bed", 
       .getSize(new THREE.Vector3());
     assert.ok(Math.min(size.x, size.y, size.z) > 0, name + " occupies space");
   }
+  for (const name of [
+    "Waterside alder",
+    "Broadleaf trees",
+    "Poplars",
+    "Riparian copse",
+    "Riparian poplars",
+  ]) {
+    const tree = scene.getObjectByName(name);
+    tree.traverse((part) => {
+      if (part.isMesh) {
+        assert.equal(
+          part.geometry.userData.foliageMass,
+          true,
+          name + " uses the meadow woodlandTree geometry",
+        );
+      }
+    });
+  }
+  const swayingNames = [
+    "Waterside alder",
+    "Broadleaf trees",
+    "Poplars",
+    "Riparian copse",
+    "Riparian poplars",
+    "Bank thickets",
+    "Hillside grass",
+    "Bank seedheads",
+    "Bank ferns",
+    "Shore irises",
+    "Bank clover",
+    "Shore reeds",
+    "Arching reed leaves",
+    "Far-bank reed plumes",
+    "Far-bank cattails",
+  ];
+  for (const name of swayingNames) {
+    const plant = scene.getObjectByName(name);
+    plant.traverse((part) => {
+      if (!part.isMesh) return;
+      assert.equal(
+        part.geometry.userData.windTime,
+        clock,
+        name + " geometry tracks the live wind clock",
+      );
+      assert.equal(
+        part.material.userData.windTime,
+        clock,
+        name + " material shares the live wind clock",
+      );
+      assert.ok(
+        part.material.userData.windStrength > 0,
+        name + " has gentle positive wind sway",
+      );
+    });
+  }
+  assert.ok(
+    scene.getObjectByName("Far-bank reed plumes").material.userData
+      .windStrength <
+      scene.getObjectByName("Shore reeds").material.userData.windStrength,
+    "tall marsh stalks use gentler bend gain than low shore grass",
+  );
+  for (const name of [
+    "Farmhouse",
+    "Farmhouse terrace",
+    "Lakeside bench",
+    "Farmhouse fence",
+  ]) {
+    const solid = scene.getObjectByName(name);
+    assert.equal(
+      solid.material.userData.windTime,
+      undefined,
+      name + " stays rigid in the breeze",
+    );
+  }
+  let furthestTreeZ = Infinity;
+  for (const name of ["Broadleaf trees", "Poplars"]) {
+    const box = new THREE.Box3().setFromObject(scene.getObjectByName(name));
+    furthestTreeZ = Math.min(furthestTreeZ, box.min.z);
+  }
+  scene.traverse((part) => {
+    if (part.name === "Cumulus") {
+      assert.ok(
+        part.position.z + part.scale.z < furthestTreeZ + 6,
+        "cumulus clouds sit behind the hillside trees",
+      );
+    }
+  });
   scene.traverse((part) => {
     assert.ok(
       !part.geometry?.hasAttribute("petalTint"),
