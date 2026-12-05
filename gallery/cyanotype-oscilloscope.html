@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oscilloscope</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/artwork.css" />
+  </head>
+  <body data-work="oscilloscope">
+    <main class="stage">
+      <img class="cover" src="./assets/previews/oscilloscope.jpg" alt="" />
+      <canvas
+        tabindex="0"
+        aria-label="X-Y oscilloscope. Drag to rotate. Click the left grille or press P for phase, the right grille or A for horizontal amplitude, and the center tray or F for the frequency pair. Press R to reset."
+      ></canvas>
+    </main>
+    <button class="inspect-device" type="button" aria-pressed="false">
+      Inside
+    </button>
+    <p class="mechanism-note" hidden>
+      The electron gun focuses a beam through two pairs of plates. Their
+      voltages steer it vertically and horizontally to the glowing spot. Use the
+      front controls to change its path.
+    </p>
+    <output class="device-status" aria-live="polite"></output>
+    <a class="home" href="./index.html" aria-label="Back to gallery"></a>
+    <script type="module" src="./src/device-view.ts"></script>
+  </body>
+</html>

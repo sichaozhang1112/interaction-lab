@@ -44,7 +44,7 @@ export function createArthropod(
     scale: number[],
     color: THREE.ColorRepresentation,
   ) {
-    const g = new THREE.SphereGeometry(1, coarse ? 10 : 40, coarse ? 8 : 28);
+    const g = new THREE.SphereGeometry(1, coarse ? 6 : 40, coarse ? 4 : 28);
     g.scale(scale[0], scale[1], scale[2]);
     g.translate(p[0], p[1], p[2]);
     return add(g, color);
@@ -57,9 +57,9 @@ export function createArthropod(
     return add(
       new THREE.TubeGeometry(
         new THREE.CatmullRomCurve3(points),
-        coarse ? 8 : 32,
+        coarse ? 4 : 32,
         radius,
-        coarse ? 4 : 7,
+        coarse ? 3 : 7,
         false,
       ),
       color,
@@ -78,24 +78,33 @@ export function createArthropod(
     for (const side of [-1, 1])
       for (const fore of [false, true]) {
         wingSide = side;
-        const outline = wingShape(butterfly, fore).filter(
-          (_, i) => detail === "full" || i % (coarse ? 16 : 4) === 0,
-        );
+        const rawOutline = wingShape(butterfly, fore);
+        const stride =
+          detail === "full"
+            ? 1
+            : coarse
+              ? Math.max(1, Math.round(rawOutline.length / 20))
+              : 4;
+        const outline: { point: THREE.Vector2; index: number }[] = [];
+        for (let i = 0; i < rawOutline.length; i += stride) {
+          outline.push({ point: rawOutline[i], index: i });
+        }
         const center = fore ? v(0.86, 0.63, 0) : v(0.79, -0.57, 0);
         const positions: number[] = [],
           colors: number[] = [],
           indices: number[] = [];
-        const rings = coarse ? 3 : detail === "animated" ? 10 : 32,
+        const rings = coarse ? 4 : detail === "animated" ? 10 : 32,
           n = outline.length;
         for (let r = 0; r <= rings; r++)
           for (let j = 0; j < n; j++) {
             const t = r / rings,
-              p = outline[j];
+              entry = outline[j],
+              p = entry.point;
             const x = THREE.MathUtils.lerp(center.x, p.x, t),
               y = THREE.MathUtils.lerp(center.y, p.y, t);
             const q = wingPoint(x, y, side);
             positions.push(q.x, q.y, q.z);
-            const c = wingColor(butterfly, fore, x, y, t, j);
+            const c = wingColor(butterfly, fore, x, y, t, entry.index);
             colors.push(c.r, c.g, c.b);
             if (r < rings) {
               const a = r * n + j,
@@ -130,25 +139,27 @@ export function createArthropod(
         rear.translate(0, 0, -0.018);
         rear.computeVertexNormals();
         parts.push(rear);
-        for (let j = 8; j < n - 4; j += 11) {
-          const p = outline[j];
-          tube(
-            [
-              wingPoint(0.15, fore ? 0.3 : 0.05, side),
-              wingPoint(
-                (p.x + 0.15) * 0.53,
-                (p.y + (fore ? 0.3 : 0.05)) * 0.53,
-                side,
-              ),
-              wingPoint(p.x * 0.96, p.y * 0.96, side),
-            ],
-            butterfly === "monarch"
-              ? 0.022
-              : butterfly === "white"
-                ? 0.004
-                : 0.009,
-            butterfly === "white" ? 0xc8c9ad : 0x174568,
-          );
+        if (!coarse) {
+          for (let j = 8; j < n - 4; j += 11) {
+            const p = outline[j].point;
+            tube(
+              [
+                wingPoint(0.15, fore ? 0.3 : 0.05, side),
+                wingPoint(
+                  (p.x + 0.15) * 0.53,
+                  (p.y + (fore ? 0.3 : 0.05)) * 0.53,
+                  side,
+                ),
+                wingPoint(p.x * 0.96, p.y * 0.96, side),
+              ],
+              butterfly === "monarch"
+                ? 0.022
+                : butterfly === "white"
+                  ? 0.004
+                  : 0.009,
+              butterfly === "white" ? 0xc8c9ad : 0x174568,
+            );
+          }
         }
       }
     wingSide = 0;

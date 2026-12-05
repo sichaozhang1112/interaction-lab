@@ -84,10 +84,10 @@ export function createPrintStage(
   resize();
 
   function start(
-    mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>,
+    mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial> | null,
     update: (dt: number) => boolean,
     shrinkInner = true,
-    surfaceGeometry = mesh.geometry,
+    surfaceGeometry = mesh?.geometry,
   ) {
     const surfaces: PrintSurface[] = [];
     scene.traverse((part) => {
@@ -102,7 +102,7 @@ export function createPrintStage(
         );
       }
     });
-    const renderMask = setupTranslucency(surfaces, print);
+    const renderMask = mesh ? setupTranslucency(surfaces, print) : null;
     let previous = performance.now();
     renderer.setAnimationLoop((now) => {
       const dt = Math.min(0.1, Math.max(0, (now - previous) / 1000));
@@ -115,7 +115,7 @@ export function createPrintStage(
         return;
       const changed = update(dt);
       if (!dirty && !changed) return;
-      renderMask(renderer, camera);
+      renderMask?.(renderer, camera);
       print.composer.render();
       dirty = false;
       canvas.classList.add("ready");

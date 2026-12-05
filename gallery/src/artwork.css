@@ -87,3 +87,33 @@ canvas.orbit:active {
 #web-replay:focus-visible {
   outline: 2px solid #d2eea6;
 }
+
+.inspect-device,
+.mechanism-note {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  background: #08365cef;
+  color: #f0f0dd;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+.inspect-device {
+  top: max(16px, env(safe-area-inset-top));
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #b3d9d284;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.inspect-device[aria-pressed="true"] {
+  background: #e1ebe1;
+  color: #08365c;
+}
+.mechanism-note {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  margin: 0;
+  max-width: min(34em, calc(100vw - 60px));
+  padding: 8px 12px;
+  pointer-events: none;
+}

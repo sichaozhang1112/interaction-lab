@@ -515,7 +515,7 @@ export function addMeadowLandscape(scene: THREE.Scene) {
     );
     plantings[kind].push(matrix);
     flowerInks[kind].push(petalPalettes[kind][ink]);
-    if (landing && Math.abs(x) < 16 && Math.abs(z - meadowFlightZ) < 7.8) {
+    if (landing && Math.abs(x) < 26 && Math.abs(z - meadowFlightZ) < 7.8) {
       const tip = flowers[kind].perch;
       candidates.push({
         rest: tip.clone().applyMatrix4(matrix).toArray(),

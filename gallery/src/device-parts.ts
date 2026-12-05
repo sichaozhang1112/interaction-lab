@@ -1,31 +1,65 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { createModelMaterial } from "./print-stage";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 type Point = [number, number, number];
 export interface GalleryDevice {
   root: THREE.Group;
   shell: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
+  inspect(open: boolean): void;
   press(action: string): void;
   keyboard(event: KeyboardEvent): boolean;
   update(dt: number): boolean;
 }
 
-// Hardware uses the same physical shell as the specimens. Its finish is pigment on the geometry.
-export function finish(pigment: number) {
-  const material = createModelMaterial();
-  material.userData.hardwarePigment = pigment;
-  return material;
+// A shallow height field breaks up the reflection on molded surfaces.
+let grain: THREE.DataTexture | undefined;
+function surfaceGrain() {
+  if (grain) return grain;
+  const size = 128;
+  const pixels = new Uint8Array(size * size);
+  let seed = 4291;
+  for (let i = 0; i < pixels.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    pixels[i] = seed >>> 24;
+  }
+  grain = new THREE.DataTexture(pixels, size, size, THREE.RedFormat);
+  grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+  grain.magFilter = THREE.LinearFilter;
+  grain.minFilter = THREE.LinearMipmapLinearFilter;
+  grain.generateMipmaps = true;
+  grain.needsUpdate = true;
+  return grain;
 }
 
-export function coat(geometry: THREE.BufferGeometry, material: THREE.Material) {
-  const pigment = material.userData.hardwarePigment as number | undefined;
-  if (pigment === undefined || geometry.hasAttribute("color")) return geometry;
-  const color = new THREE.Color(pigment).lerp(new THREE.Color(0xf0f5ed), 0.14);
-  const values = new Float32Array(geometry.getAttribute("position").count * 3);
-  for (let i = 0; i < values.length; i += 3) color.toArray(values, i);
-  geometry.setAttribute("color", new THREE.BufferAttribute(values, 3));
-  return geometry;
+export function acrylic(color: number, roughness: number) {
+  return createModelMaterial({
+    color,
+    vertexColors: false,
+    roughness,
+    transmission: 0.9,
+    thickness: 0.18,
+    envMapIntensity: 0.35,
+    clearcoat: 0.35,
+    clearcoatRoughness: roughness,
+    bumpMap: surfaceGrain(),
+    bumpScale: 0.007,
+  });
+}
+
+export function finish(
+  color: number,
+  roughness: number,
+  metalness: number,
+  relief = 0,
+) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness,
+    metalness,
+    bumpMap: relief ? surfaceGrain() : null,
+    bumpScale: relief,
+  });
 }
 
 export function part<M extends THREE.Material>(
@@ -34,7 +68,7 @@ export function part<M extends THREE.Material>(
   material: M,
   at: Point,
 ) {
-  const mesh = new THREE.Mesh(coat(geometry, material), material);
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(...at);
   parent.add(mesh);
   return mesh;

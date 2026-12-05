@@ -1,13 +1,24 @@
-import { Vector3 } from "three";
+import { MathUtils, Vector3 } from "three";
 
 type Silk = "frame" | "radius" | "scaffold" | "capture";
-type Phase = "radii" | "scaffold" | "capture" | "return";
+type Phase = "frame" | "radii" | "scaffold" | "capture" | "return";
 export interface Strand {
   a: Vector3;
   b: Vector3;
   kind: Silk;
   ready: number;
+  taut?: boolean;
 }
+export function pinFreedom(p: Vector3, pins: Vector3[]) {
+  let d = 1;
+  for (const pin of pins) d = Math.min(d, p.distanceToSquared(pin));
+  return MathUtils.smoothstep(d, 0, 0.55);
+}
+
+export function restingDrop(p: Vector3, freedom: number) {
+  return freedom * Math.max(0, 0.54 - 0.038 * p.x * p.x - 0.018 * p.z * p.z);
+}
+
 interface Trip {
   phase: Phase;
   points: Vector3[];
@@ -21,14 +32,28 @@ interface Trip {
 }
 const v = (x: number, y: number, z = 0) => new Vector3(x, y, z);
 
+export const woodlandMotifs = [
+  "lattice",
+  "petals",
+  "pinwheel",
+  "pentagon",
+] as const;
+type WoodlandMotif = (typeof woodlandMotifs)[number];
+
 /** T. clavata retains its non-sticky scaffold and leaves the top sector largely open.
  * https://pmc.ncbi.nlm.nih.gov/articles/PMC12271046/
  * Attachment and probing movements are informed by observations of related golden orb-weavers:
  * https://press.uchicago.edu/sites/eberhard/Eberhard-Text-Tables-Fig_Captions_WGE23xii20.pdf
  */
-export function planOrb() {
+export function planOrb(barkFrame?: {
+  corners: Vector3[];
+  crown: Vector3;
+  anchors?: Vector3[];
+  pattern?: "orb" | "loop";
+  motif?: WoodlandMotif;
+}) {
   const hub = v(-0.12, 0.79, 0.045);
-  const corners = [
+  const corners = barkFrame?.corners ?? [
     v(-2.56, 1.75, 0.07),
     v(-3.04, 0.06, -0.07),
     v(-2.23, -2.25, 0.025),
@@ -37,7 +62,7 @@ export function planOrb() {
     v(3.04, -0.83, -0.055),
     v(2.66, 1.72, 0.06),
   ];
-  const crown = v(0.34, 2.29, -0.05);
+  const crown = barkFrame?.crown ?? v(0.34, 2.29, -0.05);
   const rim: Vector3[] = [];
   for (let s = 0; s < corners.length - 1; s++)
     for (let j = 0; j < 4; j++) {
@@ -47,13 +72,27 @@ export function planOrb() {
   rim.push(corners[corners.length - 1]);
   const strands: Strand[] = [],
     trips: Trip[] = [];
-  let at = hub,
+  const anchors = barkFrame
+    ? (barkFrame.anchors ?? [...corners, crown])
+    : [
+        v(-3.67, 2.65, 0.35),
+        v(-3.65, -0.3, -0.28),
+        v(-2.95, -3.22, 0.14),
+        v(-0.46, -3.57, -0.27),
+        v(2.44, -3.39, 0.18),
+        v(3.67, -1.1, 0.37),
+        v(3.55, 2.63, -0.31),
+      ];
+  let at = anchors[0],
     elapsed = 0,
     distance = 0;
-  const tie = (a: Vector3, b: Vector3, kind: Silk, ready = 0) => {
-    strands.push({ a, b, kind, ready });
-  };
-  function move(route: Vector3[], phase: Phase, anchor?: Vector3, kind?: Silk) {
+  function move(
+    route: Vector3[],
+    phase: Phase,
+    anchor?: Vector3,
+    kind?: Silk,
+    taut = false,
+  ) {
     const points = [at],
       lengths = [0];
     for (const p of route) {
@@ -81,24 +120,146 @@ export function planOrb() {
     at = points[points.length - 1];
     elapsed = end;
     distance += length;
-    if (anchor && kind) tie(anchor, at, kind, elapsed);
+    if (anchor && kind)
+      strands.push({ a: anchor, b: at, kind, ready: elapsed, taut });
   }
-  // The bridge, perimeter and primary radii are already load bearing at the start of this bout.
-  for (let i = 1; i < corners.length; i++)
-    tie(corners[i - 1], corners[i], "frame");
-  tie(corners[0], crown, "frame");
-  tie(crown, corners[corners.length - 1], "frame");
-  tie(hub, crown, "radius");
-  const anchors = [
-    v(-3.67, 2.65, 0.35),
-    v(-3.65, -0.3, -0.28),
-    v(-2.95, -3.22, 0.14),
-    v(-0.46, -3.57, -0.27),
-    v(2.44, -3.39, 0.18),
-    v(3.67, -1.1, 0.37),
-    v(3.55, 2.63, -0.31),
-  ];
-  corners.forEach((p, i) => tie(p, anchors[i], "frame"));
+  move([corners[0]], "frame", at, "frame", !!barkFrame);
+  for (let i = 1; i < corners.length; i++) {
+    move([corners[i]], "frame", at, "frame");
+    move([anchors[i]], "frame", at, "frame", !!barkFrame);
+    move([corners[i]], "frame");
+  }
+  move([crown], "frame", at, "frame");
+  move([corners[0]], "frame", at, "frame");
+  move([crown], "frame");
+  if (barkFrame && barkFrame.pattern !== "orb") {
+    // Stretch a silk rim across the fork. Each new course catches the middle
+    // of the preceding loop, leaving an open eye in the finished weave.
+    const border = [...corners, crown];
+    const center = border
+      .reduce((sum, p) => sum.add(p), v(0, 0, 0))
+      .divideScalar(border.length)
+      .lerp(hub, 0.48);
+    const ties: Vector3[] = [];
+    const rimPoints: Vector3[] = [];
+    const count = 20;
+    for (let i = 0; i < count; i++) {
+      const angle = (2 * Math.PI * i) / count;
+      const dx = Math.cos(angle),
+        dy = Math.sin(angle);
+      let nearest = Infinity,
+        edge: Vector3 | undefined;
+      for (let j = 0; j < border.length; j++) {
+        const a = border[j],
+          b = border[(j + 1) % border.length];
+        const ex = b.x - a.x,
+          ey = b.y - a.y,
+          det = dx * ey - dy * ex;
+        if (Math.abs(det) < 1e-8) continue;
+        const ax = a.x - center.x,
+          ay = a.y - center.y;
+        const distance = (ax * ey - ay * ex) / det,
+          u = (ax * dy - ay * dx) / det;
+        if (distance > 0 && distance < nearest && u >= 0 && u <= 1) {
+          nearest = distance;
+          edge = a.clone().lerp(b, u);
+        }
+      }
+      if (!edge)
+        throw new Error("The woodland weave needs a surrounding silk frame");
+      ties.push(edge);
+    }
+    const radius =
+      Math.min(...ties.map((p) => Math.hypot(p.x - center.x, p.y - center.y))) *
+      0.91;
+    const first = Math.floor(count * 0.27),
+      last = Math.ceil(count * 0.74);
+    const lacing: Vector3[][] = [[], [], []];
+    for (const [i, edge] of ties.entries()) {
+      const f = MathUtils.lerp(
+        radius / Math.hypot(edge.x - center.x, edge.y - center.y),
+        0.94,
+        0.46,
+      );
+      const knot = center.clone().lerp(edge, f);
+      rimPoints.push(knot);
+      move([edge], "radii");
+      if (i >= first && i <= last) {
+        for (const [row, fraction] of [0.28, 0.56, 0.8].entries()) {
+          const junction = edge.clone().lerp(knot, fraction);
+          move([junction], "radii", at, "radius");
+          lacing[row].push(junction);
+        }
+      }
+      move([knot], "radii", at, "radius");
+    }
+    // Cross-threads and the segmented dry stays share the same physical junctions.
+    for (const row of lacing) {
+      move([row[0]], "scaffold");
+      for (const knot of row.slice(1)) move([knot], "scaffold", at, "scaffold");
+    }
+    let ring = rimPoints;
+    function loop(midpoints: Vector3[], kind: "scaffold" | "capture") {
+      move([ring[0]], kind);
+      for (let i = 0; i < ring.length; i++) {
+        move([midpoints[i]], kind, at, kind);
+        move([ring[(i + 1) % ring.length]], kind, at, kind);
+      }
+    }
+    let midpoints = ring.map((p, i) =>
+      p.clone().lerp(ring[(i + 1) % count], 0.5),
+    );
+    loop(midpoints, "scaffold");
+    const captureStart = elapsed;
+    let repairStart = captureStart;
+    for (let course = 0; course < 13; course++) {
+      if (course === 2) repairStart = elapsed;
+      const motif = course < 2 ? "lattice" : (barkFrame.motif ?? "lattice");
+      ring = midpoints;
+      // Pick up every other loop twice: twenty attachment points become ten, then five.
+      if (motif === "pentagon" && (course === 3 || course === 6))
+        ring = ring.filter((_, i) => i % 2 === 0);
+      midpoints = ring.map((p, i) => {
+        const next = ring[(i + 1) % ring.length];
+        if (motif === "petals") {
+          const lobe = Math.cos(((i + 0.5 * course) * Math.PI) / 2);
+          return p
+            .clone()
+            .lerp(next, 0.5)
+            .lerp(center, 0.13 + 0.12 * lobe);
+        }
+        if (motif === "pinwheel")
+          return p.clone().lerp(next, 0.86).lerp(center, 0.105);
+        if (motif === "pentagon")
+          return p
+            .clone()
+            .lerp(next, course % 2 ? 0.18 : 0.82)
+            .lerp(center, 0.053);
+        return p
+          .clone()
+          .lerp(next, 0.5)
+          .lerp(center, 0.097 + 0.018 * Math.sin(course * 1.7));
+      });
+      loop(midpoints, course % 3 === 2 ? "scaffold" : "capture");
+      if (motif === "pinwheel") {
+        // Five oblique ribs tie successive rows into separate sweeping fans.
+        for (let i = 0; i < ring.length; i += 4) {
+          move([ring[i]], "scaffold");
+          move([midpoints[(i + 1) % ring.length]], "scaffold", at, "scaffold");
+        }
+      }
+    }
+    return {
+      hub: center,
+      repairStart,
+      anchors,
+      strands,
+      trips,
+      duration: elapsed,
+      captureStart,
+    };
+  }
+  move([hub], "radii", at, "radius");
   const missing = new Set([4, 7, 12, 16, 20]);
   const fork = (i: number) => (i === 4 || i === 12 || i === 20 ? 0.47 : 0);
   function spoke(i: number, f: number) {
@@ -110,9 +271,20 @@ export function planOrb() {
       .lerp(rim[i - 1], split)
       .lerp(rim[i], (f - split) / (1 - split));
   }
-  rim.forEach((p, i) => {
-    if (!missing.has(i)) tie(hub, p, "radius");
-  });
+  // Carry each new radius along finished silk and walk home on the new thread.
+  let previousRim = -1;
+  for (let i = 0; i < rim.length; i++) {
+    if (missing.has(i)) continue;
+    const support = previousRim < 0 ? crown : rim[previousRim];
+    move(
+      [support, ...rim.slice(previousRim + 1, i + 1)],
+      "radii",
+      hub,
+      "radius",
+    );
+    move([hub], "radii");
+    previousRim = i;
+  }
   for (const i of missing) {
     const start = spoke(i, fork(i));
     move([start], "radii");
@@ -158,10 +330,56 @@ export function planOrb() {
   const captureStart = elapsed;
   for (let i = 0; i < 18; i++) sweep(i, 18, true);
   move([hub], "return");
-  return { hub, strands, trips, duration: elapsed, captureStart };
+  return { hub, anchors, strands, trips, duration: elapsed, captureStart };
 }
 
 export type OrbPlan = ReturnType<typeof planOrb>;
+// Keep the frame and outer capture silk attached while renewing the inner courses.
+export function woodlandWeaving(plan: OrbPlan, ...alternates: OrbPlan[]) {
+  const start = plan.strands[Math.floor(plan.strands.length / 2) - 1].ready;
+  const permanentThrough =
+    plan.repairStart ??
+    plan.strands[Math.floor(plan.strands.length * 0.74) - 1].ready;
+  // After the first teardown, lay each design on the same surviving course.
+  const order = [...alternates, plan];
+  const period = order.reduce(
+    (sum, p) => sum + 2 * (p.duration - permanentThrough),
+    0,
+  );
+  const firstPeak = plan.duration - start;
+  const firstRepair = firstPeak + plan.duration - permanentThrough;
+  function at(elapsed: number) {
+    if (elapsed < firstPeak)
+      return { plan, time: start + elapsed, removing: false };
+    if (elapsed < firstRepair)
+      return {
+        plan,
+        time: plan.duration - (elapsed - firstPeak),
+        removing: true,
+      };
+    let phase = (elapsed - firstRepair) % period;
+    for (const current of order) {
+      const span = current.duration - permanentThrough;
+      if (Math.abs(phase - span) < 1e-9)
+        return { plan: current, time: current.duration, removing: true };
+      if (phase < span)
+        return {
+          plan: current,
+          time: permanentThrough + phase,
+          removing: false,
+        };
+      if (phase < 2 * span)
+        return {
+          plan: current,
+          time: current.duration - (phase - span),
+          removing: true,
+        };
+      phase -= 2 * span;
+    }
+    return { plan: order[0], time: permanentThrough, removing: false };
+  }
+  return { at, permanentThrough };
+}
 export function sampleOrb(plan: OrbPlan, seconds: number) {
   const t = Math.max(0, Math.min(plan.duration, seconds));
   let lo = 0,

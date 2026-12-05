@@ -4,8 +4,9 @@ import { createArthropod, createButterflyMesh } from "./arthropod-models";
 import { butterflies } from "./butterfly-species";
 import { ButterflyDeformation } from "./butterfly-deformation";
 import {
-  createFlock,
-  beginBehavior,
+  createMeadowFlock,
+  createMeadowFlockParameters,
+  scatterFlock,
   stepFlock,
   wingAngle,
 } from "./butterfly-motion";
@@ -41,68 +42,105 @@ stage.scene.add(sun);
 const meadow = addMeadowLandscape(stage.scene);
 const { restingPoints } = meadow;
 
-function sceneFlock() {
-  const agents = createFlock(18, restingPoints);
-  agents.forEach((agent, i) => {
-    agent.flightHeight = 1.9 + ((i * 1.7) % 2.2);
-    if (i % 3 !== 1) return;
-    agent.position[0] += 1.6 * Math.sin(agent.phase);
-    agent.position[1] += 1.1 + ((i * 0.7) % 2.3);
-    agent.position[2] += 1.3 * Math.cos(agent.phase);
-    beginBehavior(agent, "flying");
-    agent.age = (i % 5) * 0.7;
-  });
-  return agents;
-}
-const flock = sceneFlock();
+const flock = createMeadowFlock(restingPoints);
+const flockSettings = createMeadowFlockParameters();
 const templates = butterflies.map((species) =>
   createArthropod("butterfly", 0, species.id, "clavata", "flock"),
 );
-const geometries = flock.map((_, i) => templates[i % templates.length].clone());
-const deformations = geometries.map((g) => new ButterflyDeformation(g));
-const merged = mergeGeometries(geometries, false)!;
+const templateDeformations = templates.map((g) => new ButterflyDeformation(g));
+const speciesSlots = flock.map((_, i) => (i * 5) % butterflies.length);
+const individualScales = flock.map((_, i) => {
+  const species = butterflies[speciesSlots[i]];
+  return 0.2 * species.scale * (0.94 + ((i * 0.17) % 0.12));
+});
+const merged = mergeGeometries(
+  speciesSlots.map((slot) => templates[slot]),
+  false,
+)!;
 const swarm = createButterflyMesh(merged, createModelMaterial());
 stage.scene.add(swarm);
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+stage.canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || document.body.classList.contains("picture-open"))
+    return;
+  const rect = stage.canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  pointer.set(
+    ((event.clientX - rect.left) / rect.width) * 2 - 1,
+    -((event.clientY - rect.top) / rect.height) * 2 + 1,
+  );
+  raycaster.setFromCamera(pointer, camera);
+  const { origin, direction } = raycaster.ray;
+  if (
+    scatterFlock(
+      flock,
+      [origin.x, origin.y, origin.z],
+      [direction.x, direction.y, direction.z],
+    ) > 0
+  ) {
+    stage.invalidate();
+  }
+});
 
 let time = 0;
 let accumulator = 0;
 const matrix = new THREE.Matrix4(),
-  angles = new THREE.Euler(),
   rotation = new THREE.Quaternion(),
-  scale = new THREE.Vector3(0.16, 0.16, 0.16),
+  qYaw = new THREE.Quaternion(),
+  qPitch = new THREE.Quaternion(),
+  qRoll = new THREE.Quaternion(),
+  xAxis = new THREE.Vector3(1, 0, 0),
+  yAxis = new THREE.Vector3(0, 1, 0),
+  scale = new THREE.Vector3(),
   position = new THREE.Vector3();
+
 function updateGeometry(): void {
   const outputPosition = merged.getAttribute("position").array as Float32Array;
   const outputNormal = merged.getAttribute("normal").array as Float32Array;
   let offset = 0;
   flock.forEach((agent, i) => {
     const flying = agent.state !== "waiting";
-    const heading = flying
-      ? Math.atan2(-agent.velocity[0], -agent.velocity[2])
-      : agent.phase;
-    const bank =
-      agent.state === "flying" ? 0.14 * Math.sin(time * 1.7 + agent.phase) : 0;
+    const heading =
+      agent.heading ??
+      (flying
+        ? Math.atan2(-agent.velocity[0], -agent.velocity[2])
+        : agent.phase);
     let airborne = flying ? 1 : 0;
     if (agent.state === "taking-off" || agent.state === "landing") {
       const t = THREE.MathUtils.smoothstep(agent.age / agent.duration, 0, 1);
       airborne = agent.state === "landing" ? 1 - t : t;
     }
-    rotation.setFromEuler(
-      angles.set(
-        THREE.MathUtils.lerp(-Math.PI / 2, -0.2 + bank, airborne),
-        Math.sin(heading) * 0.4,
-        Math.cos(heading) * 0.3 * airborne,
-        "YXZ",
-      ),
-    );
+    const horiz = Math.hypot(agent.velocity[0], agent.velocity[2]);
+    const climb = flying
+      ? THREE.MathUtils.clamp(
+          Math.atan2(agent.velocity[1], Math.max(horiz, 0.35)),
+          -0.38,
+          0.52,
+        )
+      : 0;
+    const pitch =
+      -Math.PI / 2 + THREE.MathUtils.lerp(0.12, 0.48 + climb * 0.65, airborne);
+    const bank =
+      ((agent.bank ?? 0) + 0.08 * Math.sin(time * 2.1 + agent.phase)) *
+      airborne;
+    qYaw.setFromAxisAngle(yAxis, heading);
+    qPitch.setFromAxisAngle(xAxis, pitch);
+    qRoll.setFromAxisAngle(yAxis, bank);
+    rotation.copy(qYaw).multiply(qPitch).multiply(qRoll);
     position.fromArray(agent.position);
+    scale.setScalar(individualScales[i]);
     matrix.compose(position, rotation, scale);
-    deformations[i].apply(wingAngle(agent, time), matrix);
-    const p = geometries[i].getAttribute("position").array as Float32Array;
-    const n = geometries[i].getAttribute("normal").array as Float32Array;
-    outputPosition.set(p, offset);
-    outputNormal.set(n, offset);
-    offset += p.length;
+    const deformation = templateDeformations[speciesSlots[i]];
+    deformation.applyInto(
+      wingAngle(agent, time),
+      matrix,
+      outputPosition,
+      outputNormal,
+      offset,
+    );
+    offset += deformation.vertexCount * 3;
   });
   merged.getAttribute("position").needsUpdate = merged.getAttribute(
     "normal",
@@ -119,7 +157,7 @@ stage.start(
     while (accumulator >= 1 / 60) {
       time += 1 / 60;
       meadow.update(time);
-      stepFlock(flock, restingPoints, 1 / 60);
+      stepFlock(flock, restingPoints, 1 / 60, flockSettings);
       accumulator -= 1 / 60;
     }
     film.filmFrame.value = Math.floor(time * 24);
@@ -129,4 +167,4 @@ stage.start(
   true,
   merged,
 );
-setupMeadowControls(stage);
+setupMeadowControls(stage, flockSettings);

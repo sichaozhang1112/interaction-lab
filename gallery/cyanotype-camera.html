@@ -15,6 +15,13 @@
         aria-label="Camcorder. Drag to rotate. Press the controls on the camera, or use P for power, W and T for zoom, R to record, S for a still, and Space for playback."
       ></canvas>
     </main>
+    <button class="inspect-device" type="button" aria-pressed="false">
+      Inside
+    </button>
+    <p class="mechanism-note" hidden>
+      W / T moves the zoom group. Behind the prism are three CCDs. Press R to
+      watch the reels, capstan and scanning drum turn as the camera records.
+    </p>
     <output class="device-status" aria-live="polite"></output>
     <a class="home" href="./index.html" aria-label="Back to gallery"></a>
     <script type="module" src="./src/device-view.ts"></script>

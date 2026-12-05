@@ -1,7 +1,9 @@
+import { defaultFlock, type FlockParameters } from "./butterfly-motion";
 import type { createPrintStage } from "./print-stage";
 
 export function setupMeadowControls(
   stage: ReturnType<typeof createPrintStage>,
+  flockSettings?: FlockParameters,
 ) {
   const toggle = document.querySelector<HTMLButtonElement>("#picture-toggle")!;
   const panel = document.querySelector<HTMLElement>("#picture-panel")!;
@@ -87,6 +89,56 @@ export function setupMeadowControls(
   bind("grain", film.filmGrainStrength.value, (value) => {
     film.filmGrainStrength.value = value;
   });
+  if (flockSettings) {
+    bind(
+      "flockSpeed",
+      flockSettings.speed,
+      (value) => {
+        flockSettings.speed = value;
+      },
+      (value) => `${value.toFixed(2)}×`,
+    );
+    bind(
+      "flockSeparation",
+      flockSettings.separation,
+      (value) => {
+        flockSettings.separation = value;
+      },
+      (value) => value.toFixed(2),
+    );
+    bind(
+      "flockAlignment",
+      flockSettings.alignment,
+      (value) => {
+        flockSettings.alignment = value;
+      },
+      (value) => value.toFixed(2),
+    );
+    bind(
+      "flockCohesion",
+      flockSettings.cohesion,
+      (value) => {
+        flockSettings.cohesion = value;
+      },
+      (value) => value.toFixed(2),
+    );
+    bind(
+      "flockNeighborRadius",
+      flockSettings.neighborRadius ?? defaultFlock.neighborRadius!,
+      (value) => {
+        flockSettings.neighborRadius = value;
+      },
+      (value) => `${value.toFixed(1)} m`,
+    );
+    bind(
+      "flockSeparationRadius",
+      flockSettings.separationRadius ?? defaultFlock.separationRadius!,
+      (value) => {
+        flockSettings.separationRadius = value;
+      },
+      (value) => `${value.toFixed(1)} m`,
+    );
+  }
   panel
     .querySelectorAll<HTMLButtonElement>(".picture-disclosure")
     .forEach((button) => {
@@ -107,7 +159,7 @@ export function setupMeadowControls(
   function show(open: boolean) {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.title = open ? "Close picture controls" : "Picture controls";
+    toggle.title = open ? "Close meadow controls" : "Meadow controls";
     toggle.setAttribute("aria-label", toggle.title);
     document.body.classList.toggle("picture-open", open);
   }

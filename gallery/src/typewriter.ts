@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import {
+  acrylic,
   block,
   canvasSurface,
   cylinder,
@@ -16,10 +17,10 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
   const keys = new DeviceKeys();
   // Front-strike frame, nickel fittings and key arrangement studied from the 1924 Underwood No. 5.
   // https://collections.museumsvictoria.com.au/items/388645
-  const housing = finish(0x242925),
-    steel = finish(0xbcb8aa),
-    graphite = finish(0x252923),
-    brass = finish(0xb19a62);
+  const housing = acrylic(0xbcd7dc, 0.28),
+    steel = finish(0xbcb8aa, 0.3, 0.86),
+    graphite = finish(0x252923, 0.83, 0.02, 0.008),
+    brass = finish(0xb19a62, 0.42, 0.78);
   const shell = block(root, housing, [0, -0.46, 0], [4.54, 0.18, 3.63], 0.09);
   for (const x of [-1.96, 1.96])
     for (const z of [-1.42, 1.43])
@@ -185,7 +186,7 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
   const carriage = new THREE.Group();
   carriage.position.set(homeX, 1.33, -1.32);
   root.add(carriage);
-  cylinder(carriage, graphite, [0, 0, 0], 0.17, 4.55, "x");
+  const platen = cylinder(carriage, graphite, [0, 0, 0], 0.17, 4.55, "x");
   cylinder(carriage, steel, [0, -0.09, 0.14], 0.038, 4.64, "x");
   for (const x of [-2.35, 2.35]) {
     cylinder(carriage, graphite, [x, 0, 0], 0.228, 0.24, "x");
@@ -197,7 +198,7 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
   const paperVertices = paperGeometry.getAttribute("position");
   for (let i = 0; i < paperVertices.count; i++) {
     const h = paperVertices.getY(i) + 0.76;
-    paperVertices.setZ(i, -0.16 * h * h);
+    paperVertices.setZ(i, 0.194 - 0.15 * h - 0.12 * h * h);
   }
   paperGeometry.computeVertexNormals();
   sheet.material.side = THREE.DoubleSide;
@@ -246,6 +247,17 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
     tab: "TAB",
   };
   const keyOrder = rows.flat().filter((id) => id.length === 1);
+  // Underwood Standard TM 10-601: a key lever drives a sublever and pull link.
+  const actions = new Map<string, () => void>();
+  const rodAxis = new THREE.Vector3(0, 1, 0);
+  const rodDelta = new THREE.Vector3();
+  function span(rod: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
+    rodDelta.subVectors(b, a);
+    rod.position.copy(a).lerp(b, 0.5);
+    rod.scale.y = rodDelta.length();
+    rod.quaternion.setFromUnitVectors(rodAxis, rodDelta.normalize());
+  }
+  cylinder(root, steel, [0, -0.15, -0.66], 0.028, 3.99, "x");
   const keyInk = new Map<string, THREE.MeshBasicMaterial>();
   rows.forEach((row, r) =>
     row.forEach((id, i) => {
@@ -253,14 +265,44 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
         y = 0.52 - r * 0.166,
         z = -0.005 + r * 0.438;
       const group = keys.add(root, id, [x, y, z]);
-      const arm = block(
-        root,
-        steel,
-        [x, y - 0.18, z - 0.42],
-        [0.033, 0.05, 0.9],
-        0.006,
-      );
-      arm.rotation.x = 0.17;
+      const keyLever = block(root, steel, [0, 0, 0], [0.027, 1, 0.037], 0.004);
+      const pivot = new THREE.Vector3(x, -0.15, -0.66);
+      const pin = new THREE.Vector3(x, y - 0.12, z);
+      const bar = bars[keyOrder.indexOf(id)];
+      if (bar) {
+        const bellPivot = new THREE.Vector3(x * 0.85, 0.02, -0.73);
+        const joint = new THREE.Vector3();
+        const tail = new THREE.Vector3();
+        const lowLink = cylinder(root, brass, [0, 0, 0], 0.012, 1);
+        const sublever = block(
+          root,
+          steel,
+          [0, 0, 0],
+          [0.036, 1, 0.041],
+          0.005,
+        );
+        const pullLink = cylinder(root, steel, [0, 0, 0], 0.012, 1);
+        block(bar.lever, steel, [0, -0.074, 0], [0.034, 0.15, 0.04], 0.005);
+        const pose = () => {
+          pin.y = group.position.y - 0.12;
+          span(keyLever, pivot, pin);
+          const travel = y - group.position.y;
+          joint.set(
+            bellPivot.x,
+            bellPivot.y + 0.17 - travel,
+            bellPivot.z + 0.1 + travel,
+          );
+          span(lowLink, pin, joint);
+          span(sublever, bellPivot, joint);
+          tail
+            .set(0, -0.15, 0)
+            .applyQuaternion(bar.lever.quaternion)
+            .add(bar.lever.position);
+          span(pullLink, joint, tail);
+        };
+        actions.set(id, pose);
+        pose();
+      } else span(keyLever, pivot, pin);
       cylinder(group, steel, [0, -0.026, 0], 0.034, 0.19);
       cylinder(group, graphite, [0, 0.056, 0], 0.145, 0.056);
       const rim = part(
@@ -302,6 +344,88 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
     ruler.material,
     [0, -0.105, 0.163],
   );
+  // The carriage rack meshes with a pinion on the escapement shaft.
+  const rackZ = -1.1,
+    wheelX = 0.18,
+    wheelY = 0.87;
+  block(carriage, steel, [0, -0.38, rackZ + 1.32], [3.9, 0.055, 0.075], 0.006);
+  for (let i = -20; i <= 20; i++)
+    block(
+      carriage,
+      brass,
+      [i * pitch, -0.423, rackZ + 1.32],
+      [pitch * 0.45, 0.039, 0.066],
+      0.004,
+    );
+  const escapement = new THREE.Group();
+  escapement.position.set(wheelX, wheelY - 0.14, rackZ);
+  root.add(escapement);
+  const teeth = 12,
+    wheelRadius = (pitch * teeth) / (2 * Math.PI);
+  cylinder(escapement, brass, [0, 0, 0], wheelRadius - 0.008, 0.16, "z");
+  for (let i = 0; i < teeth; i++) {
+    const angle = (i * 2 * Math.PI) / teeth;
+    const tooth = block(
+      escapement,
+      steel,
+      [wheelRadius * Math.sin(angle), wheelRadius * Math.cos(angle), 0],
+      [0.039, 0.053, 0.17],
+      0.004,
+    );
+    tooth.rotation.z = -angle;
+  }
+  const springDrum = cylinder(
+    root,
+    brass,
+    [-1.64, 0.57, -1.33],
+    0.23,
+    0.15,
+    "z",
+  );
+  const winding: [number, number, number][] = [];
+  for (let i = 0; i <= 90; i++) {
+    const angle = (i * Math.PI) / 12,
+      r = 0.03 + 0.0019 * i;
+    winding.push([Math.cos(angle) * r, 0.084, Math.sin(angle) * r]);
+  }
+  tubing(springDrum, steel, winding, 0.009);
+  const band = block(root, graphite, [0, 0.8, -1.33], [1, 0.018, 0.045], 0.004);
+  function windBand() {
+    const end = carriage.position.x + 1.79;
+    band.scale.x = end + 1.64;
+    band.position.x = (end - 1.64) / 2;
+    springDrum.rotation.y = (homeX - carriage.position.x) / 0.23;
+  }
+  windBand();
+  const rocker = new THREE.Group();
+  root.add(rocker);
+  rocker.position.set(wheelX + 0.29, wheelY - 0.24, rackZ);
+  for (const dy of [0, 0.075])
+    block(rocker, brass, [-0.08, dy, 0], [0.17, 0.026, 0.05], 0.003);
+  const returnCoil: [number, number, number][] = [];
+  for (let i = 0; i <= 64; i++) {
+    const a = (i * Math.PI) / 4;
+    returnCoil.push([
+      0.028 * Math.cos(a),
+      -0.23 + i * 0.0035,
+      0.028 * Math.sin(a),
+    ]);
+  }
+  tubing(rocker, steel, returnCoil, 0.007);
+  const universal = cylinder(root, brass, [0, 0.32, -0.79], 0.026, 2.48, "x");
+  tubing(
+    root,
+    steel,
+    [
+      [0.91, 0.32, -0.79],
+      [0.91, 0.46, -1.06],
+      [wheelX + 0.29, wheelY - 0.24, rackZ],
+    ],
+    0.018,
+  );
+  const exterior = root.children.filter(
+    (node) => node instanceof THREE.Mesh && node.material === housing,
+  );
   const lines = [""];
   let shifted = false,
     activeBar = -1,
@@ -318,7 +442,7 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
         ctx.fillText(
           letter,
           (canvas.width - columns * advance) / 2 + col * advance,
-          canvas.height - 62 - (visible.length - 1 - row) * 54,
+          canvas.height - 3 - (visible.length - 1 - row) * 54,
         ),
       ),
     );
@@ -326,6 +450,14 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
     status.value = lines.join("\n");
   }
   drawPaper();
+  let pendingInk: string | null = null;
+  function imprint() {
+    if (pendingInk === null) return;
+    if ([...lines[lines.length - 1]].length >= columns) lines.push("");
+    lines[lines.length - 1] += pendingInk;
+    pendingInk = null;
+    drawPaper();
+  }
   const shiftedDigits: Record<string, string> = {
     "1": "!",
     "2": "@",
@@ -345,6 +477,7 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
     ".": ">",
   };
   function press(id: string, literal?: string) {
+    imprint();
     keys.strike(id);
     const last = lines.length - 1;
     if (id === "shift") {
@@ -353,8 +486,10 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
       status.value = shifted ? "Shift on" : "Shift off";
       return;
     }
-    if (id === "return" || id === "enter") lines.push("");
-    else if (id === "tab") {
+    if (id === "return" || id === "enter") {
+      lines.push("");
+      platen.rotateY(Math.PI / 7);
+    } else if (id === "tab") {
       const n = 4 - (lines[last].length % 4);
       for (let i = 0; i < n; i++) {
         if (lines[lines.length - 1].length >= columns) lines.push("");
@@ -372,25 +507,29 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
           : shifted
             ? (shiftedDigits[id] ?? id)
             : id.toLowerCase());
-      if ([...lines[last]].length >= columns) lines.push("");
-      lines[lines.length - 1] += letter;
+      pendingInk = letter;
       shifted = false;
       keyInk.get("shift")!.color.setHex(0xffffff);
       if (id !== "space") {
-        if (activeBar >= 0)
+        if (activeBar >= 0) {
           bars[activeBar].lever.quaternion.copy(bars[activeBar].rest);
+          actions.get(keyOrder[activeBar])?.();
+        }
         activeBar = Math.max(0, keyOrder.indexOf(id)) % bars.length;
         strikeAge = 0;
-        ribbon.position.y = 0.075;
-        bars[activeBar].lever.quaternion.copy(bars[activeBar].contact);
-        spools.forEach((s) => (s.rotation.y += 0.075));
+        return;
       }
+      imprint();
+      return;
     }
     drawPaper();
   }
   return {
     root,
     shell,
+    inspect(open) {
+      for (const part of exterior) part.visible = !open;
+    },
     press,
     keyboard(event) {
       const key = event.key;
@@ -404,17 +543,26 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
     update(dt) {
       let changed = keys.update(dt);
       if (activeBar >= 0) {
-        strikeAge = Math.min(1, strikeAge + dt / 0.17);
-        ribbon.position.y = 0.075 * (1 - strikeAge);
+        strikeAge = Math.min(1, strikeAge + dt / 0.22);
+        const throwFraction =
+          strikeAge < 0.25 ? strikeAge / 0.25 : ((1 - strikeAge) / 0.75) ** 2;
+        ribbon.position.y = 0.075 * throwFraction;
+        if (strikeAge >= 0.25 && pendingInk !== null) {
+          imprint();
+          spools.forEach((s) => (s.rotation.y += 0.075));
+        }
         const bar = bars[activeBar];
         bar.lever.quaternion.slerpQuaternions(
           bar.rest,
           bar.contact,
-          (1 - strikeAge) ** 2,
+          throwFraction,
         );
+        universal.position.z = -0.79 - 0.045 * throwFraction;
+        rocker.rotation.z = 0.22 * throwFraction;
         if (strikeAge === 1) activeBar = -1;
         changed = true;
       }
+      if (changed) for (const pose of actions.values()) pose();
       const target = homeX - [...lines[lines.length - 1]].length * pitch;
       if (Math.abs(target - carriage.position.x) > 0.0005) {
         carriage.position.x = THREE.MathUtils.lerp(
@@ -422,6 +570,8 @@ export function createTypewriter(status: HTMLOutputElement): GalleryDevice {
           target,
           1 - Math.exp(-dt * 19),
         );
+        windBand();
+        escapement.rotation.z = (homeX - carriage.position.x) / wheelRadius;
         changed = true;
       }
       return changed;

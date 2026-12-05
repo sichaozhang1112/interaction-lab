@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { createArthropod } from "./arthropod-models";
 import { ButterflyDeformation } from "./butterfly-deformation";
 import {
+  acrylic,
   block,
   canvasSurface,
-  coat,
   cylinder,
   DeviceKeys,
   finish,
@@ -155,9 +155,226 @@ function bodyCasting() {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+  g.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(
+      stations.flatMap(([x]) =>
+        Array.from({ length: ring }, (_, i) => [x, (i / ring) * 3]).flat(),
+      ),
+      2,
+    ),
+  );
   g.setIndex(indices);
   g.computeVertexNormals();
   return g;
+}
+
+// Functional layout after the VX2000 service manual, lens block, VC-242 board and mechanism deck.
+function cameraMechanism(root: THREE.Group) {
+  const chassis = new THREE.Group();
+  root.add(chassis);
+  const alloy = finish(0xb8b7ab, 0.35, 0.72),
+    graphite = finish(0x343e41, 0.54, 0.21);
+  const copper = finish(0xad8656, 0.47, 0.51),
+    board = finish(0x536b60, 0.53, 0.17);
+  const glass = acrylic(0xb9dadc, 0.16);
+  const opticalAxis = new THREE.Group();
+  opticalAxis.position.set(0, 0.16, -0.04);
+  chassis.add(opticalAxis);
+  function lensCell(x: number, r: number) {
+    const cell = new THREE.Group();
+    opticalAxis.add(cell);
+    cell.position.x = x;
+    const element = part(
+      cell,
+      new THREE.SphereGeometry(1, 32, 18),
+      glass,
+      [0, 0, 0],
+    );
+    element.scale.set(0.065, r, r);
+    const rim = part(
+      cell,
+      new THREE.TorusGeometry(r, 0.024, 8, 40),
+      alloy,
+      [0, 0, 0],
+    );
+    rim.rotation.y = Math.PI / 2;
+    return cell;
+  }
+  lensCell(-1.96, 0.44);
+  const variator = lensCell(-1.58, 0.36),
+    compensator = lensCell(-1.15, 0.28);
+  lensCell(-0.74, 0.2);
+  for (const y of [-0.36, 0.36])
+    cylinder(opticalAxis, alloy, [-1.33, y, 0], 0.022, 1.27, "x");
+  const iris = part(
+    opticalAxis,
+    new THREE.RingGeometry(0.12, 0.3, 40),
+    graphite,
+    [-0.96, 0, 0],
+  );
+  iris.rotation.y = -Math.PI / 2;
+  graphite.side = THREE.DoubleSide;
+  // Bonded prism elements send the three bands to separate CCD packages.
+  const prism = new THREE.Shape();
+  prism.moveTo(-0.18, -0.17);
+  prism.lineTo(0.18, -0.17);
+  prism.lineTo(0.18, 0.17);
+  prism.closePath();
+  for (const a of [0, Math.PI]) {
+    const half = part(
+      opticalAxis,
+      new THREE.ExtrudeGeometry(prism, { depth: 0.33, bevelEnabled: false }),
+      glass,
+      [-0.42, 0, -0.165],
+    );
+    half.rotation.z = a;
+  }
+  // Ray paths are an inspection aid. The color-separation block has three exits.
+  const rays = new THREE.Group();
+  opticalAxis.add(rays);
+  rays.visible = false;
+  tubing(
+    rays,
+    new THREE.MeshBasicMaterial({ color: 0xdde9e2 }),
+    [
+      [-1.95, 0, 0],
+      [-1.3, 0, 0],
+      [-0.52, 0, 0],
+    ],
+    0.012,
+  );
+  for (const [x, y, tint] of [
+    [-0.42, 0.2, 0xf49e86],
+    [-0.42, -0.2, 0x94b5eb],
+    [-0.2, 0, 0xaad6a2],
+  ]) {
+    tubing(
+      rays,
+      new THREE.MeshBasicMaterial({ color: tint }),
+      [
+        [-0.52, 0, 0],
+        [-0.42, 0, 0],
+        [x, y, 0],
+      ],
+      0.012,
+    );
+  }
+  for (const [x, y, tilt] of [
+    [-0.42, 0.22, Math.PI / 2],
+    [-0.42, -0.22, -Math.PI / 2],
+    [-0.19, 0, 0],
+  ]) {
+    const ccd = new THREE.Group();
+    opticalAxis.add(ccd);
+    ccd.position.set(x, y, 0);
+    ccd.rotation.z = tilt;
+    block(ccd, board, [0, 0, 0], [0.045, 0.35, 0.37], 0.01);
+    block(ccd, graphite, [-0.033, 0, 0], [0.024, 0.23, 0.28], 0.006);
+    tubing(
+      chassis,
+      copper,
+      [
+        [x, 0.16 + y, 0.15],
+        [x + 0.07, y, 0.35],
+        [-0.12, -0.34, 0.35],
+        [0.23, -0.41, 0.22],
+      ],
+      0.018,
+    );
+  }
+  block(chassis, board, [0.52, -0.45, -0.06], [1.75, 0.055, 1.04], 0.025);
+  for (const x of [0.18, 0.5, 0.92])
+    block(chassis, graphite, [x, -0.401, -0.13], [0.22, 0.05, 0.25], 0.014);
+  const deck = new THREE.Group();
+  chassis.add(deck);
+  deck.position.set(0.82, 0.06, 0.31);
+  block(deck, alloy, [0, 0, -0.16], [1.78, 1.12, 0.075], 0.052);
+  function spool(x: number) {
+    const hub = new THREE.Group();
+    deck.add(hub);
+    hub.position.set(x, -0.13, 0);
+    cylinder(hub, graphite, [0, 0, 0], 0.265, 0.15, "z");
+    cylinder(hub, alloy, [0, 0, 0.089], 0.151, 0.025, "z");
+    for (let i = 0; i < 3; i++) {
+      const angle = (i * 2 * Math.PI) / 3;
+      cylinder(
+        hub,
+        graphite,
+        [0.084 * Math.cos(angle), 0.084 * Math.sin(angle), 0.11],
+        0.032,
+        0.018,
+        "z",
+      );
+    }
+    return hub;
+  }
+  const supply = spool(-0.49),
+    takeup = spool(0.49);
+  const drum = new THREE.Group();
+  deck.add(drum);
+  drum.position.set(0, 0.19, 0);
+  drum.rotation.x = 0.14;
+  cylinder(drum, alloy, [0, 0, 0], 0.239, 0.23, "z");
+  for (const x of [-0.23, 0.23])
+    block(drum, graphite, [x, 0, 0.02], [0.023, 0.055, 0.055], 0.004);
+  const capstan = cylinder(deck, alloy, [0.43, 0.24, 0], 0.046, 0.23, "z");
+  cylinder(deck, graphite, [0.58, 0.24, 0], 0.094, 0.21, "z");
+  for (const [x, y] of [
+    [-0.77, 0.14],
+    [-0.29, 0.19],
+    [0.28, 0.19],
+    [0.76, 0.12],
+  ])
+    cylinder(deck, alloy, [x, y, 0], 0.035, 0.21, "z");
+  // Model the tape as a strip, rising across the rotating head drum.
+  const path = [
+    [-0.69, -0.3, -0.04],
+    [-0.8, 0.14, -0.04],
+    [-0.29, 0.23, -0.04],
+  ];
+  for (let i = 0; i <= 32; i++) {
+    const a = Math.PI * (1 - i / 32);
+    path.push([
+      0.244 * Math.cos(a),
+      0.19 + 0.244 * Math.sin(a),
+      -0.04 + (0.08 * i) / 32,
+    ]);
+  }
+  path.push(
+    [0.28, 0.22, 0.04],
+    [0.48, 0.24, 0.04],
+    [0.79, 0.12, 0.04],
+    [0.69, -0.3, 0.04],
+  );
+  const vertices: number[] = [],
+    indices: number[] = [];
+  path.forEach(([x, y, z], i) => {
+    vertices.push(x, y, z - 0.042, x, y, z + 0.042);
+    if (i) {
+      const j = 2 * i;
+      indices.push(j - 2, j - 1, j, j - 1, j + 1, j);
+    }
+  });
+  const strip = new THREE.BufferGeometry();
+  strip.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  strip.setIndex(indices);
+  strip.computeVertexNormals();
+  copper.side = THREE.DoubleSide;
+  part(deck, strip, copper, [0, 0, 0]);
+  return {
+    rays,
+    zoom(step: number) {
+      variator.position.x = -1.58 + 0.075 * step;
+      compensator.position.x = -1.15 - 0.033 * step;
+    },
+    transport(dt: number) {
+      supply.rotation.z += dt * 0.95;
+      takeup.rotation.z += dt * 1.1;
+      drum.rotateZ(dt * 12);
+      capstan.rotateY(dt * 4);
+    },
+  };
 }
 
 export function createCamcorder(
@@ -168,10 +385,10 @@ export function createCamcorder(
     keys = new DeviceKeys();
   // The VX2000 has a long optical axis, a flared hood, a barrel microphone and a hinged LCD.
   // https://www.sony.jp/products/Consumer/VD/VX2000/
-  const body = finish(0x92958a),
-    trim = finish(0x717a76),
-    dark = finish(0x242727);
-  const blackMetal = finish(0x303637);
+  const body = acrylic(0xe3f2f2, 0.25),
+    trim = acrylic(0xb8cfd5, 0.32),
+    dark = finish(0x373b3b, 0.84, 0.015, 0.019);
+  const blackMetal = finish(0x303637, 0.43, 0.72);
   const shell = part(root, bodyCasting(), body, [0, 0, 0]);
   cylinder(root, body, [-1.03, 0.12, -0.05], 0.596, 0.84, "x");
   for (const x of [-0.76, -1.23]) {
@@ -281,14 +498,23 @@ export function createCamcorder(
     "position",
     new THREE.Float32BufferAttribute(hoodPositions, 3),
   );
+  hood.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(
+      rings.flatMap(([x]) =>
+        Array.from({ length: sides }, (_, i) => [x, (i / sides) * 3]).flat(),
+      ),
+      2,
+    ),
+  );
   hood.setIndex(hoodIndices);
   hood.computeVertexNormals();
-  const hoodRubber = dark.clone();
-  hoodRubber.side = THREE.DoubleSide;
-  part(lens, hood, hoodRubber, [0, 0, 0]);
+  const hoodMaterial = acrylic(0xa3bdc6, 0.31);
+  hoodMaterial.side = THREE.DoubleSide;
+  part(lens, hood, hoodMaterial, [0, 0, 0]);
   for (const offset of [-0.22, -0.46]) {
     const knurl = new THREE.InstancedMesh(
-        coat(new THREE.BoxGeometry(0.14, 0.025, 0.035), dark),
+        new THREE.BoxGeometry(0.14, 0.025, 0.035),
         dark,
         52,
       ),
@@ -493,7 +719,7 @@ export function createCamcorder(
     const key = keys.add(root, id, [x, 0.815, z]);
     if (id === "record") {
       cylinder(key, blackMetal, [0, 0, 0], 0.181, 0.054);
-      const rec = finish(0xa63c32);
+      const rec = finish(0xa63c32, 0.48, 0.04);
       cylinder(key, rec, [0, 0.041, 0], 0.13, 0.062);
       const face = part(
         key,
@@ -514,6 +740,10 @@ export function createCamcorder(
     }
   }
 
+  const casingParts = root.children.filter(
+    (node) => node !== monitor && !node.userData.control,
+  );
+  const mechanism = cameraMechanism(root);
   type Mode = "live" | "record" | "play" | "photo" | "end";
   let mode: Mode = "live",
     power = true,
@@ -584,7 +814,7 @@ export function createCamcorder(
       if (id === "wide" || id === "tele") {
         zoom = THREE.MathUtils.clamp(zoom + (id === "tele" ? 1 : -1), 0, 3);
         if (mode !== "record") mode = "live";
-        lens.position.x = -1.29 - zoom * 0.067;
+        mechanism.zoom(zoom);
       } else if (id === "record") {
         if (mode === "record") mode = "live";
         else {
@@ -628,6 +858,15 @@ export function createCamcorder(
   return {
     root,
     shell,
+    inspect(open) {
+      for (const piece of casingParts) piece.visible = !open;
+      mechanism.rays.visible = open;
+      monitor.position.set(
+        open ? 0.7 : 0.35,
+        open ? 1.35 : -0.1,
+        open ? 0.45 : 1.58,
+      );
+    },
     press,
     keyboard(event) {
       const id: Record<string, string> = {
@@ -649,15 +888,20 @@ export function createCamcorder(
     },
     update(dt) {
       const stroke = keys.update(dt);
+      const dirtyFrame = dirty;
       let changed = dirty;
       dirty = false;
       if (!power) return stroke || changed;
+      if (mode === "record" || mode === "play") {
+        mechanism.transport(dt);
+        changed = true;
+      }
       acc += dt;
       const tick = acc >= 1 / fps;
       if (tick) acc %= 1 / fps;
       if (mode === "live" || mode === "record") {
         if (!reduced.matches || mode === "record") subjectTime += dt;
-        if (changed || (tick && (!reduced.matches || mode === "record"))) {
+        if (dirtyFrame || (tick && (!reduced.matches || mode === "record"))) {
           liveFrame();
           changed = true;
           if (mode === "record" && tick) {

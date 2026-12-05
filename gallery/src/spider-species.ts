@@ -82,7 +82,8 @@ export function buildSpider(
       if (y > 0.7 || y < -0.7) col = 0xb79555;
     }
     if (spiny) {
-      col = 0xeee3ba;
+      const band = Math.abs(y - 0.22 * Math.cos(3.8 * x));
+      col = band < 0.45 ? 0xdf392c : 0xeee3ba;
       for (const [sx, sy] of [
         [-0.65, 0.4],
         [0, 0.55],

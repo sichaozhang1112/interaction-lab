@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
 import * as THREE from "three";
 import { createServer } from "vite";
@@ -18,8 +19,20 @@ const { PrintedSky } = await vite.ssrLoadModule("/src/printed-sky.ts");
 const { setupTranslucency } = await vite.ssrLoadModule(
   "/src/model-translucency.ts",
 );
-const { createFlock, stepFlock } = await vite.ssrLoadModule(
-  "/src/butterfly-motion.ts",
+const {
+  beginBehavior,
+  createFlock,
+  createMeadowFlock,
+  createMeadowFlockParameters,
+  meadowButterflyCount,
+  meadowFlockParameters,
+  scatterFlock,
+  stepFlock,
+  wingAngle,
+} = await vite.ssrLoadModule("/src/butterfly-motion.ts");
+const { butterflies } = await vite.ssrLoadModule("/src/butterfly-species.ts");
+const { ButterflyDeformation } = await vite.ssrLoadModule(
+  "/src/butterfly-deformation.ts",
 );
 
 test("the thinner flower field has natural pigments, one distant farmhouse and reachable blossoms", () => {
@@ -533,4 +546,410 @@ test("instanced plants register their two shells and their pigment at the same w
     "the lens focuses using the same foreground surfaces as the pigment pass",
   );
   assert.equal(target, null);
+});
+
+test("the meadow hosts 36 diverse vivid butterflies with distinct silhouettes", () => {
+  const scene = new THREE.Scene();
+  const { restingPoints } = addMeadowLandscape(scene);
+  assert.ok(
+    restingPoints.length >= meadowButterflyCount,
+    "the flower field offers at least 36 exposed landing sites",
+  );
+  assert.equal(meadowButterflyCount, 36);
+  const flock = createMeadowFlock(restingPoints);
+  assert.equal(flock.length, 36);
+  assert.ok(
+    flock.filter((a) => a.state === "flying").length >= 24,
+    "most of the 36 butterflies start in active flight",
+  );
+  assert.ok(
+    butterflies.length >= 12,
+    "at least twelve distinct butterfly species populate the flock",
+  );
+
+  const spans = new Set();
+  const tails = [];
+  let vividCount = 0;
+  for (const species of butterflies) {
+    const geometry = createArthropod(
+      "butterfly",
+      0,
+      species.id,
+      "clavata",
+      "flock",
+    );
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox;
+    const size = box.getSize(new THREE.Vector3());
+    assert.ok(size.x > 3 && size.y > 2, species.id + " has full wing span");
+    spans.add(Math.round(size.x * 10));
+    if (box.min.y < -1.9) tails.push(species.id);
+    const colors = geometry.getAttribute("color").array;
+    let peakChroma = 0;
+    for (let i = 0; i < colors.length; i += 3) {
+      const mx = Math.max(colors[i], colors[i + 1], colors[i + 2]);
+      const mn = Math.min(colors[i], colors[i + 1], colors[i + 2]);
+      peakChroma = Math.max(peakChroma, mx - mn);
+    }
+    if (peakChroma > 0.7) vividCount++;
+  }
+  assert.ok(
+    spans.size >= 6,
+    "butterfly species span a wide variety of silhouettes and proportions",
+  );
+  assert.ok(
+    tails.includes("swallowtail") && tails.includes("ulysses"),
+    "tailed flock models preserve their hindwing tails",
+  );
+  assert.ok(
+    vividCount >= 10,
+    "most butterfly models carry vivid, high-chroma wing markings",
+  );
+
+  const template = createArthropod(
+    "butterfly",
+    0,
+    "ulysses",
+    "clavata",
+    "flock",
+  );
+  const cloned = template.clone();
+  const direct = new ButterflyDeformation(template);
+  const inplace = new ButterflyDeformation(cloned);
+  const matrix = new THREE.Matrix4().compose(
+    new THREE.Vector3(3, 2, -18),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.1, 0.7, 0.2)),
+    new THREE.Vector3(0.22, 0.22, 0.22),
+  );
+  inplace.apply(34, matrix);
+  const outP = new Float32Array(direct.vertexCount * 3);
+  const outN = new Float32Array(direct.vertexCount * 3);
+  direct.applyInto(34, matrix, outP, outN, 0);
+  assert.deepEqual(outP, cloned.getAttribute("position").array);
+  assert.deepEqual(outN, cloned.getAttribute("normal").array);
+});
+
+test("boids rules govern separation, alignment and cohesion across the 36-butterfly flock", () => {
+  const anchor = [[0, 0, -20]];
+  const openBounds = {
+    minX: -50,
+    maxX: 50,
+    minY: 1,
+    maxY: 10,
+    minZ: -60,
+    maxZ: 20,
+  };
+
+  // Separation: two closely spaced flying butterflies steer apart.
+  const pair = createFlock(2, anchor);
+  for (const b of pair) {
+    beginBehavior(b, "flying");
+    b.duration = 20;
+    b.flightHeight = 4;
+  }
+  pair[0].position = [-0.45, 4, -20];
+  pair[1].position = [0.45, 4, -20];
+  pair[0].velocity = [0, 0, -1.6];
+  pair[1].velocity = [0, 0, -1.6];
+  const sepBefore = Math.abs(pair[1].position[0] - pair[0].position[0]);
+  for (let i = 0; i < 30; i++) {
+    stepFlock(pair, anchor, 1 / 60, {
+      speed: 1,
+      minSpeed: 1,
+      maxSpeed: 3,
+      separation: 2.5,
+      alignment: 0,
+      cohesion: 0,
+      neighborRadius: 6,
+      separationRadius: 2.5,
+      bounds: openBounds,
+    });
+  }
+  const sepAfter = Math.abs(pair[1].position[0] - pair[0].position[0]);
+  assert.ok(sepAfter > sepBefore + 0.5, "close neighbours separate");
+
+  // Alignment: a butterfly surrounded by eastward neighbours turns toward +X.
+  const aligned = createFlock(4, anchor);
+  for (const b of aligned) {
+    beginBehavior(b, "flying");
+    b.duration = 20;
+    b.flightHeight = 4;
+  }
+  aligned[0].position = [0, 4, -20];
+  aligned[0].velocity = [0, 0, -1.6];
+  aligned[1].position = [0, 4, -23.5];
+  aligned[2].position = [0, 4, -16.5];
+  aligned[3].position = [3.5, 4, -20];
+  for (let k = 1; k < 4; k++) aligned[k].velocity = [1.8, 0, 0];
+  for (let i = 0; i < 35; i++) {
+    stepFlock(aligned, anchor, 1 / 60, {
+      speed: 1,
+      minSpeed: 1,
+      maxSpeed: 3,
+      separation: 0,
+      alignment: 2.0,
+      cohesion: 0,
+      neighborRadius: 8,
+      separationRadius: 1,
+      bounds: openBounds,
+    });
+  }
+  assert.ok(
+    aligned[0].velocity[0] > 0.9,
+    "alignment turns a butterfly toward its neighbours' heading",
+  );
+
+  // Cohesion: a butterfly outside a cluster steers toward the cluster center.
+  const grouped = createFlock(4, anchor);
+  for (const b of grouped) {
+    beginBehavior(b, "flying");
+    b.duration = 20;
+    b.flightHeight = 4;
+  }
+  grouped[0].position = [-5, 4, -20];
+  grouped[0].velocity = [0, 0, -1.6];
+  grouped[1].position = [0, 4, -21];
+  grouped[2].position = [0, 4, -19];
+  grouped[3].position = [1, 4, -20];
+  for (let k = 1; k < 4; k++) grouped[k].velocity = [0, 0, -1.6];
+  for (let i = 0; i < 35; i++) {
+    stepFlock(grouped, anchor, 1 / 60, {
+      speed: 1,
+      minSpeed: 1,
+      maxSpeed: 3,
+      separation: 0,
+      alignment: 0,
+      cohesion: 2.0,
+      neighborRadius: 9,
+      separationRadius: 1,
+      bounds: openBounds,
+    });
+  }
+  assert.ok(
+    grouped[0].velocity[0] > 0.5 && grouped[0].position[0] > -4.8,
+    "cohesion draws an outer butterfly toward its group",
+  );
+
+  // Full 36-butterfly meadow simulation stays framed and actively flocking.
+  const scene = new THREE.Scene();
+  const field = addMeadowLandscape(scene);
+  const camera = createMeadowCamera();
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  const flock = createMeadowFlock(field.restingPoints);
+  let visibleSamples = 0;
+  let totalSamples = 0;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  let minNdcX = Infinity;
+  let maxNdcX = -Infinity;
+  const floorY = Math.max(0.85, meadowFlockParameters.bounds.minY - 0.25);
+  for (let frame = 0; frame < 600; frame++) {
+    field.update(frame / 60);
+    stepFlock(flock, field.restingPoints, 1 / 60, meadowFlockParameters);
+    if (frame % 60 === 0) {
+      for (const b of flock) {
+        if (b.state !== "flying") continue;
+        const speed = Math.hypot(...b.velocity);
+        // The floor damps the downward component to 30% on the contact frame.
+        const atFloor = b.position[1] === floorY;
+        if (atFloor)
+          assert.ok(
+            b.velocity[1] >= 0,
+            "a floor contact turns the butterfly upward",
+          );
+        const minSpeed =
+          meadowFlockParameters.minSpeed * meadowFlockParameters.speed;
+        assert.ok(
+          speed >= (atFloor ? 0.3 * minSpeed : minSpeed) - 0.05 &&
+            speed <=
+              meadowFlockParameters.maxSpeed * meadowFlockParameters.speed +
+                0.05,
+          "cruising boids respect speed bounds, including damping on floor contact",
+        );
+        minX = Math.min(minX, b.position[0]);
+        maxX = Math.max(maxX, b.position[0]);
+        minZ = Math.min(minZ, b.position[2]);
+        maxZ = Math.max(maxZ, b.position[2]);
+        const projected = new THREE.Vector3(...b.position).project(camera);
+        minNdcX = Math.min(minNdcX, projected.x);
+        maxNdcX = Math.max(maxNdcX, projected.x);
+        if (Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1)
+          visibleSamples++;
+        totalSamples++;
+      }
+    }
+  }
+  assert.ok(
+    totalSamples > 0 && visibleSamples / totalSamples > 0.95,
+    "the 36-butterfly flock stays gracefully inside the meadow frame",
+  );
+  assert.ok(
+    maxX - minX > 45 && maxNdcX - minNdcX > 1.35,
+    "the flock disperses broadly from left to right across the frame",
+  );
+  assert.ok(
+    maxZ - minZ > 32 && maxZ > -8 && minZ < -38,
+    "the flock disperses deeply from near foreground to far meadow",
+  );
+});
+
+test("clicking a spot startles surrounding perched and flying butterflies to flee away", () => {
+  const scene = new THREE.Scene();
+  const field = addMeadowLandscape(scene);
+  const camera = createMeadowCamera();
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+
+  const flock = createMeadowFlock(field.restingPoints);
+  // Place one resting butterfly and one flying butterfly near the click target, and one far away.
+  const raycaster = new THREE.Raycaster();
+  raycaster.setFromCamera(new THREE.Vector2(0, -0.08), camera);
+  const { origin, direction } = raycaster.ray;
+  const clickPoint = origin.clone().addScaledVector(direction, 38);
+
+  flock[0].state = "waiting";
+  flock[0].duration = 10;
+  flock[0].age = 0;
+  flock[0].position = [
+    clickPoint.x + 1.1,
+    Math.max(0.2, clickPoint.y - 0.8),
+    clickPoint.z,
+  ];
+
+  beginBehavior(flock[1], "flying");
+  flock[1].position = [clickPoint.x - 1.4, clickPoint.y + 0.6, clickPoint.z];
+  flock[1].velocity = [1.5, 0, 0];
+
+  flock[2].state = "waiting";
+  flock[2].duration = 10;
+  flock[2].age = 0;
+  flock[2].position = [clickPoint.x + 16, 0.2, clickPoint.z];
+
+  const rayDist = (pos) =>
+    new THREE.Vector3(...pos).sub(origin).cross(direction).length();
+  const before = flock.map((b) => rayDist(b.position));
+  const speedBeforeClick = Math.hypot(...flock[1].velocity);
+  const startled = scatterFlock(
+    flock,
+    [origin.x, origin.y, origin.z],
+    [direction.x, direction.y, direction.z],
+  );
+  assert.ok(startled >= 2, "nearby butterflies are startled by the click");
+  assert.equal(
+    flock[0].state,
+    "flying",
+    "a perched butterfly near the click immediately takes flight",
+  );
+  assert.equal(
+    flock[2].state,
+    "waiting",
+    "a distant perched butterfly stays undisturbed",
+  );
+  assert.ok((flock[0].fleeTime ?? 0) > 1 && (flock[1].fleeTime ?? 0) > 1);
+  assert.ok(
+    Math.hypot(...flock[1].velocity) > 2 * speedBeforeClick,
+    "startled butterflies accelerate into an escape burst",
+  );
+  const startledIds = flock
+    .map((b, i) => ((b.fleeTime ?? 0) > 0 ? i : -1))
+    .filter((i) => i >= 0);
+
+  for (let frame = 0; frame < 45; frame++) {
+    stepFlock(flock, field.restingPoints, 1 / 60, meadowFlockParameters);
+  }
+  for (const i of startledIds) {
+    assert.ok(
+      rayDist(flock[i].position) > before[i] + 0.5,
+      "every startled butterfly moves away from the clicked ray",
+    );
+  }
+  assert.ok(
+    Number.isFinite(wingAngle(flock[0], 0.75)),
+    "wing angle remains valid during fleeing flight",
+  );
+
+  // After the flee timer expires, startled butterflies settle back into normal boids cruise speeds.
+  for (let frame = 0; frame < 180; frame++) {
+    stepFlock(flock, field.restingPoints, 1 / 60, meadowFlockParameters);
+  }
+  assert.equal(flock[0].fleeTime, 0);
+  assert.ok(
+    Math.hypot(...flock[0].velocity) <=
+      meadowFlockParameters.maxSpeed * meadowFlockParameters.speed + 0.05,
+  );
+});
+
+test("meadow controls expose live boids sliders whose adjustments steer the flock", async () => {
+  const html = await readFile(
+    new URL("../cyanotype-meadow.html", import.meta.url),
+    "utf8",
+  );
+  assert.match(html, /id="flock-toggle"[\s\S]*aria-controls="flock-control"/);
+  assert.match(html, /id="flock-control"/);
+
+  const settings = createMeadowFlockParameters();
+  assert.notEqual(settings, meadowFlockParameters);
+  assert.notEqual(settings.bounds, meadowFlockParameters.bounds);
+
+  const expected = [
+    ["flockSpeed", settings.speed, 2.5],
+    ["flockSeparation", settings.separation, 5],
+    ["flockAlignment", settings.alignment, 0],
+    ["flockCohesion", settings.cohesion, 3],
+    ["flockNeighborRadius", settings.neighborRadius, 20],
+    ["flockSeparationRadius", settings.separationRadius, 10],
+  ];
+  for (const [name, initial, selected] of expected) {
+    assert.equal(initial, selected, `${name} uses the chosen meadow preset`);
+    const tag = html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`, "s"));
+    assert.ok(tag, `${name} input exists in cyanotype-meadow.html`);
+    const min = Number(tag[0].match(/min="([^"]+)"/)?.[1]);
+    const max = Number(tag[0].match(/max="([^"]+)"/)?.[1]);
+    assert.ok(
+      initial >= min && initial <= max,
+      `${name} initial value ${initial} fits within [${min}, ${max}]`,
+    );
+  }
+
+  // Mutating the live settings instance must not change the exported defaults.
+  const originalSpeed = settings.speed;
+  settings.speed = 2.1;
+  assert.equal(meadowFlockParameters.speed, originalSpeed);
+
+  // Increasing speed accelerates cruising butterflies immediately.
+  const anchor = [[0, 0, -20]];
+  const pair = createFlock(2, anchor);
+  for (const b of pair) {
+    beginBehavior(b, "flying");
+    b.duration = 20;
+    b.flightHeight = 3.2;
+  }
+  pair[0].position = [-1.4, 3.2, -20];
+  pair[1].position = [1.4, 3.2, -20];
+  pair[0].velocity = [0, 0, -1.5];
+  pair[1].velocity = [0, 0, -1.5];
+
+  // Separation must remain effective even when separationRadius exceeds neighborRadius.
+  settings.neighborRadius = 1.5;
+  settings.separationRadius = 4.5;
+  settings.separation = 3.5;
+  settings.alignment = 0;
+  settings.cohesion = 0;
+  const distBefore = Math.abs(pair[1].position[0] - pair[0].position[0]);
+  for (let frame = 0; frame < 30; frame++) {
+    stepFlock(pair, anchor, 1 / 60, settings);
+  }
+  const distAfter = Math.abs(pair[1].position[0] - pair[0].position[0]);
+  assert.ok(
+    distAfter > distBefore + 0.4,
+    "separation radius acts independently of neighbor radius",
+  );
+  assert.ok(
+    Math.hypot(...pair[0].velocity) >=
+      settings.minSpeed * settings.speed - 0.05,
+    "increased flight speed raises butterfly cruising speed",
+  );
 });

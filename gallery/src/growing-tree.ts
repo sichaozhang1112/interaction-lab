@@ -141,10 +141,8 @@ export function createBranches(seed = 418): Branch[] {
 
 export class GrowingTree {
   readonly group = new THREE.Group();
-  readonly branches = createBranches();
-  readonly endTime = Math.max(
-    ...this.branches.map((b) => b.birth + b.duration + 12),
-  );
+  readonly branches: Branch[];
+  readonly endTime: number;
   private readonly parts;
   private readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
   private visible = 0;
@@ -153,7 +151,9 @@ export class GrowingTree {
     this.relief = THREE.MathUtils.clamp(amount, 0, 1.8);
     this.parts.forEach((part) => (part.last = -1));
   }
-  constructor(material: THREE.Material) {
+  constructor(material: THREE.Material, branches = createBranches()) {
+    this.branches = branches;
+    this.endTime = Math.max(...branches.map((b) => b.birth + b.duration + 12));
     this.parts = this.branches.map((spec) => {
       const segments = [420, 110, 28, 12, 8, 5][spec.level];
       const sides = [96, 40, 12, 6, 4, 3][spec.level];
