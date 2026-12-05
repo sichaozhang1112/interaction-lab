@@ -4,7 +4,7 @@ import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { createBranches } from "./growing-tree";
 
 // The same branching curves as the specimen, with fewer bark sections at a distance.
-function forestTree(seed: number) {
+export function forestTree(seed: number, distant = false) {
   const wood: T.BufferGeometry[] = [];
   const leaves: number[] = [],
     tints: number[] = [],
@@ -18,8 +18,8 @@ function forestTree(seed: number) {
   const branches = createBranches(seed);
   for (const b of branches) {
     if (b.level > 3) continue;
-    const n = b.level < 2 ? 20 : 5,
-      sides = b.level < 2 ? 8 : 4;
+    const n = distant ? (b.level < 2 ? 7 : 2) : b.level < 2 ? 20 : 5;
+    const sides = distant ? 3 : b.level < 2 ? 8 : 4;
     const g = new T.TubeGeometry(b.curve, n, b.radius * 0.69, sides, false);
     const pos = g.attributes.position;
     const colors = new Float32Array(pos.count * 3);
@@ -50,8 +50,9 @@ function forestTree(seed: number) {
     )
       continue;
     // Fan leaves around the end of each twig. Gaps between sprays transmit sunlight.
-    for (let j = 0; j < 13; j++) {
-      leaf.position.copy(b.curve.getPointAt(0.45 + (0.55 * j) / 12));
+    const sprays = distant ? 5 : 13;
+    for (let j = 0; j < sprays; j++) {
+      leaf.position.copy(b.curve.getPointAt(0.45 + (0.55 * j) / (sprays - 1)));
       leaf.rotation.set(
         Math.sin(b.phase + j) * 1.28,
         b.phase + j * 2.4,
@@ -59,6 +60,7 @@ function forestTree(seed: number) {
       );
       const length = 0.22 + 0.13 * (1 + Math.sin(j * 4.9 + b.phase));
       leaf.scale.set(length * 0.82, length, length * 0.72);
+      if (distant) leaf.scale.multiplyScalar(1.4);
       leaf.updateMatrix();
       const first = leaves.length / 3;
       tint

@@ -39,7 +39,7 @@ function groundHeight(x: number, z: number): number {
 }
 
 // Keep local pigments on each part when the geometry is merged for instancing.
-function tint(
+export function tint(
   geometry: THREE.BufferGeometry,
   pigment: THREE.ColorRepresentation,
   brightness = 1,
@@ -51,7 +51,9 @@ function tint(
   return geometry;
 }
 
-function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+export function mergeParts(
+  parts: THREE.BufferGeometry[],
+): THREE.BufferGeometry {
   for (const part of parts) {
     part.deleteAttribute("uv");
     if (!part.index)
@@ -79,7 +81,7 @@ function oval(
 }
 
 // A tapered blade with a folded midrib, closed triangular cross section, and root-to-tip shading.
-function blade(
+export function blade(
   height: number,
   width: number,
   bend: number,
@@ -240,7 +242,7 @@ function branch(base: THREE.Vector3, tip: THREE.Vector3, radius: number) {
   return tint(wood.translate(midpoint.x, midpoint.y, midpoint.z), 0x5b4b39);
 }
 
-function woodlandTree(slender: boolean) {
+export function woodlandTree(slender: boolean) {
   const parts = [
     branch(new THREE.Vector3(), new THREE.Vector3(-0.025, 0.73, 0.03), 0.047),
   ];
@@ -341,7 +343,7 @@ function woodlandTree(slender: boolean) {
   return tree;
 }
 
-function farmhouse() {
+export function farmhouse() {
   const box = (
     x: number,
     y: number,

@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { createArthropod, createButterflyMesh } from "./arthropod-models";
+import {
+  createArthropod,
+  createButterflyMesh,
+  setButterflyGeometry,
+} from "./arthropod-models";
+import { butterflies } from "./butterfly-species";
+import { setupSpeciesPicker } from "./species-picker";
 import { ButterflyDeformation } from "./butterfly-deformation";
 import {
   createFlock,
@@ -22,7 +28,7 @@ orbit.maxDistance = 18;
 const geometry = createArthropod(
   "butterfly",
   0,
-  "morpho",
+  butterflies[0].id,
   "clavata",
   "animated",
 );
@@ -32,13 +38,30 @@ stage.scene.add(mesh);
 orbit.addEventListener("change", stage.invalidate);
 orbit.update();
 
-const deformation = new ButterflyDeformation(geometry);
+let deformation = new ButterflyDeformation(geometry);
 deformation.apply(12);
 const restingPoint: Vec3[] = [[0, 0, 0]];
 const motion = createFlock(1, restingPoint);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let time = 0;
 let accumulator = 0;
+const wingMesh = mesh.getObjectByName("Butterfly wings") as THREE.Mesh;
+stage.canvas.setAttribute("aria-label", butterflies[0].name + " specimen");
+setupSpeciesPicker(butterflies, (species) => {
+  // Keep the geometry objects already registered with the three print passes.
+  mesh.geometry.dispose();
+  wingMesh.geometry.dispose();
+  geometry.dispose();
+  geometry.copy(
+    createArthropod("butterfly", 0, species.id, "clavata", "animated"),
+  );
+  setButterflyGeometry(geometry, mesh.geometry, wingMesh.geometry);
+  deformation = new ButterflyDeformation(geometry);
+  deformation.apply(reduced.matches ? 12 : wingAngle(motion[0], time));
+  mesh.scale.setScalar(species.scale / butterflies[0].scale);
+  stage.canvas.setAttribute("aria-label", species.name + " specimen");
+  stage.invalidate();
+});
 stage.start(
   mesh,
   (dt) => {

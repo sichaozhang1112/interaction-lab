@@ -27,3 +27,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Freshwater fish specimens
+=========================
+Scans by ffish.asia / floraZia.com, retrieved from Objaverse 1.0.
+The archived source files credit the artist under CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/
+Artist: https://sketchfab.com/ffishAsia-and-floraZia
+
+Common carp (Cyprinus carpio), Q11541:
+https://sketchfab.com/models/744c5a1c3a4d4a73aeed6c19fa94c4a0
+Crucian carp (Carassius auratus langsdorfii), Q12025:
+https://sketchfab.com/models/1059a32b057c43c28c00433df832c1f2
+Amur catfish (Silurus asotus), Q10665:
+https://sketchfab.com/models/833719cd0870456b9c51ca5e5ec4352d
+Japanese threespine stickleback (Gasterosteus nipponicus), Q12005:
+https://sketchfab.com/models/2796699a8a6e4195b7c27b39bc0e8804
+
+Gallery adaptations remove the scale marker, reduce and compress the mesh
+and textures, center each specimen at unit length, and add lighting and
+procedural swimming motion. Original proportions and skin maps are retained.

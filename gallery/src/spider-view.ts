@@ -2,7 +2,10 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createOrbWeaver } from "./orb-weaver";
 import { planOrb } from "./orb-construction";
-import { createPrintStage } from "./print-stage";
+import { createArthropod } from "./arthropod-models";
+import { spiders } from "./spider-species";
+import { setupSpeciesPicker } from "./species-picker";
+import { createModelMaterial, createPrintStage } from "./print-stage";
 
 const plan = planOrb(),
   camera = new THREE.PerspectiveCamera(37, 1, 0.05, 100);
@@ -21,6 +24,14 @@ orbit.update();
 orbit.addEventListener("change", stage.invalidate);
 const { group, spider, body, poseAt } = createOrbWeaver(plan);
 stage.scene.add(group);
+const specimen = new THREE.Mesh(
+  new THREE.BufferGeometry(),
+  createModelMaterial(),
+);
+specimen.scale.setScalar(0.44);
+specimen.position.copy(webCenter);
+specimen.visible = false;
+stage.scene.add(specimen);
 let elapsed = 0;
 // At specimen distance the frame follows the spider. Zooming out centers the complete web.
 const lastFocus = webCenter.clone();
@@ -28,7 +39,10 @@ const focus = new THREE.Vector3();
 function followSpider() {
   const distance = camera.position.distanceTo(orbit.target);
   const amount = 1 - THREE.MathUtils.smoothstep(distance, 4.5, 9.5);
-  focus.copy(webCenter).lerp(spider.position, amount).sub(lastFocus);
+  focus
+    .copy(webCenter)
+    .lerp(spider.position, group.visible ? amount : 0)
+    .sub(lastFocus);
   if (focus.lengthSq() < 1e-10) return false;
   orbit.target.add(focus);
   camera.position.add(focus);
@@ -49,10 +63,27 @@ reduced.addEventListener("change", () => {
   playing = !reduced.matches && elapsed < plan.duration;
   stage.invalidate();
 });
+setupSpeciesPicker(spiders, (species) => {
+  const weaving = species.id === "clavata";
+  group.visible = weaving;
+  specimen.visible = !weaving;
+  replay.hidden = !weaving;
+  if (!weaving) {
+    specimen.geometry.dispose();
+    specimen.geometry.copy(createArthropod("spider", 45, "morpho", species.id));
+  }
+  stage.canvas.setAttribute(
+    "aria-label",
+    weaving
+      ? "Female Joro spider building a hoof-shaped orb web"
+      : species.name + " specimen",
+  );
+  stage.invalidate();
+});
 stage.start(
   body,
   (dt) => {
-    if (!playing) {
+    if (!playing || !group.visible) {
       const followed = followSpider();
       return orbit.update() || followed;
     }

@@ -75,7 +75,7 @@ export class TreePrint {
   readonly paperTextureStrength = new THREE.Uniform(1);
   readonly backgroundRatio = new THREE.Uniform(1);
   readonly surfaceOpacity = new THREE.Uniform(0.4);
-  private readonly paperMap: THREE.Texture;
+  private readonly paperMap?: THREE.Texture;
   readonly composer: EffectComposer;
   readonly cyanotype: ShaderPass;
   readonly halftone: ShaderPass;
@@ -199,15 +199,17 @@ export class TreePrint {
     renderer: THREE.WebGLRenderer,
     scene: THREE.Scene,
     camera: THREE.Camera,
-    textures: THREE.TextureLoader,
+    textures?: THREE.TextureLoader,
   ) {
-    this.paperMap = textures.load(
+    this.paperMap = textures?.load(
       new URL("../assets/fiber-paper-01.jpg", import.meta.url).href,
     );
     // Print passes run after OutputPass and expect display-encoded paper colors.
-    this.paperMap.colorSpace = THREE.NoColorSpace;
-    this.paperMap.minFilter = THREE.LinearFilter;
-    this.paperMap.generateMipmaps = false;
+    if (this.paperMap) {
+      this.paperMap.colorSpace = THREE.NoColorSpace;
+      this.paperMap.minFilter = THREE.LinearFilter;
+      this.paperMap.generateMipmaps = false;
+    }
     this.composer = new EffectComposer(renderer);
     this.renderPass = new RenderPass(scene, camera);
     this.cyanotype = new ShaderPass({
@@ -394,7 +396,7 @@ export class TreePrint {
       this.cyanotype.uniforms[key] = this.halftone.uniforms[key];
     }
     for (const pass of [this.cyanotype, this.halftone, this.projectionOutput]) {
-      pass.uniforms.paperMap.value = this.paperMap;
+      pass.uniforms.paperMap.value = this.paperMap ?? null;
       pass.uniforms.backgroundRatio = this.backgroundRatio;
       pass.uniforms.paperTextureStrength = this.paperTextureStrength;
     }
@@ -435,7 +437,7 @@ export class TreePrint {
     this.halftone.dispose();
     this.highlightGlow.dispose();
     this.projectionOutput.dispose();
-    this.paperMap.dispose();
+    this.paperMap?.dispose();
     this.composer.dispose();
   }
 }

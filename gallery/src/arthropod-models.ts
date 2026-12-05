@@ -206,19 +206,7 @@ export function createButterflyMesh(
 ) {
   const body = new THREE.BufferGeometry();
   const wings = new THREE.BufferGeometry();
-  for (const [name, attribute] of Object.entries(geometry.attributes)) {
-    body.setAttribute(name, attribute);
-    wings.setAttribute(name, attribute);
-  }
-  const wingSide = geometry.getAttribute("wingSide");
-  const bodyIndices: number[] = [];
-  const wingIndices: number[] = [];
-  // Each non-indexed triangle belongs entirely to a wing (including veins) or the body.
-  for (let i = 0; i < wingSide.count; i++) {
-    (wingSide.getX(i) === 0 ? bodyIndices : wingIndices).push(i);
-  }
-  body.setIndex(bodyIndices);
-  wings.setIndex(wingIndices);
+  setButterflyGeometry(geometry, body, wings);
   const butterfly = new THREE.Mesh(body, bodyMaterial);
   const wingMesh = new THREE.Mesh(
     wings,
@@ -232,4 +220,25 @@ export function createButterflyMesh(
   // In the meadow the shared vertices move between flowers in world space.
   butterfly.frustumCulled = wingMesh.frustumCulled = false;
   return butterfly;
+}
+
+// The visible wings and body share the same animated attributes as the print mask.
+export function setButterflyGeometry(
+  geometry: THREE.BufferGeometry,
+  body: THREE.BufferGeometry,
+  wings: THREE.BufferGeometry,
+) {
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    body.setAttribute(name, attribute);
+    wings.setAttribute(name, attribute);
+  }
+  const wingSide = geometry.getAttribute("wingSide");
+  const bodyIndices: number[] = [];
+  const wingIndices: number[] = [];
+  // Each non-indexed triangle belongs entirely to a wing (including veins) or the body.
+  for (let i = 0; i < wingSide.count; i++) {
+    (wingSide.getX(i) === 0 ? bodyIndices : wingIndices).push(i);
+  }
+  body.setIndex(bodyIndices);
+  wings.setIndex(wingIndices);
 }
