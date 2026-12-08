@@ -4,6 +4,8 @@ A Three.js gallery of cyanotype-printed 3D specimen studies and living interacti
 
 **Live gallery (GitHub Pages):** https://sichaozhang1112.github.io/interaction-lab/
 
+[![Butterfly Meadow scene](./gallery/assets/previews/butterfly-meadow.gif)](https://sichaozhang1112.github.io/interaction-lab/cyanotype-meadow.html)
+
 ## Works
 
 The entry page (`gallery/index.html`) collects 7 interactive cyanotype specimen studies and 3 full-viewport scenes.
@@ -66,29 +68,6 @@ npm --prefix gallery run format  # Auto-format files with Prettier
 ## GitHub Pages Deployment
 
 The workflow in `.github/workflows/pages.yml` automatically deploys `gallery/dist` (with `gallery/index.html` as the site root) on every push to `main` and via manual `workflow_dispatch`. Vite is configured with `base: "./"` so all multi-page links and bundled assets work under the `/interaction-lab/` subpath.
-
-## Internal Versioning & Releases
-
-Versions follow `a.b.c`, starting at `0.0.1`, tracked in `gallery/package.json` (and `gallery/package-lock.json`) and published as Git release tags (`v0.0.1`, `v0.0.2`, ...):
-
-| Segment | Increment Rule | Command |
-| --- | --- | --- |
-| `c + 1` (patch) | Small fixes, visual tweaks, refactors, docs | `npm --prefix gallery run version:patch` |
-| `b + 1` (minor) | Adding a new model or scene (resets `c` to `0`) | `npm --prefix gallery run version:minor` |
-| `a + 1` (major) | **Owner-defined only** — never bump without explicit owner approval | `npm --prefix gallery run version:major -- --owner-approved` |
-
-Append `-- --dry-run` to preview the next version without writing files.
-
-To publish a release tag after bumping:
-
-```bash
-git add gallery/package.json gallery/package-lock.json
-git commit -m "Release v0.0.2"
-git tag -a v0.0.2 -m "v0.0.2"
-git push origin main v0.0.2
-```
-
-Pushing a `v*.*.*` tag triggers `.github/workflows/release.yml`, which verifies the tag matches `gallery/package.json`, runs formatting, tests, and the production build, and publishes a GitHub Release with generated notes.
 
 ## Conventions & Credits
 
