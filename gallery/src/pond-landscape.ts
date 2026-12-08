@@ -16,7 +16,6 @@ import {
   fieldstone,
   firewoodRack,
   grassSeedhead,
-  lilyPad,
   pondLanding,
   rainBarrel,
   shoreIris,
@@ -354,7 +353,7 @@ export function addPondLandscape(scene: T.Scene) {
   house.castShadow = house.receiveShadow = true;
   scene.add(house);
 
-  // Dressed stone quay, timber veranda, window planters, climbing ivy, seating, and door hood.
+  // Dressed stone quay, timber veranda, window planters, seating, and door hood.
   const terrace = new T.Mesh(farmhouseTerrace(), matte);
   terrace.name = "Farmhouse terrace";
   terrace.castShadow = terrace.receiveShadow = true;
@@ -995,44 +994,6 @@ export function addPondLandscape(scene: T.Scene) {
     clover.setColorAt(i, swatch.setScalar(random(0.95, 1.16)));
   });
   scene.add(clover);
-
-  // Two small floating lily-pad pockets hug the quiet left reed margins, keeping the pond center open.
-  const padSpots: Array<[number, number, number, number, boolean]> = [
-    [-3.22, -0.72, 0.21, 0.4, false],
-    [-2.94, -1.06, 0.16, 2.1, false],
-    [-2.74, -1.24, 0.11, 3.6, false],
-    [-3.42, -1.28, 0.24, 4.0, true],
-    [-3.74, -1.78, 0.19, 1.3, false],
-    [-3.32, -2.02, 0.15, 5.2, false],
-    [-11.9, -19.2, 0.42, 0.9, false],
-    [-11.2, -19.8, 0.36, 2.7, true],
-    [-12.4, -20.3, 0.46, 4.4, false],
-    [-11.6, -21.0, 0.34, 1.6, false],
-    [-10.8, -20.6, 0.3, 5.1, false],
-    [-12.1, -21.8, 0.38, 3.2, false],
-    // Small quiet lily-pad drift off the front-left corner of the farmhouse stone quay.
-    [-11.8, -28.0, 0.38, 0.7, false],
-    [-11.1, -28.6, 0.34, 2.4, true],
-    [-10.4, -28.2, 0.3, 4.1, false],
-    [-11.5, -27.2, 0.28, 5.4, false],
-    [-9.8, -29.0, 0.36, 1.5, false],
-    [-12.4, -28.8, 0.32, 3.2, false],
-  ];
-  for (const bloom of [false, true]) {
-    const entries = padSpots.filter((p) => p[4] === bloom);
-    const pads = new T.InstancedMesh(lilyPad(bloom), matte, entries.length);
-    pads.name = bloom ? "Water lilies" : "Lily pads";
-    entries.forEach(([lx, lz, radius, yaw], i) => {
-      pose.position.set(lx, 0.012, lz);
-      pose.rotation.set(0, yaw, 0);
-      pose.scale.set(radius, 1, radius * (0.88 + 0.18 * (i % 2)));
-      pose.updateMatrix();
-      pads.setMatrixAt(i, pose.matrix);
-      pads.setColorAt(i, swatch.setScalar(0.86 + (0.2 * ((i * 2) % 3)) / 2));
-    });
-    pads.receiveShadow = true;
-    scene.add(pads);
-  }
 
   const blades = Array.from({ length: 9 }, (_, i) => {
     const leaf = blade(

@@ -266,3 +266,198 @@ test("each renewal keeps the woven border and walks into a different motif", asy
   }
   assert.equal(drawings.size, patterns.length);
 });
+
+test("plucking a built strand ripples the web while keeping bark anchors pinned and spinnerets attached", async () => {
+  const THREE = await import("three");
+  const { createOrbWeaver } = await vite.ssrLoadModule("/src/orb-weaver.ts");
+  const corners = plan.anchors.map((p) => p.clone());
+  const crown = plan.hub.clone().set(0.3, 2.3, 0.1);
+  const woodland = planOrb({ corners, crown });
+  const rig = createOrbWeaver(woodland);
+  rig.group.position.set(1.5, 2.1, 0.8);
+  rig.group.scale.set(0.55, 0.54, 0.46);
+  rig.group.updateMatrixWorld(true);
+
+  const silk = rig.group.getObjectByName("Attached silk");
+  const posAttr = silk.geometry.attributes.position;
+  // Empty web ignores clicks.
+  rig.poseAt(0, undefined, 0);
+  const emptyRay = new THREE.Ray(
+    rig.group
+      .localToWorld(woodland.hub.clone())
+      .add(new THREE.Vector3(0, 0, 5)),
+    new THREE.Vector3(0, 0, -1),
+  );
+  assert.equal(rig.pluckRay(emptyRay), false);
+  assert.equal(rig.vibrating(), false);
+
+  const midTime = woodland.captureStart + 1.2;
+  const pose = sampleOrb(woodland, midTime);
+  rig.poseAt(midTime, pose, 1);
+  const baseline = new Float32Array(posAttr.array);
+  const builtStrand = woodland.strands.find(
+    (s) =>
+      s.ready <= midTime &&
+      s.kind === "capture" &&
+      s.a.distanceTo(woodland.anchors[0]) > 1,
+  );
+  const targetLocal = rig.strandPoint(builtStrand, 0.5, new THREE.Vector3());
+  const restTarget = rig.settlePoint(targetLocal.clone());
+
+  // Click off to the side misses cleanly.
+  const missRay = new THREE.Ray(
+    rig.group.localToWorld(new THREE.Vector3(9, 9, 5)),
+    new THREE.Vector3(0, 0, -1),
+  );
+  assert.equal(rig.pluckRay(missRay), false);
+
+  // Click on a built strand hits and excites an outward damped oscillation.
+  const worldHit = rig.group.localToWorld(restTarget.clone());
+  const hitRay = new THREE.Ray(
+    worldHit.clone().add(new THREE.Vector3(0, 0, 5)),
+    new THREE.Vector3(0, 0, -1),
+  );
+  assert.equal(rig.pluckRay(hitRay), true);
+  assert.equal(rig.vibrating(), true);
+
+  let peakShift = 0;
+  let sawNegZ = false;
+  let sawPosZ = false;
+  for (const dt of [0.04, 0.08, 0.14, 0.22, 0.34]) {
+    rig.poseAt(midTime, pose, 1 + dt);
+    const displaced = rig.settlePoint(targetLocal.clone());
+    const dz = displaced.z - restTarget.z;
+    if (dz < -0.01) sawNegZ = true;
+    if (dz > 0.01) sawPosZ = true;
+    peakShift = Math.max(peakShift, displaced.distanceTo(restTarget));
+    for (const anchor of woodland.anchors) {
+      assert.ok(
+        close(rig.settlePoint(anchor.clone()), anchor),
+        "bark anchors stay fixed during vibration",
+      );
+    }
+    const thread = rig.group.getObjectByName("Silk from spinnerets");
+    if (thread.visible) {
+      const pts = thread.geometry.attributes.position;
+      const tip = new THREE.Vector3(0, 1.28, -0.09);
+      const end = new THREE.Vector3().fromBufferAttribute(pts, pts.count - 1);
+      assert.ok(
+        close(rig.spider.localToWorld(tip), thread.localToWorld(end)),
+        "live spinneret thread stays attached while the spider bounces",
+      );
+    }
+  }
+  assert.ok(
+    peakShift > 0.06 && peakShift < 0.22,
+    "plucked web vibrates with subtle, visible amplitude",
+  );
+  assert.ok(
+    sawNegZ && sawPosZ,
+    "vibration oscillates back and forth across rest",
+  );
+
+  // After damping out, vertices return to their exact resting coordinates.
+  rig.poseAt(midTime, pose, 4.0);
+  assert.equal(rig.vibrating(), false);
+  let maxResidual = 0;
+  for (let i = 0; i < baseline.length; i++) {
+    maxResidual = Math.max(
+      maxResidual,
+      Math.abs(posAttr.array[i] - baseline[i]),
+    );
+  }
+  assert.ok(maxResidual < 1e-6, "web settles back to exact rest after damping");
+
+  // On a completed lattice web, clicking inside the central eye also plucks the web.
+  rig.poseAt(woodland.duration, sampleOrb(woodland, woodland.duration), 5.0);
+  const fullHub = rig.group.localToWorld(rig.settlePoint(woodland.hub.clone()));
+  assert.equal(
+    rig.pluckRay(
+      new THREE.Ray(
+        fullHub.clone().add(new THREE.Vector3(0, 0, 5)),
+        new THREE.Vector3(0, 0, -1),
+      ),
+    ),
+    true,
+  );
+
+  // Finishing a wrapped silk parcel in woodland releases both recoil and a silk-guided light pulse.
+  const { readFile } = await import("node:fs/promises");
+  const woodlandSource = await readFile(
+    new URL("../src/woodland.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    woodlandSource,
+    /packageSilk\.scale\.setScalar\(1 - u\);\s*if \(u === 1\) \{\s*weaver\.pluck\(target,\s*1,\s*1\);\s*weaver\.pulseLight\(target\);\s*change\("return"\);\s*\}/,
+    "woodland plucks the web and emits a light pulse at the parcel contact point once feeding finishes",
+  );
+});
+
+test("pulseLight travels outward along connected silk strands from the eaten parcel and fades back to dark", async () => {
+  const THREE = await import("three");
+  const { createOrbWeaver } = await vite.ssrLoadModule("/src/orb-weaver.ts");
+  const woodland = planOrb({
+    corners: plan.anchors.map((p) => p.clone()),
+    crown: plan.hub.clone().set(0.3, 2.3, 0.1),
+  });
+  const rig = createOrbWeaver(woodland);
+  const fullPose = sampleOrb(woodland, woodland.duration);
+  rig.poseAt(woodland.duration, fullPose, 10);
+
+  const glowMesh = rig.group.getObjectByName("Silk light pulse");
+  const silk = rig.group.getObjectByName("Attached silk");
+  const glowAttr = silk.geometry.attributes.aGlow;
+  const posAttr = silk.geometry.attributes.position;
+  assert.equal(glowMesh.visible, false);
+
+  const originStrand = woodland.strands.find((s) => s.kind === "capture");
+  const origin = rig.strandPoint(originStrand, 0.5, new THREE.Vector3());
+  const originSettled = rig.settlePoint(origin.clone());
+  assert.equal(rig.pulseLight(origin), true);
+  assert.equal(rig.vibrating(), true);
+
+  let nearVertex = 0;
+  let farVertex = 0;
+  let minD = Infinity;
+  let maxD = -Infinity;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < posAttr.count; i++) {
+    v.fromBufferAttribute(posAttr, i);
+    const d = v.distanceTo(originSettled);
+    if (d < minD) {
+      minD = d;
+      nearVertex = i;
+    }
+    if (d > maxD) {
+      maxD = d;
+      farVertex = i;
+    }
+  }
+
+  // Right after release, the origin glows brightly while the far corner is still dark.
+  rig.poseAt(woodland.duration, fullPose, 10.08);
+  assert.equal(glowMesh.visible, true);
+  assert.ok(glowAttr.getX(nearVertex) > 0.6, "origin strand lights up first");
+  assert.ok(
+    glowAttr.getX(farVertex) < 0.05,
+    "far perimeter waits for the wave",
+  );
+
+  // Later, the traveling light reaches the far side of the web.
+  let farPeak = 0;
+  for (let dt = 0.2; dt <= 2.2; dt += 0.15) {
+    rig.poseAt(woodland.duration, fullPose, 10 + dt);
+    farPeak = Math.max(farPeak, glowAttr.getX(farVertex));
+  }
+  assert.ok(farPeak > 0.15, "light propagates all the way along the strands");
+
+  // Once faded out, the overlay hides and vertex glow returns to zero.
+  rig.poseAt(woodland.duration, fullPose, 13.0);
+  assert.equal(glowMesh.visible, false);
+  assert.equal(rig.vibrating(), false);
+  assert.ok(
+    glowAttr.array.every((val) => val === 0),
+    "all silk vertices return to zero glow after dissipation",
+  );
+});

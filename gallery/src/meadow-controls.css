@@ -159,13 +159,7 @@ body[data-work="meadow"] {
 }
 
 @media (max-width: 640px) and (orientation: portrait) {
-  .picture-open[data-work="meadow"] .stage {
-    inset: calc(var(--tools-top) + 54px) 0 auto;
-    margin: 0 auto;
-  }
-
   #picture-panel {
-    --panel-top: calc(var(--tools-top) + 54px + 56.25vw + 10px);
     left: max(12px, env(safe-area-inset-left));
     right: max(12px, env(safe-area-inset-right));
     width: auto;

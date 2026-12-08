@@ -560,67 +560,7 @@ export function rainBarrel() {
   return mergeParts(parts);
 }
 
-// Notched floating lily pad with optional pale cream blossom (no petalTint attribute).
-export function lilyPad(withBloom: boolean) {
-  const pad = new T.CylinderGeometry(
-    1,
-    0.96,
-    0.018,
-    14,
-    1,
-    false,
-    0.22,
-    Math.PI * 2 - 0.44,
-  );
-  const pos = pad.getAttribute("position");
-  const colors = new Float32Array(pos.count * 3);
-  const rim = new T.Color(0x4d6c40);
-  const center = new T.Color(0x2f4b2c);
-  const c = new T.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    const r = Math.hypot(x, z);
-    pos.setY(i, pos.getY(i) + 0.025 * r * r);
-    c.lerpColors(center, rim, T.MathUtils.clamp(r, 0, 1)).toArray(
-      colors,
-      i * 3,
-    );
-  }
-  pad.computeVertexNormals();
-  pad.setAttribute("color", new T.BufferAttribute(colors, 3));
-  const parts: T.BufferGeometry[] = [pad];
-  if (withBloom) {
-    parts.push(
-      tint(
-        new T.IcosahedronGeometry(0.11, 0)
-          .scale(1, 0.65, 1)
-          .translate(0.14, 0.055, 0.08),
-        0xe0be4e,
-      ),
-    );
-    for (let ring = 0; ring < 2; ring++) {
-      const count = ring === 0 ? 7 : 5;
-      for (let i = 0; i < count; i++) {
-        const a = (i / count) * Math.PI * 2 + ring * 0.45;
-        parts.push(
-          blade(
-            ring === 0 ? 0.28 : 0.21,
-            ring === 0 ? 0.085 : 0.065,
-            ring === 0 ? 0.07 : 0.02,
-            ring === 0 ? 0xf2ede0 : 0xfaeae4,
-          )
-            .rotateX(ring === 0 ? 1.12 : 0.62)
-            .rotateY(a)
-            .translate(0.14, 0.035, 0.08),
-        );
-      }
-    }
-  }
-  return mergeParts(parts);
-}
-
-// Cozy waterside stone quay, timber veranda, planters, trellis vines, seating, and door hood
+// Cozy waterside stone quay, timber veranda, planters, seating, and door hood
 // built in the farmhouse's local coordinate frame (3-window front faces -X, door faces +Z).
 export function farmhouseTerrace() {
   const parts: T.BufferGeometry[] = [];
@@ -819,46 +759,6 @@ export function farmhouseTerrace() {
               fz + 0.015,
             ),
             blossoms[(i + k) % blossoms.length],
-          ),
-        );
-      }
-    }
-  }
-
-  // Two slender wooden wall trellises with climbing ivy framing the plaster facade.
-  for (const [tz, seed] of [
-    [-0.68, 1],
-    [1.88, 4],
-  ] as Array<[number, number]>) {
-    for (const dz of [-0.14, 0, 0.14]) {
-      parts.push(box(-1.335, 0.76, tz + dz, 0.024, 1.24, 0.024, railTone));
-    }
-    for (let r = 0; r < 6; r++) {
-      parts.push(box(-1.342, 0.28 + r * 0.2, tz, 0.022, 0.022, 0.32, railTone));
-    }
-    for (let k = 0; k < 24; k++) {
-      const t = k / 23;
-      const ly = 0.2 + t * 1.16;
-      const wave = Math.sin(t * 9.5 + seed) * (0.09 + 0.05 * t);
-      const lz = tz + wave + 0.045 * Math.cos(k * 3.1 + seed);
-      const lr = 0.056 + 0.026 * Math.cos(k * 2.7 + seed);
-      parts.push(
-        tint(
-          new T.IcosahedronGeometry(lr, 0)
-            .scale(0.62, 0.95, 1.08)
-            .translate(-1.36 - 0.018 * (k % 2), ly, lz),
-          k % 3 === 0 ? foliageDark : foliageLit,
-        ),
-      );
-      if (k % 5 === 2) {
-        parts.push(
-          tint(
-            new T.IcosahedronGeometry(0.024, 0).translate(
-              -1.395,
-              ly + 0.015,
-              lz,
-            ),
-            0xf3eee1,
           ),
         );
       }

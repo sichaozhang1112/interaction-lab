@@ -11,7 +11,6 @@ const stage = createPrintStage(camera, { fitPortrait: true });
 const { canvas, renderer } = stage;
 stage.renderer.toneMappingExposure = 0.48;
 stage.print.surfaceOpacity.value = 0.22;
-if (work === "oscilloscope") stage.print.cyanotypeTone.value = 0.62;
 stage.print.halftone.uniforms.screenEnabled.value = false;
 const status = document.querySelector<HTMLOutputElement>(".device-status")!;
 const device =

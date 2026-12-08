@@ -2,10 +2,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createOrbWeaver } from "./orb-weaver";
 import { planOrb } from "./orb-construction";
-import { createArthropod } from "./arthropod-models";
 import { spiders } from "./spider-species";
 import { setupSpeciesPicker } from "./species-picker";
-import { createModelMaterial, createPrintStage } from "./print-stage";
+import { createPrintStage } from "./print-stage";
 
 const plan = planOrb(),
   camera = new THREE.PerspectiveCamera(37, 1, 0.05, 100);
@@ -22,27 +21,18 @@ orbit.target.copy(webCenter);
 camera.position.set(0.18, 0.02, 4.85);
 orbit.update();
 orbit.addEventListener("change", stage.invalidate);
-const { group, spider, body, poseAt } = createOrbWeaver(plan);
+const { group, spider, body, poseAt, pluckRay, vibrating, setSpecies } =
+  createOrbWeaver(plan);
 stage.scene.add(group);
-const specimen = new THREE.Mesh(
-  new THREE.BufferGeometry(),
-  createModelMaterial(),
-);
-specimen.scale.setScalar(0.44);
-specimen.position.copy(webCenter);
-specimen.visible = false;
-stage.scene.add(specimen);
 let elapsed = 0;
+let webClock = 0;
 // At specimen distance the frame follows the spider. Zooming out centers the complete web.
 const lastFocus = webCenter.clone();
 const focus = new THREE.Vector3();
 function followSpider() {
   const distance = camera.position.distanceTo(orbit.target);
   const amount = 1 - THREE.MathUtils.smoothstep(distance, 4.5, 9.5);
-  focus
-    .copy(webCenter)
-    .lerp(spider.position, group.visible ? amount : 0)
-    .sub(lastFocus);
+  focus.copy(webCenter).lerp(spider.position, amount).sub(lastFocus);
   if (focus.lengthSq() < 1e-10) return false;
   orbit.target.add(focus);
   camera.position.add(focus);
@@ -55,8 +45,9 @@ let playing = !reduced.matches;
 poseAt(elapsed);
 replay.addEventListener("click", () => {
   elapsed = 0;
+  webClock = 0;
   playing = true;
-  poseAt(0);
+  poseAt(0, undefined, 0);
   stage.invalidate();
 });
 reduced.addEventListener("change", () => {
@@ -64,32 +55,53 @@ reduced.addEventListener("change", () => {
   stage.invalidate();
 });
 setupSpeciesPicker(spiders, (species) => {
-  const weaving = species.id === "clavata";
-  group.visible = weaving;
-  specimen.visible = !weaving;
-  replay.hidden = !weaving;
-  if (!weaving) {
-    specimen.geometry.dispose();
-    specimen.geometry.copy(createArthropod("spider", 45, "morpho", species.id));
+  setSpecies(species.id);
+  if (elapsed >= plan.duration && !reduced.matches) {
+    elapsed = 0;
+    playing = true;
   }
+  poseAt(elapsed, undefined, webClock);
   stage.canvas.setAttribute(
     "aria-label",
-    weaving
-      ? "Female Joro spider building a hoof-shaped orb web"
-      : species.name + " specimen",
+    species.name + " building a hoof-shaped orb web",
   );
   stage.invalidate();
+});
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let press: { x: number; y: number } | null = null;
+stage.canvas.addEventListener("pointerdown", (event) => {
+  press = event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
+});
+stage.canvas.addEventListener("pointercancel", () => {
+  press = null;
+});
+stage.canvas.addEventListener("pointerup", (event) => {
+  if (!press || event.button !== 0) return;
+  const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+  press = null;
+  if (moved >= 6) return;
+  const rect = stage.canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  pointer.set(
+    ((event.clientX - rect.left) / rect.width) * 2 - 1,
+    -((event.clientY - rect.top) / rect.height) * 2 + 1,
+  );
+  raycaster.setFromCamera(pointer, camera);
+  if (pluckRay(raycaster.ray)) stage.invalidate();
 });
 stage.start(
   body,
   (dt) => {
-    if (!playing || !group.visible) {
+    const active = playing || vibrating();
+    if (!active) {
       const followed = followSpider();
       return orbit.update() || followed;
     }
-    elapsed = Math.min(plan.duration, elapsed + dt);
-    poseAt(elapsed);
-    followSpider();
+    webClock += dt;
+    if (playing) elapsed = Math.min(plan.duration, elapsed + dt);
+    poseAt(elapsed, undefined, webClock);
+    if (!vibrating()) followSpider();
     orbit.update();
     if (elapsed === plan.duration) playing = false;
     return true;

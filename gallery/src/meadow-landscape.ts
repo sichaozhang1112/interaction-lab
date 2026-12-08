@@ -18,10 +18,28 @@ const petalPalettes = [
   [0xeac6b7, 0xcd8897, 0xb1a0c8, 0x9e6e88],
 ];
 
+const meadowAspect = 16 / 9;
+const meadowFov = 43;
+
+export function frameMeadowCamera(
+  camera: THREE.PerspectiveCamera,
+  aspect: number,
+) {
+  camera.aspect = aspect;
+  // Hold the planted 16:9 horizontal extent on ultrawide screens instead of revealing bare edges.
+  camera.zoom = Math.max(1, aspect / meadowAspect);
+  // Gently pan left and widen vertical view in portrait so the farmhouse stays framed over near blossoms.
+  const portrait = 1 - THREE.MathUtils.smoothstep(aspect, 0.52, 1.25);
+  camera.fov = meadowFov + 12 * portrait;
+  camera.lookAt(portrait ? -3.8 * portrait : 0, 3.12, -3);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+}
+
 export function createMeadowCamera() {
-  const camera = new THREE.PerspectiveCamera(43, 16 / 9, 0.1, 260);
+  const camera = new THREE.PerspectiveCamera(meadowFov, meadowAspect, 0.1, 260);
   camera.position.set(0, 1.05, cameraZ);
-  camera.lookAt(0, 3.12, -3);
+  frameMeadowCamera(camera, meadowAspect);
   return camera;
 }
 

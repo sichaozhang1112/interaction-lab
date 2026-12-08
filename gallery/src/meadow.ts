@@ -10,7 +10,11 @@ import {
   stepFlock,
   wingAngle,
 } from "./butterfly-motion";
-import { addMeadowLandscape, createMeadowCamera } from "./meadow-landscape";
+import {
+  addMeadowLandscape,
+  createMeadowCamera,
+  frameMeadowCamera,
+} from "./meadow-landscape";
 import { createModelMaterial, createPrintStage } from "./print-stage";
 import { setupMeadowControls } from "./meadow-controls";
 
@@ -18,6 +22,7 @@ const camera = createMeadowCamera();
 const stage = createPrintStage(camera, {
   pixelRatioLimit: 1.5,
   pigmentStrength: 0.92,
+  onResize: (width, height) => frameMeadowCamera(camera, width / height),
 });
 stage.renderer.toneMappingExposure = 1.06;
 stage.print.backgroundRatio.value = 0.68;

@@ -45,6 +45,7 @@ const motion = createFlock(1, restingPoint);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let time = 0;
 let accumulator = 0;
+let legTuck = 0;
 const wingMesh = mesh.getObjectByName("Butterfly wings") as THREE.Mesh;
 stage.canvas.setAttribute("aria-label", butterflies[0].name + " specimen");
 setupSpeciesPicker(butterflies, (species) => {
@@ -57,7 +58,14 @@ setupSpeciesPicker(butterflies, (species) => {
   );
   setButterflyGeometry(geometry, mesh.geometry, wingMesh.geometry);
   deformation = new ButterflyDeformation(geometry);
-  deformation.apply(reduced.matches ? 12 : wingAngle(motion[0], time));
+  const angle = reduced.matches ? 12 : wingAngle(motion[0], time);
+  deformation.apply(
+    angle,
+    undefined,
+    reduced.matches
+      ? undefined
+      : { time, tuck: legTuck, flap: THREE.MathUtils.degToRad(angle) },
+  );
   mesh.scale.setScalar(species.scale / butterflies[0].scale);
   stage.canvas.setAttribute("aria-label", species.name + " specimen");
   stage.invalidate();
@@ -74,7 +82,15 @@ stage.start(
       accumulator -= 1 / 60;
     }
     const agent = motion[0];
-    deformation.apply(wingAngle(agent, time));
+    const targetTuck =
+      agent.state === "waiting" ? 0 : agent.state === "flying" ? 1 : 0.6;
+    legTuck += (targetTuck - legTuck) * (1 - Math.exp(-dt * 4.5));
+    const angle = wingAngle(agent, time);
+    deformation.apply(angle, undefined, {
+      time,
+      tuck: legTuck,
+      flap: THREE.MathUtils.degToRad(angle),
+    });
     mesh.position.y = agent.state === "waiting" ? 0 : 0.09 * Math.sin(time * 6);
     mesh.rotation.z =
       agent.state === "flying" ? 0.07 * Math.sin(time * 1.5) : 0;

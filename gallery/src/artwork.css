@@ -45,12 +45,6 @@ canvas.orbit:active {
   white-space: nowrap;
 }
 
-[data-work="meadow"] .stage {
-  width: min(100vw, 177.7778svh);
-  height: min(56.25vw, 100svh);
-  margin: auto;
-}
-
 .home {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));

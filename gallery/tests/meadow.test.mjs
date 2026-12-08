@@ -9,8 +9,12 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
 });
 after(() => vite.close());
-const { addMeadowLandscape, createMeadowCamera, meadowFlightZ } =
-  await vite.ssrLoadModule("/src/meadow-landscape.ts");
+const {
+  addMeadowLandscape,
+  createMeadowCamera,
+  frameMeadowCamera,
+  meadowFlightZ,
+} = await vite.ssrLoadModule("/src/meadow-landscape.ts");
 const { createArthropod, createButterflyMesh } = await vite.ssrLoadModule(
   "/src/arthropod-models.ts",
 );
@@ -952,4 +956,74 @@ test("meadow controls expose live boids sliders whose adjustments steer the floc
       settings.minSpeed * settings.speed - 0.05,
     "increased flight speed raises butterfly cruising speed",
   );
+});
+
+test("meadow fills the full viewport and stays framed across wide and portrait screens", async () => {
+  const artworkCss = await readFile(
+    new URL("../src/artwork.css", import.meta.url),
+    "utf8",
+  );
+  const controlsCss = await readFile(
+    new URL("../src/meadow-controls.css", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(
+    artworkCss,
+    /\[data-work="meadow"\]\s+\.stage/,
+    "meadow inherits the full-viewport .stage box used by woodland and summer pond",
+  );
+  assert.doesNotMatch(
+    controlsCss,
+    /\[data-work="meadow"\]\s+\.stage/,
+    "opening meadow controls does not shrink or collapse the full-viewport stage",
+  );
+
+  const scene = new THREE.Scene();
+  addMeadowLandscape(scene);
+  scene.updateMatrixWorld(true);
+  const house = scene.getObjectByName("Farmhouse");
+  const terrain = scene.getObjectByName("Meadow terrain");
+  const camera = createMeadowCamera();
+  const ray = new THREE.Raycaster();
+
+  for (const aspect of [
+    32 / 9,
+    21 / 9,
+    16 / 9,
+    16 / 10,
+    4 / 3,
+    1,
+    3 / 4,
+    9 / 16,
+    390 / 844,
+  ]) {
+    frameMeadowCamera(camera, aspect);
+    const center = house.position
+      .clone()
+      .add(new THREE.Vector3(0, 1.1, 0))
+      .project(camera);
+    const screenX = (center.x + 1) / 2;
+    const screenY = (1 - center.y) / 2;
+    assert.ok(
+      screenX > 0.18 && screenX < 0.45 && screenY > 0.5 && screenY < 0.82,
+      `farmhouse remains balanced in frame at aspect ${aspect.toFixed(2)}`,
+    );
+    for (const ndcX of [-1, 1]) {
+      ray.setFromCamera(new THREE.Vector2(ndcX, -1), camera);
+      const hit = ray.intersectObject(terrain, false)[0];
+      assert.ok(
+        hit,
+        `bottom corner hits meadow terrain at aspect ${aspect.toFixed(2)}`,
+      );
+      const depth = camera.position.z - hit.point.z;
+      assert.ok(
+        depth >= 4.2,
+        `foreground stays inside the planted flower bed at aspect ${aspect.toFixed(2)}`,
+      );
+      assert.ok(
+        Math.abs(hit.point.x / depth) <= 0.72,
+        `horizontal edges stay inside the planted grass field at aspect ${aspect.toFixed(2)}`,
+      );
+    }
+  }
 });

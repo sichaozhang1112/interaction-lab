@@ -1,5 +1,11 @@
 import * as T from "three";
-import { loadFishSpecimen, swimmingFish } from "./fish-models";
+import {
+  fishSpecies,
+  loadFishSpecimen,
+  swimmingFish,
+  type FishPalette,
+  type FishSpeciesId,
+} from "./fish-models";
 
 import { TreePrint } from "./tree-print";
 import { addPondLandscape, createPondCamera } from "./pond-landscape";
@@ -26,17 +32,158 @@ function pondPoint(u: number, v: number, depth: number) {
   return raycaster.ray.intersectPlane(plane, new T.Vector3());
 }
 
-// Stage the first frame at the depths and apparent sizes of the reference school.
-const school = [
-  [0.69, 0.16, 0.17, 0.72],
-  [0.51, 0.26, 0.2, 0.55],
-  [0.73, 0.31, 0.27, 0.44],
-  [0.455, 0.355, 0.25, 0.44],
-  [0.63, 0.28, 0.33, 0.36],
-  [0.84, 0.23, 0.3, 0.4],
-  [0.54, 0.42, 0.41, 0.34],
-  [0.72, 0.39, 0.38, 0.35],
-].map(([u, v, depth, size], i) => {
+interface PondFishSpec {
+  u: number;
+  v: number;
+  depth: number;
+  size: number;
+  species: FishSpeciesId;
+  palette: FishPalette;
+}
+
+const speciesNames = new Map(fishSpecies.map((s) => [s.id, s.name]));
+
+// Stage the first frame with all four pond species and distinct, painterly summer colorings.
+const pondRoster: PondFishSpec[] = [
+  {
+    // Red-and-white kohaku koi leading the bright near foreground.
+    u: 0.69,
+    v: 0.16,
+    depth: 0.17,
+    size: 0.72,
+    species: "common-carp",
+    palette: {
+      back: 0xf0e9dc,
+      belly: 0xf7f2e7,
+      patch: 0xd94726,
+      patchStrength: 0.95,
+      patchSeed: 1.4,
+      scanGain: 4.2,
+      paintMix: 0.94,
+    },
+  },
+  {
+    // Warm sunlit golden crucian carp catching the left shallow caustics.
+    u: 0.51,
+    v: 0.26,
+    depth: 0.2,
+    size: 0.55,
+    species: "crucian-carp",
+    palette: {
+      back: 0xf0ae2c,
+      belly: 0xfbe59d,
+      patch: 0xd87a1c,
+      patchStrength: 0.48,
+      patchSeed: 3.8,
+      scanGain: 2.3,
+      paintMix: 0.94,
+    },
+  },
+  {
+    // Sleek mottled olive-bronze Amur catfish gliding through the mid-right reach.
+    u: 0.73,
+    v: 0.31,
+    depth: 0.27,
+    size: 0.58,
+    species: "amur-catfish",
+    palette: {
+      back: 0x8a834c,
+      belly: 0xc8be8b,
+      patch: 0x3b3d28,
+      patchStrength: 0.72,
+      patchSeed: 2.6,
+      scanGain: 10.5,
+      paintMix: 0.92,
+    },
+  },
+  {
+    // Deep slate-indigo common carp grounding the warmer koi and goldfish.
+    u: 0.455,
+    v: 0.355,
+    depth: 0.25,
+    size: 0.46,
+    species: "common-carp",
+    palette: {
+      back: 0x365268,
+      belly: 0xb6c6cc,
+      patch: 0x203445,
+      patchStrength: 0.48,
+      patchSeed: 5.1,
+      scanGain: 3.6,
+      paintMix: 0.88,
+    },
+  },
+  {
+    // Iridescent silver-jade stickleback with warm coral flank markings near the center.
+    u: 0.63,
+    v: 0.28,
+    depth: 0.3,
+    size: 0.4,
+    species: "stickleback",
+    palette: {
+      back: 0x7ab898,
+      belly: 0xebf0e4,
+      patch: 0xe26c4c,
+      patchStrength: 0.62,
+      patchSeed: 0.7,
+      scanGain: 4.8,
+      paintMix: 0.92,
+    },
+  },
+  {
+    // Vivid persimmon-orange hibuna crucian carp over the sunny right gravel.
+    u: 0.84,
+    v: 0.23,
+    depth: 0.28,
+    size: 0.43,
+    species: "crucian-carp",
+    palette: {
+      back: 0xea5b24,
+      belly: 0xf8bc7d,
+      patch: 0xf6efe0,
+      patchStrength: 0.38,
+      patchSeed: 4.3,
+      scanGain: 2.5,
+      paintMix: 0.94,
+    },
+  },
+  {
+    // Honey-orange and ivory calico crucian carp gliding through the back-left water.
+    u: 0.54,
+    v: 0.42,
+    depth: 0.36,
+    size: 0.4,
+    species: "crucian-carp",
+    palette: {
+      back: 0xeb9430,
+      belly: 0xf6eedf,
+      patch: 0xc94828,
+      patchStrength: 0.6,
+      patchSeed: 6.2,
+      scanGain: 2.6,
+      paintMix: 0.94,
+    },
+  },
+  {
+    // Warm amber-mottled bronze-teal stickleback in the back-right shallows.
+    u: 0.72,
+    v: 0.39,
+    depth: 0.33,
+    size: 0.4,
+    species: "stickleback",
+    palette: {
+      back: 0x435759,
+      belly: 0xdad3bf,
+      patch: 0xdc9132,
+      patchStrength: 0.68,
+      patchSeed: 7.5,
+      scanGain: 5.0,
+      paintMix: 0.92,
+    },
+  },
+];
+
+const school = pondRoster.map(({ u, v, depth, size, species, palette }, i) => {
   const mesh = new T.Group();
   const beat = new T.Uniform(i * 2.4);
   mesh.scale.setScalar(size);
@@ -50,11 +197,13 @@ const school = [
   );
   origin.x -= radius * Math.cos(phase);
   origin.z -= 0.36 * Math.sin(phase);
-  mesh.name = "Carp";
+  mesh.name = speciesNames.get(species) ?? "Fish";
   scene.add(mesh);
   return {
     mesh,
     beat,
+    species,
+    palette,
     origin,
     radius,
     phase,
@@ -65,14 +214,23 @@ const school = [
 });
 
 let schoolSettled = false;
-loadFishSpecimen("common-carp")
-  .then((specimen) => {
-    for (const fish of school) fish.mesh.add(swimmingFish(specimen, fish.beat));
+const neededSpecies = [...new Set(school.map((fish) => fish.species))];
+Promise.all(
+  neededSpecies.map(async (id) => [id, await loadFishSpecimen(id)] as const),
+)
+  .then((loaded) => {
+    const specimens = new Map(loaded);
+    for (const fish of school) {
+      fish.mesh.add(
+        swimmingFish(specimens.get(fish.species)!, fish.beat, fish.palette),
+      );
+    }
     schoolSettled = true;
   })
   .catch(() => {
     const status = document.querySelector<HTMLElement>("[role=status]")!;
-    status.textContent = "The carp could not be loaded. Reload to try again.";
+    status.textContent =
+      "The pond fish could not be loaded. Reload to try again.";
     status.hidden = false;
     schoolSettled = true;
   });

@@ -521,6 +521,7 @@ canvas.addEventListener("pointerdown", (event) => {
     ),
     camera,
   );
+  weaver.pluckRay(ray.ray);
   const origin = clearing.worldToLocal(ray.ray.origin.clone()).toArray();
   const direction = ray.ray.direction.toArray(); // The clearing has uniform scale and no rotation.
   scatterFlock(
@@ -628,7 +629,11 @@ function update(dt: number) {
       pose.point.copy(near);
       pose.point.y -= 0.05 * Math.abs(Math.sin(age * 5));
       packageSilk.scale.setScalar(1 - u);
-      if (u === 1) change("return");
+      if (u === 1) {
+        weaver.pluck(target, 1, 1);
+        weaver.pulseLight(target);
+        change("return");
+      }
     }
   }
   if (onHunt) {

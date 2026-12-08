@@ -13,6 +13,8 @@ import {
 export function createOscilloscope(status: HTMLOutputElement): GalleryDevice {
   const root = new THREE.Group();
   const pearl = finish(0xbac4bf, 0.41, 0.02);
+  const frontShell = acrylic(0xbdd1ce, 0.24);
+  frontShell.opacity = 0.68;
   const bondi = acrylic(0x69b9bf, 0.26);
   const alloy = finish(0xa5b3ac, 0.36, 0.65);
   const dark = finish(0x263336, 0.53, 0.08);
@@ -141,24 +143,22 @@ export function createOscilloscope(status: HTMLOutputElement): GalleryDevice {
   frost.opacity = 0.58;
   frost.depthWrite = false;
   const lowerShell = part(root, rearSkin(false), frost, [0, 0, 0]);
-  const bezel = part(
-    root,
-    loft([
-      [screenW + 0.027, screenH + 0.025, faceY, 1.12, 0.16, tilt],
-      [screenW + 0.067, screenH + 0.065, faceY, 1.165, 0.17, tilt],
-      [1.83, 1.66, -0.025, 1.15, 0.25, tilt],
-      [1.94, 1.745, -0.032, 1.055, 0.26, tilt],
-      seam,
-    ]),
-    pearl,
-    [0, 0, 0],
-  );
+  const bezelGeometry = loft([
+    [screenW + 0.027, screenH + 0.025, faceY, 1.12, 0.16, tilt],
+    [screenW + 0.067, screenH + 0.065, faceY, 1.165, 0.17, tilt],
+    [1.83, 1.66, -0.025, 1.15, 0.25, tilt],
+    [1.94, 1.745, -0.032, 1.055, 0.26, tilt],
+    seam,
+  ]);
+  bezelGeometry.userData.shrinkInner = false;
+  const bezel = part(root, bezelGeometry, frontShell, [0, 0, 0]);
   const ribs = canvasSurface(1024, 8);
   ribs.ctx.fillStyle = "#c8d0ca";
   ribs.ctx.fillRect(0, 0, 1024, 8);
   ribs.ctx.fillStyle = "#758883";
   for (let x = 0; x < 1024; x += 5) ribs.ctx.fillRect(x, 0, 1, 8);
   pearl.map = ribs.texture;
+  frontShell.map = ribs.texture;
   const trim = new THREE.Group();
   root.add(trim);
   // Seat the grip and vent slots against the actual sloping crown.

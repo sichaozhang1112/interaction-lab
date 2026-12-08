@@ -42,8 +42,6 @@ test("the pond has tall marsh plants at the far waterline and a submerged bed", 
     "Farmhouse yard",
     "Pond landing",
     "Moored rowboat",
-    "Lily pads",
-    "Water lilies",
     "Shore reeds",
     "Shallow gravel",
     "Cumulus",
@@ -204,6 +202,33 @@ test("the pond has tall marsh plants at the far waterline and a submerged bed", 
   water.dispose();
 });
 
+test("the farmhouse facade is free of wall trellises and the pond has no lily pads or water lilies", () => {
+  const scene = new THREE.Scene();
+  addPondLandscape(scene);
+  scene.updateMatrixWorld(true);
+
+  const terrace = scene.getObjectByName("Farmhouse terrace");
+  const tPos = terrace.geometry.getAttribute("position");
+  for (let i = 0; i < tPos.count; i++) {
+    const x = tPos.getX(i),
+      y = tPos.getY(i),
+      z = tPos.getZ(i);
+    assert.ok(
+      !(
+        x > -1.45 &&
+        x < -1.31 &&
+        y > 0.78 &&
+        y < 1.4 &&
+        (Math.abs(z + 0.68) < 0.25 || Math.abs(z - 1.88) < 0.25)
+      ),
+      "no trellis or climbing ivy geometry remains on the front plaster wall",
+    );
+  }
+
+  assert.equal(scene.getObjectByName("Lily pads"), undefined);
+  assert.equal(scene.getObjectByName("Water lilies"), undefined);
+});
+
 test("the reference shoreline recedes from the left headland into the right reach", () => {
   const { bed } = addPondLandscape(new THREE.Scene());
   const camera = createPondCamera();
@@ -249,4 +274,68 @@ test("each fish entry ships its own textured specimen and identifies its origina
       s.name + " retains its skin map",
     );
   }
+});
+
+test("the summer pond mixes all four fish species with distinct palette shaders while keeping plain specimens intact", async () => {
+  const { fishSpecies, swimmingFish } = await vite.ssrLoadModule(
+    "/src/fish-models.ts",
+  );
+  const template = new THREE.Group();
+  template.add(
+    new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshStandardMaterial({ color: 0xffffff }),
+    ),
+  );
+  const beat = new THREE.Uniform(0);
+  const plain = swimmingFish(template, beat);
+  const painted = swimmingFish(template, beat, {
+    back: 0xf0e9dc,
+    belly: 0xf7f2e7,
+    patch: 0xd94726,
+    patchStrength: 0.95,
+  });
+  const plainMat = plain.children[0].material;
+  const paintedMat = painted.children[0].material;
+  assert.notEqual(
+    plainMat.customProgramCacheKey(),
+    paintedMat.customProgramCacheKey(),
+    "painted pond fish do not collide with the unpatched specimen shader cache",
+  );
+  const plainShader = {
+    uniforms: {},
+    vertexShader: "#include <beginnormal_vertex>\n#include <begin_vertex>",
+    fragmentShader: "#include <map_fragment>",
+  };
+  plainMat.onBeforeCompile(plainShader);
+  assert.equal(plainShader.fragmentShader, "#include <map_fragment>");
+
+  const paintedShader = {
+    uniforms: {},
+    vertexShader: "#include <beginnormal_vertex>\n#include <begin_vertex>",
+    fragmentShader: "#include <map_fragment>",
+  };
+  paintedMat.onBeforeCompile(paintedShader);
+  assert.match(paintedShader.fragmentShader, /fishBack/);
+  assert.equal(paintedShader.uniforms.patchStrength.value, 0.95);
+
+  const pondSource = await readFile(
+    new URL("../src/summer-pond.ts", import.meta.url),
+    "utf8",
+  );
+  for (const species of fishSpecies) {
+    assert.match(
+      pondSource,
+      new RegExp(`species:\\s*"${species.id}"`),
+      `summer pond includes ${species.id}`,
+    );
+  }
+  const backColors = [...pondSource.matchAll(/back:\s*(0x[0-9a-f]+)/gi)].map(
+    (m) => m[1].toLowerCase(),
+  );
+  assert.equal(
+    new Set(backColors).size,
+    8,
+    "all eight pond fish carry distinct dorsal colorings",
+  );
 });

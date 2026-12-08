@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { TreePrint } from "./tree-print";
 import { vaporFragment, vaporVertex } from "./cloud-field";
 import { windVertex } from "./meadow-wind";
+import { treeWindVertex } from "./growing-tree";
 
 type ModelMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
 export interface PrintSurface {
@@ -44,6 +45,9 @@ function shellMaterials(
   const foliageMass = geometry.userData.foliageMass === true;
   const grassTuft = geometry.userData.grassTuft === true;
   const wind = geometry.userData.windTime as THREE.IUniform<number> | undefined;
+  const treeWind =
+    geometry.hasAttribute("treeSway") &&
+    (geometry.userData.treeWindTime as THREE.IUniform<number> | undefined);
   const petals = geometry.hasAttribute("petalTint");
   const wings = !!depthUniforms && geometry.hasAttribute("wingSide");
   const edgeWeight = terrainBed
@@ -55,7 +59,9 @@ function shellMaterials(
         : 1.0;
   const backWeight = terrainBed ? 0.0 : foliageMass ? 0.45 : 1.0;
   const plantInputs =
-    (wind ? windVertex : "") + (petals ? "attribute float petalTint;\n" : "");
+    (wind ? windVertex : "") +
+    (treeWind ? treeWindVertex : "") +
+    (petals ? "attribute float petalTint;\n" : "");
   const instanceInk = petals
     ? "mix(vec3(1.0), instanceColor.rgb, petalTint)"
     : "instanceColor.rgb";
@@ -103,6 +109,9 @@ function shellMaterials(
         `,
         );
       }
+      if (treeWind) {
+        shader.uniforms.treeWindTime = treeWind;
+      }
       if (petals) {
         shader.vertexShader = shader.vertexShader.replace(
           "#include <color_vertex>",
@@ -146,7 +155,9 @@ function shellMaterials(
         "#include <begin_vertex>\n" +
           (wind
             ? "transformed = bendPosition(transformed, bend); shellLocalNormal = objectNormal; shellLocalPosition = transformed;"
-            : "shellLocalNormal = normal; shellLocalPosition = position;") +
+            : treeWind
+              ? "transformed += treeWindOffset(position, treeSway, treeWindTime); shellLocalNormal = normal; shellLocalPosition = transformed;"
+              : "shellLocalNormal = normal; shellLocalPosition = position;") +
           joinAssign +
           volumeAssign +
           (rear
@@ -184,7 +195,7 @@ function shellMaterials(
       );
     };
     material.customProgramCacheKey = () =>
-      `thin-shell-${rear}-${hasJoins}-${cloud}-${terrainBed}-${foliageMass}-${grassTuft}-${!!wind}-${petals}-${rear ? innerScale : 1}-${!!depthUniforms}`;
+      `thin-shell-${rear}-${hasJoins}-${cloud}-${terrainBed}-${foliageMass}-${grassTuft}-${!!wind}-${!!treeWind}-${petals}-${rear ? innerScale : 1}-${!!depthUniforms}`;
     material.needsUpdate = true;
   }
   const rear = front.clone();
@@ -200,6 +211,7 @@ function shellMaterials(
       ...uniforms,
       ...depthUniforms,
       ...(wind ? { meadowTime: wind } : {}),
+      ...(treeWind ? { treeWindTime: treeWind } : {}),
     },
     vertexShader:
       (cloud && depthUniforms ? "uniform bool peel;\n" : "") +
@@ -217,6 +229,7 @@ function shellMaterials(
         vec4 local = vec4(position, 1.0);
         vec3 objectNormal = normal;
         ${wind ? "vec2 bend = stemBend(); local.xyz = bendPosition(position, bend); objectNormal = bendNormal(normal, position.y, bend);" : ""}
+        ${treeWind ? "local.xyz += treeWindOffset(position, treeSway, treeWindTime);" : ""}
         localNormal = objectNormal;
         localPosition = local.xyz;
         #ifdef USE_INSTANCING
@@ -340,6 +353,7 @@ export function setupTranslucency(surfaces: PrintSurface[], print: TreePrint) {
         foliageMass,
         grassTuft,
         !!mesh.geometry.userData.windTime,
+        !!mesh.geometry.userData.treeWindTime,
         mesh.geometry.hasAttribute("petalTint"),
         mesh.geometry.hasAttribute("wingSide"),
         innerScale,

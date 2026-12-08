@@ -16,15 +16,28 @@ export function createArthropod(
 ) {
   const parts: THREE.BufferGeometry[] = [];
   let wingSide = 0;
+  let legTag: [number, number] | null = null;
   const coarse = detail === "flock";
   function tagWing(g: THREE.BufferGeometry) {
+    const count = g.getAttribute("position").count;
     g.setAttribute(
       "wingSide",
       new THREE.Float32BufferAttribute(
-        new Float32Array(g.getAttribute("position").count).fill(wingSide),
+        new Float32Array(count).fill(wingSide),
         1,
       ),
     );
+    const legs = new Float32Array(count * 3);
+    if (legTag) {
+      const [side, pair] = legTag;
+      const uv = g.getAttribute("uv");
+      for (let i = 0; i < count; i++) {
+        legs[i * 3] = side;
+        legs[i * 3 + 1] = pair;
+        legs[i * 3 + 2] = uv ? uv.getX(i) : 0;
+      }
+    }
+    g.setAttribute("legData", new THREE.Float32BufferAttribute(legs, 3));
   }
   function add(g: THREE.BufferGeometry, color: THREE.ColorRepresentation) {
     const mesh = g.index ? g.toNonIndexed() : g;
@@ -34,8 +47,8 @@ export function createArthropod(
     for (let i = 0; i < mesh.getAttribute("position").count; i++)
       colors.push(c.r, c.g, c.b);
     mesh.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    mesh.deleteAttribute("uv");
     tagWing(mesh);
+    mesh.deleteAttribute("uv");
     parts.push(mesh);
     return mesh;
   }
@@ -178,7 +191,8 @@ export function createArthropod(
       );
       oval([side * 0.37, 1.37, 0.18], [0.035, 0.065, 0.03], 0x17242b);
       // Fold each leg back toward the ventral midline, close to the body.
-      for (let i = 0; i < 3; i++)
+      for (let i = 0; i < 3; i++) {
+        legTag = [side, i];
         tube(
           [
             v(side * 0.1, 0.3 - i * 0.17, 0),
@@ -189,6 +203,8 @@ export function createArthropod(
           0.012,
           0x202b31,
         );
+      }
+      legTag = null;
     }
   } else {
     buildSpider(spider, pose, { oval, tube, add }, detail !== "body");

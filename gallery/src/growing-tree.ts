@@ -139,10 +139,33 @@ export function createBranches(seed = 418): Branch[] {
   return branches;
 }
 
+export const treeWindVertex = `
+  uniform float treeWindTime;
+  attribute vec4 treeSway;
+  vec3 treeWindOffset(vec3 p, vec4 sway, float t) {
+    if (sway.x <= 0.0 && sway.y <= 0.0) return vec3(0.0);
+    float gust = 0.65 * sin(t * 1.15 - p.x * 0.28 - p.z * 0.19 - p.y * 0.12)
+               + 0.35 * sin(t * 2.05 - p.x * 0.52 + p.z * 0.37 + p.y * 0.21);
+    float swayX = gust * 0.32;
+    float swayZ = (0.55 * cos(t * 0.92 - p.x * 0.22 + p.z * 0.31) + 0.25 * gust) * 0.18;
+    float swayY = -abs(gust) * 0.07 + 0.06 * sin(t * 1.6 - p.x * 0.4 + p.y * 0.3);
+    vec3 offset = vec3(swayX, swayY, swayZ) * sway.x;
+    if (sway.y > 0.0) {
+      float f = sin(t * 3.8 + sway.z + p.x * 0.9 + p.y * 0.6)
+              + 0.45 * sin(t * 6.3 + sway.z * 1.7 - p.z * 1.1);
+      offset += vec3(0.045 * f, 0.03 * f * sway.w, 0.038 * cos(t * 3.1 + sway.z)) * sway.y;
+    }
+    return offset;
+  }
+`;
+
+const branchSwayGain = [0, 0, 0.04, 0.22, 0.4, 0.52];
+
 export class GrowingTree {
   readonly group = new THREE.Group();
   readonly branches: Branch[];
   readonly endTime: number;
+  private readonly swayRoots: number[];
   private readonly parts;
   private readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
   private visible = 0;
@@ -151,10 +174,22 @@ export class GrowingTree {
     this.relief = THREE.MathUtils.clamp(amount, 0, 1.8);
     this.parts.forEach((part) => (part.last = -1));
   }
+  branchSwayAt(branchIndex: number, t: number) {
+    const level = this.branches[branchIndex].level;
+    const gain = branchSwayGain[level] ?? 0;
+    return this.swayRoots[branchIndex] + gain * Math.pow(Math.max(0, t), 1.5);
+  }
   constructor(material: THREE.Material, branches = createBranches()) {
     this.branches = branches;
+    this.swayRoots = new Array(branches.length).fill(0);
+    for (let i = 0; i < branches.length; i++) {
+      const b = branches[i];
+      if (b.parent >= 0) {
+        this.swayRoots[i] = this.branchSwayAt(b.parent, b.attachment);
+      }
+    }
     this.endTime = Math.max(...branches.map((b) => b.birth + b.duration + 12));
-    this.parts = this.branches.map((spec) => {
+    this.parts = this.branches.map((spec, branchIndex) => {
       const segments = [420, 110, 28, 12, 8, 5][spec.level];
       const sides = [96, 40, 12, 6, 4, 3][spec.level];
       const geometry = new THREE.TubeGeometry(
@@ -174,7 +209,12 @@ export class GrowingTree {
         "color",
         new THREE.BufferAttribute(new Float32Array(bark.length * 3), 3),
       );
+      geometry.setAttribute(
+        "treeSway",
+        new THREE.BufferAttribute(new Float32Array(bark.length * 4), 4),
+      );
       return {
+        branchIndex,
         spec,
         geometry,
         segments,
@@ -200,6 +240,7 @@ export class GrowingTree {
         "barkWeight",
         "color",
         "joinVisibility",
+        "treeSway",
       ]) {
         const all = merged.getAttribute(name) as THREE.BufferAttribute;
         const values = (all.array as Float32Array).subarray(
@@ -220,6 +261,7 @@ export class GrowingTree {
       "barkWeight",
       "color",
       "joinVisibility",
+      "treeSway",
     ])
       (merged.getAttribute(name) as THREE.BufferAttribute).setUsage(
         THREE.DynamicDrawUsage,
@@ -247,7 +289,8 @@ export class GrowingTree {
       const position = geometry.getAttribute("position"),
         uv = geometry.getAttribute("uv"),
         bark = geometry.getAttribute("barkWeight"),
-        color = geometry.getAttribute("color");
+        color = geometry.getAttribute("color"),
+        sway = geometry.getAttribute("treeSway");
       const length = spec.curve.getLength();
       const join = geometry.getAttribute("joinVisibility");
       const parent = spec.parent >= 0 ? this.parts[spec.parent] : undefined;
@@ -333,6 +376,7 @@ export class GrowingTree {
           tip *
           collar *
           (age > 0 ? 1 : 0);
+        const ringSway = this.branchSwayAt(part.branchIndex, t);
         for (let j = 0; j <= sides; j++) {
           const angle = (j / sides) * Math.PI * 2,
             c = -Math.cos(angle),
@@ -429,6 +473,7 @@ export class GrowingTree {
                   THREE.MathUtils.smoothstep(patch + broad * 0.6, -0.35, 0.4)
               : 0.92;
           color.setXYZ(index, tone, tone, tone);
+          sway.setXYZW(index, ringSway, 0, spec.phase, 0);
         }
       }
       geometry.computeVertexNormals();
@@ -452,6 +497,7 @@ export class GrowingTree {
         "barkWeight",
         "color",
         "joinVisibility",
+        "treeSway",
       ])
         this.mesh.geometry.getAttribute(name).needsUpdate = true;
   }
@@ -468,4 +514,137 @@ export class GrowingTree {
     this.parts.forEach((p) => p.geometry.dispose());
     this.mesh.geometry.dispose();
   }
+}
+
+/** Builds a merged translucent foliage mesh anchored to grown twig ends with coherent sway weights. */
+export function createTreeLeaves(
+  tree: GrowingTree,
+  time: number,
+  material: THREE.Material,
+  seed = 719,
+) {
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  // Pointed botanical blade with a subtle midrib cup; origin sits at the petiole.
+  const bladeVerts: [number, number, number, number, number][] = [
+    [0, 0, 0, 0, 0],
+    [-0.44, 0.28, 0.07, 0.28, -0.85],
+    [0, 0.34, -0.02, 0.34, 0],
+    [0.44, 0.28, 0.07, 0.28, 0.85],
+    [-0.36, 0.68, 0.14, 0.68, -0.75],
+    [0, 0.71, 0.04, 0.71, 0],
+    [0.36, 0.68, 0.14, 0.68, 0.75],
+    [0, 1.0, 0.09, 1.0, 0],
+  ];
+  const bladeIndices = [
+    0, 2, 1, 0, 3, 2, 1, 2, 4, 2, 5, 4, 2, 3, 5, 3, 6, 5, 4, 5, 7, 5, 6, 7,
+  ];
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const sways: number[] = [];
+  const indices: number[] = [];
+  const up = new THREE.Vector3(0, 1, 0);
+  const pos = new THREE.Vector3();
+  const dir = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const twist = new THREE.Quaternion();
+  const euler = new THREE.Euler();
+  const v = new THREE.Vector3();
+
+  function addLeaf(
+    anchor: THREE.Vector3,
+    tangent: THREE.Vector3,
+    swayWeight: number,
+    length: number,
+    width: number,
+    yaw: number,
+    pitch: number,
+    roll: number,
+    phase: number,
+  ) {
+    q.setFromUnitVectors(up, tangent);
+    euler.set(pitch, yaw, roll, "YXZ");
+    twist.setFromEuler(euler);
+    q.multiply(twist);
+    const base = positions.length / 3;
+    const toneBase = 0.72 + 0.14 * random();
+    for (const [bx, by, bz, u, lat] of bladeVerts) {
+      v.set(bx * width, by * length, bz * width)
+        .applyQuaternion(q)
+        .add(anchor);
+      positions.push(v.x, v.y, v.z);
+      const tone = Math.min(1, toneBase + 0.12 * u);
+      colors.push(tone, tone, tone);
+      sways.push(swayWeight, Math.pow(u, 1.25), phase, lat);
+    }
+    for (const idx of bladeIndices) indices.push(base + idx);
+  }
+
+  tree.branches.forEach((branch, branchIndex) => {
+    if (branch.level < 4) return;
+    const age = Math.max(0, time - branch.birth);
+    if (age <= 0) return;
+    const progress = Math.min(1, age / branch.duration);
+    if (progress < 0.15) return;
+    const isTerminal = branch.level === 5;
+    const stations = isTerminal ? [progress * 0.82, progress] : [progress];
+    const baseYaw = branch.phase;
+    stations.forEach((t, k) => {
+      const clampedT = Math.min(1, Math.max(0.01, t));
+      pos.copy(branch.curve.getPointAt(clampedT));
+      dir.copy(branch.curve.getTangentAt(clampedT)).normalize();
+      const swayWeight = tree.branchSwayAt(branchIndex, clampedT);
+      const isTip = k === stations.length - 1;
+      const len = (isTerminal ? 0.34 : 0.28) * (0.8 + 0.42 * random());
+      const wid = len * (0.46 + 0.14 * random());
+      const yaw = baseYaw + k * 2.39996 + (random() - 0.5) * 0.55;
+      const pitch = isTip ? 0.24 + random() * 0.34 : 0.54 + random() * 0.4;
+      const roll = (random() - 0.5) * 0.6;
+      addLeaf(
+        pos,
+        dir,
+        swayWeight,
+        len,
+        wid,
+        yaw,
+        pitch,
+        roll,
+        random() * Math.PI * 2,
+      );
+      if (isTip && isTerminal) {
+        // Pair an opposite companion leaf right at the twig apex.
+        const len2 = 0.26 * (0.8 + 0.4 * random());
+        const wid2 = len2 * (0.46 + 0.14 * random());
+        addLeaf(
+          pos,
+          dir,
+          swayWeight,
+          len2,
+          wid2,
+          yaw + Math.PI * (0.85 + 0.3 * random()),
+          0.36 + random() * 0.35,
+          (random() - 0.5) * 0.5,
+          random() * Math.PI * 2,
+        );
+      }
+    });
+  });
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3),
+  );
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("treeSway", new THREE.Float32BufferAttribute(sways, 4));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.userData.shrinkInner = false;
+  geometry.userData.foliageMass = true;
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = "Tree foliage";
+  mesh.frustumCulled = false;
+  return mesh;
 }

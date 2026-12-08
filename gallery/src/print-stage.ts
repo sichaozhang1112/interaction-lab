@@ -30,11 +30,13 @@ export function createPrintStage(
     pixelRatioLimit = 2,
     fitPortrait = false,
     pigmentStrength = 0,
+    onResize,
   }: {
     toneMapping?: THREE.ToneMapping;
     pixelRatioLimit?: number;
     fitPortrait?: boolean;
     pigmentStrength?: number;
+    onResize?: (width: number, height: number) => void;
   } = {},
 ) {
   const canvas = document.querySelector("canvas")!;
@@ -73,10 +75,12 @@ export function createPrintStage(
   print.halftone.uniforms.pigmentStrength.value = pigmentStrength;
   const resize = () => {
     const { width, height } = canvas.getBoundingClientRect();
+    if (!width || !height) return;
     renderer.setSize(width, height, false);
     print.resize(width, height);
     camera.aspect = width / height;
     if (fitPortrait) camera.zoom = Math.min(1, camera.aspect);
+    onResize?.(width, height);
     camera.updateProjectionMatrix();
     invalidate();
   };
@@ -98,7 +102,13 @@ export function createPrintStage(
         surfaces.push(
           part === mesh
             ? { mesh, shrinkInner, surfaceGeometry }
-            : { mesh: part },
+            : {
+                mesh: part,
+                shrinkInner:
+                  typeof part.geometry.userData.shrinkInner === "boolean"
+                    ? part.geometry.userData.shrinkInner
+                    : true,
+              },
         );
       }
     });
