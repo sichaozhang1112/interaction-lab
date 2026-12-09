@@ -169,7 +169,8 @@ stage.start(
     updateGeometry();
     return true;
   },
-  true,
+  // Swarm vertices live in world space, so shrinking the inner shell would pull it toward the origin.
+  false,
   merged,
 );
 setupMeadowControls(stage, flockSettings);

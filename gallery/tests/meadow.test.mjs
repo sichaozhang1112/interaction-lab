@@ -552,6 +552,64 @@ test("instanced plants register their two shells and their pigment at the same w
   assert.equal(target, null);
 });
 
+test("world-space meadow butterfly swarm does not shrink its inner shell toward the world origin", async () => {
+  const meadowSource = await readFile(
+    new URL("../src/meadow.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    meadowSource,
+    /stage\.start\(\s*swarm,[\s\S]*?,\s*(?:\/\/[^\n]*\n\s*)?false,\s*merged,\s*\)/,
+    "meadow disables inner-shell shrinking for world-space merged butterfly geometry",
+  );
+
+  const scene = new THREE.Scene();
+  const source = createArthropod("butterfly", 0, "morpho", "clavata", "flock");
+  const swarm = createButterflyMesh(source, createModelMaterial());
+  scene.add(swarm);
+
+  const uniforms = Object.fromEntries(
+    [
+      "surfaceMask",
+      "surfaceAware",
+      "surfaceCoverage",
+      "surfaceFollow",
+      "pigmentMap",
+      "pigmentStrength",
+      "behindMask",
+      "behindPigment",
+    ].map((key) => [key, { value: 0 }]),
+  );
+  const print = {
+    surfaceOpacity: new THREE.Uniform(1),
+    halftone: { enabled: false, uniforms },
+    projectionOutput: { uniforms: { landscapeDepth: { value: null } } },
+    cyanotype: { uniforms: { usePigmentValues: { value: false } } },
+  };
+  const draw = setupTranslucency(
+    [{ mesh: swarm, shrinkInner: false, surfaceGeometry: source }],
+    print,
+  );
+  draw(
+    {
+      getDrawingBufferSize: (size) => size.set(640, 360),
+      getRenderTarget: () => null,
+      setRenderTarget: () => {},
+      render: () => {},
+    },
+    new THREE.PerspectiveCamera(),
+  );
+  const rear = scene.children.find(
+    (part) => part !== swarm && part.material?.side === THREE.BackSide,
+  );
+  assert.ok(rear, "swarm registers a BackSide translucency shell");
+  scene.updateMatrixWorld(true);
+  assert.ok(
+    rear.matrixWorld.equals(swarm.matrixWorld),
+    "world-space butterflies keep their rear shell aligned with each body instead of shifting toward (0,0,0)",
+  );
+});
+
 test("the meadow hosts 36 diverse vivid butterflies with distinct silhouettes", () => {
   const scene = new THREE.Scene();
   const { restingPoints } = addMeadowLandscape(scene);
