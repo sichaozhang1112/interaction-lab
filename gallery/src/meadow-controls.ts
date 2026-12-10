@@ -1,14 +1,21 @@
 import { defaultFlock, type FlockParameters } from "./butterfly-motion";
+import {
+  meadowEffectModes,
+  parseEffectMode,
+  type MeadowEffectsController,
+} from "./meadow-effects";
 import type { createPrintStage } from "./print-stage";
 
 export function setupMeadowControls(
   stage: ReturnType<typeof createPrintStage>,
   flockSettings?: FlockParameters,
+  effects?: MeadowEffectsController,
 ) {
   const toggle = document.querySelector<HTMLButtonElement>("#picture-toggle")!;
   const panel = document.querySelector<HTMLElement>("#picture-panel")!;
   const reset = panel.querySelector<HTMLButtonElement>("#picture-reset")!;
   const defaults: (() => void)[] = [];
+  const syncers: (() => void)[] = [];
   const { print } = stage;
 
   function bind(
@@ -16,6 +23,7 @@ export function setupMeadowControls(
     initial: number,
     set: (value: number) => void,
     format = (value: number) => `${Math.round(value * 100)}%`,
+    get?: () => number,
   ) {
     const input = panel.querySelector<HTMLInputElement>(
       `input[name="${name}"]`,
@@ -36,6 +44,12 @@ export function setupMeadowControls(
       display();
       stage.invalidate();
     });
+    if (get) {
+      syncers.push(() => {
+        input.value = String(get());
+        display();
+      });
+    }
     defaults.push(() => {
       input.value = input.defaultValue;
       set(initial);
@@ -43,30 +57,69 @@ export function setupMeadowControls(
     });
   }
 
-  bind("background", print.backgroundRatio.value, (value) => {
-    print.backgroundRatio.value = value;
-  });
-  bind("translucency", 1 - print.surfaceOpacity.value, (value) => {
-    print.surfaceOpacity.value = 1 - value;
-  });
-  bind("texture", print.paperTextureStrength.value, (value) => {
-    print.paperTextureStrength.value = value;
-  });
-  bind("tone", print.cyanotypeTone.value, (value) => {
-    print.cyanotypeTone.value = value;
-  });
+  bind(
+    "background",
+    print.backgroundRatio.value,
+    (value) => {
+      print.backgroundRatio.value = value;
+    },
+    undefined,
+    () => print.backgroundRatio.value,
+  );
+  bind(
+    "translucency",
+    1 - print.surfaceOpacity.value,
+    (value) => {
+      print.surfaceOpacity.value = 1 - value;
+    },
+    undefined,
+    () => 1 - print.surfaceOpacity.value,
+  );
+  bind(
+    "texture",
+    print.paperTextureStrength.value,
+    (value) => {
+      print.paperTextureStrength.value = value;
+    },
+    undefined,
+    () => print.paperTextureStrength.value,
+  );
+  bind(
+    "tone",
+    print.cyanotypeTone.value,
+    (value) => {
+      print.cyanotypeTone.value = value;
+    },
+    undefined,
+    () => print.cyanotypeTone.value,
+  );
   const film = print.projectionOutput.uniforms;
-  bind("saturation", film.saturation.value, (value) => {
-    film.saturation.value = value;
-  });
+  bind(
+    "saturation",
+    film.saturation.value,
+    (value) => {
+      film.saturation.value = value;
+    },
+    undefined,
+    () => film.saturation.value,
+  );
   const adjustments = panel.querySelector<HTMLFieldSetElement>(
     "#grade-control fieldset",
   )!;
   adjustments.disabled = film.filmGradeStrength.value === 0;
-  bind("grade", film.filmGradeStrength.value, (value) => {
-    film.filmGradeStrength.value = value;
-    adjustments.disabled = value === 0;
-  });
+  bind(
+    "grade",
+    film.filmGradeStrength.value,
+    (value) => {
+      film.filmGradeStrength.value = value;
+      adjustments.disabled = value === 0;
+    },
+    undefined,
+    () => {
+      adjustments.disabled = film.filmGradeStrength.value === 0;
+      return film.filmGradeStrength.value;
+    },
+  );
   bind(
     "warmth",
     film.filmWarmth.value,
@@ -77,6 +130,7 @@ export function setupMeadowControls(
       value === 0
         ? "Neutral"
         : `${Math.round(Math.abs(value) * 100)}% ${value < 0 ? "cooler" : "warmer"}`,
+    () => film.filmWarmth.value,
   );
   bind(
     "contrast",
@@ -85,10 +139,73 @@ export function setupMeadowControls(
       film.filmContrast.value = value;
     },
     (value) => `${value > 0 ? "+" : ""}${Math.round(value * 100)}%`,
+    () => film.filmContrast.value,
   );
-  bind("grain", film.filmGrainStrength.value, (value) => {
-    film.filmGrainStrength.value = value;
-  });
+  bind(
+    "grain",
+    film.filmGrainStrength.value,
+    (value) => {
+      film.filmGrainStrength.value = value;
+    },
+    undefined,
+    () => film.filmGrainStrength.value,
+  );
+  if (effects) {
+    bind(
+      "effectStrength",
+      effects.strength,
+      (value) => effects.setStrength(value),
+      undefined,
+      () => effects.strength,
+    );
+    bind(
+      "asciiCellSize",
+      effects.asciiCellSize,
+      (value) => effects.setAsciiCellSize(value),
+      (value) => `${Math.round(value)} px`,
+      () => effects.asciiCellSize,
+    );
+
+    const bar = document.querySelector<HTMLElement>("#effect-bar");
+    if (bar) {
+      const buttons = Array.from(
+        bar.querySelectorAll<HTMLButtonElement>("button[data-effect]"),
+      );
+      const syncEffectBar = () => {
+        for (const button of buttons) {
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.effect === effects.mode),
+          );
+        }
+        syncers.forEach((sync) => sync());
+      };
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          const next = parseEffectMode(button.dataset.effect ?? null);
+          if (next) effects.setMode(next);
+        });
+      }
+      effects.onChange(syncEffectBar);
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLTextAreaElement
+        ) {
+          return;
+        }
+        const match = meadowEffectModes.find(
+          (entry) => entry.key === event.key,
+        );
+        if (match) effects.setMode(match.id);
+      });
+      syncEffectBar();
+      bar.hidden = false;
+    }
+  }
   if (flockSettings) {
     bind(
       "flockSpeed",
@@ -152,6 +269,7 @@ export function setupMeadowControls(
     });
 
   reset.addEventListener("click", () => {
+    effects?.reset();
     defaults.forEach((restore) => restore());
     stage.invalidate();
   });

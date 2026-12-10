@@ -17,6 +17,7 @@ import {
 } from "./meadow-landscape";
 import { createModelMaterial, createPrintStage } from "./print-stage";
 import { setupMeadowControls } from "./meadow-controls";
+import { createMeadowEffects, parseEffectMode } from "./meadow-effects";
 
 const camera = createMeadowCamera();
 const stage = createPrintStage(camera, {
@@ -44,6 +45,10 @@ stage.print.highlightGlow.strength = 0.44;
 const sun = new THREE.DirectionalLight(0xfff4df, 2.2);
 sun.position.set(-32, 34, 24);
 stage.scene.add(sun);
+const effects = createMeadowEffects(stage);
+const initialEffect = parseEffectMode(
+  new URLSearchParams(location.search).get("effect"),
+);
 const meadow = addMeadowLandscape(stage.scene);
 const { restingPoints } = meadow;
 
@@ -87,6 +92,7 @@ stage.canvas.addEventListener("pointerdown", (event) => {
   ) {
     stage.invalidate();
   }
+  effects.triggerBurst();
 });
 
 let time = 0;
@@ -166,6 +172,7 @@ stage.start(
       accumulator -= 1 / 60;
     }
     film.filmFrame.value = Math.floor(time * 24);
+    effects.update(time, dt);
     updateGeometry();
     return true;
   },
@@ -173,4 +180,5 @@ stage.start(
   false,
   merged,
 );
-setupMeadowControls(stage, flockSettings);
+setupMeadowControls(stage, flockSettings, effects);
+if (initialEffect) effects.setMode(initialEffect);

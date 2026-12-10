@@ -38,6 +38,16 @@ const { butterflies } = await vite.ssrLoadModule("/src/butterfly-species.ts");
 const { ButterflyDeformation } = await vite.ssrLoadModule(
   "/src/butterfly-deformation.ts",
 );
+const {
+  applyPrintPreset,
+  asciiGlyphRamp,
+  capturePrintPreset,
+  cyanotypePrintPreset,
+  defaultAsciiCellSize,
+  meadowEffectModes,
+  parseEffectMode,
+  webcoreFragmentShader,
+} = await vite.ssrLoadModule("/src/meadow-effects.ts");
 
 test("the thinner flower field has natural pigments, one distant farmhouse and reachable blossoms", () => {
   const scene = new THREE.Scene();
@@ -1084,4 +1094,95 @@ test("meadow fills the full viewport and stays framed across wide and portrait s
       );
     }
   }
+});
+
+test("meadow exposes BSOD, dense light-ground ASCII and cyanotype modes with clean preset round-trip", async () => {
+  const html = await readFile(
+    new URL("../cyanotype-meadow.html", import.meta.url),
+    "utf8",
+  );
+  assert.match(html, /id="effect-bar"/);
+  assert.match(
+    html,
+    /id="effects-toggle"[\s\S]*aria-controls="effects-control"/,
+  );
+  assert.doesNotMatch(
+    html,
+    /data-effect="melt"/,
+    "melt mode has been removed from the switcher",
+  );
+  assert.doesNotMatch(
+    html,
+    /data-effect="dome"/,
+    "sky dome mode has been removed from the switcher",
+  );
+  for (const mode of meadowEffectModes) {
+    assert.match(
+      html,
+      new RegExp(`data-effect="${mode.id}"`),
+      `effect switcher exposes ${mode.id}`,
+    );
+    assert.equal(parseEffectMode(mode.id.toUpperCase()), mode.id);
+  }
+  assert.equal(parseEffectMode("melt"), null);
+  assert.equal(parseEffectMode("dome"), null);
+  assert.equal(parseEffectMode("unknown"), null);
+  assert.equal(parseEffectMode(null), null);
+  assert.ok(
+    defaultAsciiCellSize <= 7,
+    "ASCII mode uses a dense character grid by default",
+  );
+  assert.ok(
+    asciiGlyphRamp.length >= 12 && asciiGlyphRamp[0] === " ",
+    "ASCII ramp begins with blank space for dark cells and covers multiple tonal steps",
+  );
+
+  // Verify shader covers text-free BSOD dither and dense light-ground ASCII without removed modes.
+  assert.match(webcoreFragmentShader, /sampleSkyMasks/);
+  assert.match(webcoreFragmentShader, /renderBsod/);
+  assert.match(webcoreFragmentShader, /renderAscii/);
+  assert.match(webcoreFragmentShader, /paperBg/);
+  assert.match(webcoreFragmentShader, /asciiMap/);
+  assert.doesNotMatch(webcoreFragmentShader, /renderSkyDome/);
+  assert.doesNotMatch(webcoreFragmentShader, /bsodMap/);
+  assert.doesNotMatch(webcoreFragmentShader, /domeMap/);
+
+  // Applying cyanotype and restoring the captured daylight snapshot must leave no residual drift.
+  const mockStage = {
+    print: {
+      naturalSky: { value: true },
+      cyanotypeTone: { value: 0.36 },
+      paperTextureStrength: { value: 0 },
+      backgroundRatio: { value: 0.68 },
+      surfaceOpacity: { value: 1 },
+      halftone: {
+        uniforms: {
+          screenEnabled: { value: false },
+          dotSize: { value: 3 },
+          toneStrength: { value: 1.45 },
+          colorOffset: { value: 0.52 },
+          pigmentStrength: { value: 0.92 },
+        },
+      },
+      projectionOutput: {
+        uniforms: {
+          filmGradeStrength: { value: 0.66 },
+          saturation: { value: 1.61 },
+          filmWarmth: { value: 0.09 },
+          filmContrast: { value: 0.22 },
+          filmGrainStrength: { value: 0.47 },
+        },
+      },
+      highlightGlow: { strength: 0.44 },
+    },
+  };
+  const daylight = capturePrintPreset(mockStage);
+  applyPrintPreset(mockStage, cyanotypePrintPreset);
+  assert.equal(mockStage.print.naturalSky.value, false);
+  assert.equal(mockStage.print.cyanotypeTone.value, 1);
+  assert.equal(mockStage.print.halftone.uniforms.screenEnabled.value, true);
+  assert.equal(mockStage.print.halftone.uniforms.pigmentStrength.value, 0);
+
+  applyPrintPreset(mockStage, daylight);
+  assert.deepEqual(capturePrintPreset(mockStage), daylight);
 });

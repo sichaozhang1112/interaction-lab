@@ -21,6 +21,15 @@ import {
   type Vec3,
 } from "./butterfly-motion";
 import { createOrbWeaver } from "./orb-weaver";
+import {
+  createWoodlandPerches,
+  createWoodlandTreeCollider,
+  flightClearanceAt,
+  pickNextPerch,
+  snapPerchToBark,
+  steerFlockAroundTree,
+  type WoodlandPerch,
+} from "./woodland-obstacles";
 
 const canvas = document.querySelector("canvas")!;
 const renderer = new T.WebGLRenderer({ canvas, antialias: true });
@@ -199,6 +208,11 @@ fork.position.copy(focus).sub(focus.clone().applyQuaternion(fork.quaternion));
 fork.add(tree);
 scene.add(fork);
 fork.updateMatrixWorld(true);
+const treeCollider = createWoodlandTreeCollider(branches, tree.matrixWorld);
+const cameraBias = new T.Vector3(0, 0.25, 1).normalize();
+const BUTTERFLY_CLEARANCE = 0.185;
+const FLIGHT_CLEARANCE = 0.215;
+const PERCH_CLEARANCE = 0.02;
 const canopy = createWoodlandCanopy(renderer, camera);
 scene.background = canopy.texture;
 function resize() {
@@ -299,6 +313,7 @@ ray.ray.at(7.4, clearing.position);
 clearing.scale.setScalar(0.115);
 clearing.position.y -= 0.32;
 scene.add(clearing);
+clearing.updateMatrixWorld(true);
 const starts: Vec3[] = [
   [-5, 2, 0],
   [-1.5, 3.2, -2],
@@ -326,6 +341,14 @@ function updateVisitors(dt: number) {
   flightAccumulator += dt;
   while (flightAccumulator >= 1 / 60) {
     stepFlock(free, starts, 1 / 60, settings);
+    steerFlockAroundTree(
+      free,
+      clearing,
+      treeCollider,
+      1 / 60,
+      settings,
+      BUTTERFLY_CLEARANCE,
+    );
     flightAccumulator -= 1 / 60;
   }
   visitors.forEach((agent, i) => {
@@ -356,18 +379,27 @@ const parcel = createSilkParcel();
 const packageSilk = parcel.group;
 web.add(packageSilk);
 
-const perches = [0.48, 0.51, 0.54].map((x) =>
-  barkContact(lowerFork, x, 0.9).add(v(0, 0.055, 0.04)),
+const perches = createWoodlandPerches(
+  branches,
+  tree.matrixWorld,
+  web,
+  framing,
+  treeCollider,
 );
 function leftEdge() {
   ray.setFromCamera(new T.Vector2(-1.12, -0.3 - 0.45 * Math.random()), camera);
-  return ray.ray.at(7.4, new T.Vector3());
+  const point = ray.ray.at(7.4, new T.Vector3());
+  treeCollider.resolve(point, FLIGHT_CLEARANCE, undefined, cameraBias);
+  return point;
 }
 const contact = new T.Vector3();
 const lastHuntPoint = new T.Vector3();
-let perch = perches[0],
+let perch: WoodlandPerch = perches[0],
+  lastPerch: WoodlandPerch | null = null,
+  hopsRemaining = 0,
+  restDuration = 2.8,
   target = new T.Vector3(),
-  waiting = 3,
+  waiting = 1.8,
   age = 0;
 let stage:
   | "absent"
@@ -390,41 +422,57 @@ function change(next: typeof stage) {
   age = 0;
 }
 
-const restingRotation = new T.Quaternion().setFromEuler(
-  new T.Euler(-0.2, -0.48, -0.7),
-);
 const aim = new T.Quaternion(),
   orientation = new T.Euler(0, 0, 0, "YXZ");
-const track = new T.CatmullRomCurve3();
+const track = new T.CatmullRomCurve3([], false, "centripetal");
 const ahead = new T.Vector3(),
-  previousDirection = new T.Vector3();
+  previousDirection = new T.Vector3(),
+  flightWorld = new T.Vector3();
 let flightDuration = 1,
   phase = 0,
   bank = 0,
-  glide = 0;
+  glide = 0,
+  flightStartClearance = BUTTERFLY_CLEARANCE,
+  flightEndClearance = BUTTERFLY_CLEARANCE;
 function beginFlight(
   next: "arrive" | "depart" | "strike",
   from: T.Vector3,
   to: T.Vector3,
+  endpoints: { fromPerch?: WoodlandPerch; toPerch?: WoodlandPerch } = {},
 ) {
   change(next);
   phase = Math.random() * Math.PI * 2;
-  const rise = 0.55 + 0.55 * Math.random(),
-    side = new T.Vector3().subVectors(to, from);
-  side.set(-side.z, 0, side.x).normalize();
-  const points = [from.clone()];
-  for (const u of [0.18, 0.43, 0.68, 0.86]) {
-    const p = from.clone().lerp(to, u);
-    const envelope = Math.sin(Math.PI * u);
-    p.addScaledVector(
-      side,
-      envelope * (0.55 + Math.random() * 0.6) * Math.sin(phase + u * 8.5),
-    );
-    p.y += envelope * (rise + 0.42 * Math.sin(phase + u * 11));
-    points.push(p);
-  }
-  points.push(to.clone());
-  track.points = points;
+  const { fromPerch, toPerch } = endpoints;
+  if (toPerch) snapPerchToBark(toPerch, barkMesh, web, ray);
+  const fromWorld = web.localToWorld(from.clone());
+  const toWorld = toPerch
+    ? toPerch.worldPosition.clone()
+    : web.localToWorld(to.clone());
+  const startClearance = fromPerch
+    ? Math.min(PERCH_CLEARANCE, treeCollider.clearance(fromWorld))
+    : Math.min(
+        FLIGHT_CLEARANCE,
+        Math.max(BUTTERFLY_CLEARANCE, treeCollider.clearance(fromWorld)),
+      );
+  const endClearance = toPerch
+    ? Math.min(PERCH_CLEARANCE, treeCollider.clearance(toWorld))
+    : FLIGHT_CLEARANCE;
+  flightStartClearance = fromPerch ? startClearance : BUTTERFLY_CLEARANCE;
+  flightEndClearance = toPerch ? endClearance : BUTTERFLY_CLEARANCE;
+  const startNormal = fromPerch?.worldNormal;
+  const endNormal = toPerch?.worldNormal;
+  const worldPath = treeCollider.planFlightPath(fromWorld, toWorld, {
+    flightClearance: FLIGHT_CLEARANCE,
+    startClearance,
+    endClearance,
+    startNormal,
+    endNormal,
+    preferredSide: cameraBias,
+    phase,
+    rise: 0.3 + 0.28 * Math.random(),
+    sway: 0.26 + 0.26 * Math.random(),
+  });
+  track.points = worldPath.map((p) => web.worldToLocal(p));
   track.updateArcLengths();
   flightDuration = T.MathUtils.clamp(
     track.getLength() / (2.4 + 0.65 * Math.random()),
@@ -446,6 +494,18 @@ function fly(dt: number) {
   glide = T.MathUtils.smoothstep(Math.sin(phase + age * 3.2), 0.3, 0.92);
   butterfly.position.y +=
     0.075 * envelope * (1 - glide) * Math.sin(flier.wingPhase ?? 0);
+  const reqClearance = flightClearanceAt(
+    travel,
+    BUTTERFLY_CLEARANCE,
+    flightStartClearance,
+    flightEndClearance,
+  );
+  flightWorld.copy(butterfly.position);
+  web.localToWorld(flightWorld);
+  if (treeCollider.resolve(flightWorld, reqClearance, undefined, cameraBias)) {
+    web.worldToLocal(flightWorld);
+    butterfly.position.copy(flightWorld);
+  }
   const turn = previousDirection.z * ahead.x - previousDirection.x * ahead.z;
   bank = T.MathUtils.damp(
     bank,
@@ -460,7 +520,7 @@ function fly(dt: number) {
     "YXZ",
   );
   aim.setFromEuler(orientation);
-  if (landing) aim.slerp(restingRotation, T.MathUtils.smoothstep(u, 0.69, 1));
+  if (landing) aim.slerp(perch.rotation, T.MathUtils.smoothstep(u, 0.69, 1));
   butterfly.quaternion.slerp(aim, 1 - Math.exp(-10 * dt));
   previousDirection.copy(ahead);
   flier.state =
@@ -474,7 +534,7 @@ function fly(dt: number) {
     flier.state === "landing" ? flightDuration * 0.31 : flightDuration;
   return u >= 1;
 }
-function approachWeb(from: T.Vector3) {
+function approachWeb(from: T.Vector3, fromPerch?: WoodlandPerch) {
   const sticky = plan.strands.filter(
     (s) =>
       s.kind === "capture" &&
@@ -486,13 +546,34 @@ function approachWeb(from: T.Vector3) {
     0.5,
     target,
   );
-  beginFlight("strike", from, weaver.settlePoint(contact.copy(target)));
+  beginFlight("strike", from, weaver.settlePoint(contact.copy(target)), {
+    fromPerch,
+  });
   return true;
 }
 function releaseVisitor(replace: boolean) {
-  const point = clearing.worldToLocal(
-    replace ? leftEdge() : butterfly.getWorldPosition(new T.Vector3()),
-  );
+  const worldPoint = replace
+    ? leftEdge()
+    : butterfly.getWorldPosition(new T.Vector3());
+  if (!replace) {
+    const outNormal = new T.Vector3();
+    const fallback = stage === "rest" ? perch.worldNormal : cameraBias;
+    if (
+      treeCollider.resolve(
+        worldPoint,
+        BUTTERFLY_CLEARANCE,
+        outNormal,
+        fallback,
+      ) &&
+      flier.fleeVelocity
+    ) {
+      const flee = v(...flier.fleeVelocity);
+      const vn = flee.dot(outNormal);
+      if (vn < 0) flee.addScaledVector(outNormal, -1.2 * vn);
+      flier.fleeVelocity = [flee.x, flee.y, flee.z];
+    }
+  }
+  const point = clearing.worldToLocal(worldPoint);
   clearing.add(butterfly);
   butterfly.position.copy(point);
   butterfly.scale.setScalar(0.63);
@@ -508,7 +589,7 @@ function releaseVisitor(replace: boolean) {
     flier.age = 0;
   }
   active = -1;
-  waiting = 4 + Math.random() * 5;
+  waiting = 2.5 + Math.random() * 3.5;
   change("absent");
 }
 canvas.addEventListener("pointerdown", (event) => {
@@ -572,25 +653,53 @@ function update(dt: number) {
       flap = wingStudies[active].wings;
       web.attach(butterfly);
       cruiseScale.copy(butterfly.scale);
-      perch = perches[Math.floor(Math.random() * perches.length)];
+      perch = snapPerchToBark(
+        pickNextPerch(perches, lastPerch),
+        barkMesh,
+        web,
+        ray,
+      );
+      lastPerch = perch;
+      hopsRemaining =
+        Math.random() < 0.65 ? 1 + Math.floor(Math.random() * 2) : 0;
+      restDuration = 2.4 + Math.random() * 1.8;
       if (Math.random() >= 0.5 || !approachWeb(butterfly.position))
-        beginFlight("arrive", butterfly.position, perch);
+        beginFlight("arrive", butterfly.position, perch.position, {
+          toPerch: perch,
+        });
     }
   } else if (stage === "arrive") {
     if (fly(dt)) change("rest");
   } else if (stage === "rest") {
-    butterfly.position.copy(perch);
-    butterfly.quaternion.slerp(restingRotation, 1 - Math.exp(-10 * dt));
+    butterfly.position.copy(perch.position);
+    butterfly.quaternion.slerp(perch.rotation, 1 - Math.exp(-10 * dt));
     flier.state = "waiting";
-    if (age >= 2.8) {
-      if (!approachWeb(perch)) {
-        beginFlight("depart", perch, web.worldToLocal(leftEdge()));
+    if (age >= restDuration) {
+      if (hopsRemaining > 0 && Math.random() < 0.65) {
+        const previous = perch;
+        hopsRemaining--;
+        perch = snapPerchToBark(
+          pickNextPerch(perches, previous),
+          barkMesh,
+          web,
+          ray,
+        );
+        lastPerch = perch;
+        restDuration = 2.4 + Math.random() * 1.8;
+        beginFlight("arrive", previous.position, perch.position, {
+          fromPerch: previous,
+          toPerch: perch,
+        });
+      } else if (!approachWeb(perch.position, perch)) {
+        beginFlight("depart", perch.position, web.worldToLocal(leftEdge()), {
+          fromPerch: perch,
+        });
       }
     }
   } else if (stage === "depart" || stage === "strike") {
     const caught = stage === "strike";
     if (fly(dt)) {
-      waiting = 4 + Math.random() * 7;
+      waiting = 2.5 + Math.random() * 4;
       if (caught) {
         lastHuntPoint.copy(pose.point);
         huntDistance = pose.distance;

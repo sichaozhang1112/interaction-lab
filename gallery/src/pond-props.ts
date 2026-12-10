@@ -572,62 +572,9 @@ export function farmhouseTerrace() {
   const deckPlanks = [0x9f8b70, 0x917e65, 0xa89579, 0x87745c];
   const timber = 0x745f49;
   const railTone = 0x948068;
-  const clay = [0xc26a47, 0xb15b3b, 0xca7450];
   const foliageDark = 0x355336;
   const foliageLit = 0x5d7d48;
   const blossoms = [0xf2ece0, 0xe8cf6f, 0xe8b5a0];
-
-  function addShrubPot(
-    x: number,
-    y: number,
-    z: number,
-    r: number,
-    h: number,
-    seed: number,
-    withFlowers = true,
-  ) {
-    const pot = new T.CylinderGeometry(r, r * 0.72, h, 8);
-    parts.push(
-      tint(pot.translate(x, y + h * 0.5, z), clay[seed % clay.length]),
-    );
-    const rim = new T.CylinderGeometry(r * 1.12, r * 1.06, h * 0.2, 8);
-    parts.push(
-      tint(rim.translate(x, y + h * 0.92, z), clay[(seed + 1) % clay.length]),
-    );
-    parts.push(
-      tint(
-        new T.CircleGeometry(r * 0.92, 8)
-          .rotateX(-Math.PI / 2)
-          .translate(x, y + h + 0.004, z),
-        0x4c3f30,
-      ),
-    );
-    for (let i = 0; i < 4; i++) {
-      const a = i * 1.7 + seed;
-      const ox = i === 0 ? 0 : Math.cos(a) * r * 0.45;
-      const oz = i === 0 ? 0 : Math.sin(a) * r * 0.45;
-      const lr = r * (i === 0 ? 0.92 : 0.62);
-      const bush = new T.IcosahedronGeometry(lr, 0).scale(1, 0.88, 1);
-      parts.push(
-        tint(
-          bush.translate(x + ox, y + h + lr * 0.62, z + oz),
-          i % 2 ? foliageLit : foliageDark,
-        ),
-      );
-      if (withFlowers && i > 0) {
-        parts.push(
-          tint(
-            new T.IcosahedronGeometry(r * 0.26, 0).translate(
-              x + ox * 1.25,
-              y + h + lr * 1.08,
-              z + oz * 1.25,
-            ),
-            blossoms[(seed + i) % blossoms.length],
-          ),
-        );
-      }
-    }
-  }
 
   // Dressed stone retaining quay supporting the front (-X) and door (+Z) terrace down into the bed.
   parts.push(
@@ -850,16 +797,6 @@ export function farmhouseTerrace() {
     const mergedChair = mergeParts(chair).rotateY(yaw).translate(cx, deckY, cz);
     parts.push(mergedChair);
   }
-
-  // Assorted terracotta potted shrubs and herbs along the terrace edges and flanking the door.
-  addShrubPot(-2.08, deckY, -1.78, 0.16, 0.2, 0);
-  addShrubPot(-1.62, deckY, -1.44, 0.11, 0.15, 2);
-  addShrubPot(-2.1, deckY, -0.82, 0.14, 0.18, 1);
-  addShrubPot(-1.64, deckY, 0.66, 0.13, 0.17, 3);
-  addShrubPot(-2.12, deckY, 2.48, 0.17, 0.22, 4);
-  addShrubPot(-1.12, deckY, 2.52, 0.14, 0.18, 5);
-  addShrubPot(-0.14, deckY, 2.34, 0.13, 0.17, 6);
-  addShrubPot(0.92, deckY, 2.36, 0.16, 0.21, 7);
 
   // Small weathered wooden crate and pale olive watering can near the bench.
   parts.push(

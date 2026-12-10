@@ -12,6 +12,20 @@
     <main class="stage">
       <canvas role="img" aria-label="Butterfly Meadow"></canvas>
     </main>
+    <nav id="effect-bar" aria-label="Visual effect mode" hidden>
+      <button type="button" data-effect="normal" aria-pressed="true">
+        Normal
+      </button>
+      <button type="button" data-effect="bsod" aria-pressed="false">
+        BSOD
+      </button>
+      <button type="button" data-effect="ascii" aria-pressed="false">
+        ASCII
+      </button>
+      <button type="button" data-effect="cyanotype" aria-pressed="false">
+        Cyanotype
+      </button>
+    </nav>
     <a class="home" href="./index.html" aria-label="Back to gallery"></a>
     <button
       id="picture-toggle"
@@ -134,6 +148,33 @@
           <span>Grain strength</span
           ><span class="reading" aria-hidden="true"></span>
           <input name="grain" type="range" min="0" max="1" step="0.01" />
+        </label>
+      </div>
+      <button
+        id="effects-toggle"
+        class="picture-disclosure"
+        type="button"
+        aria-controls="effects-control"
+        aria-expanded="false"
+      >
+        Webcore &amp; print modes
+      </button>
+      <div id="effects-control" hidden>
+        <label>
+          <span>Effect strength</span
+          ><span class="reading" aria-hidden="true"></span>
+          <input
+            name="effectStrength"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+          />
+        </label>
+        <label>
+          <span>ASCII cell size</span
+          ><span class="reading" aria-hidden="true"></span>
+          <input name="asciiCellSize" type="range" min="4" max="12" step="1" />
         </label>
       </div>
       <button

@@ -202,13 +202,28 @@ test("the pond has tall marsh plants at the far waterline and a submerged bed", 
   water.dispose();
 });
 
-test("the farmhouse facade is free of wall trellises and the pond has no lily pads or water lilies", () => {
+test("the farmhouse facade is free of wall trellises and potted terrace plants, and the pond has no lily pads or water lilies", () => {
   const scene = new THREE.Scene();
   addPondLandscape(scene);
   scene.updateMatrixWorld(true);
 
   const terrace = scene.getObjectByName("Farmhouse terrace");
   const tPos = terrace.geometry.getAttribute("position");
+  const tCol = terrace.geometry.getAttribute("color");
+  const clayColors = [0xc26a47, 0xb15b3b, 0xca7450].map(
+    (hex) => new THREE.Color(hex),
+  );
+  const removedPots = [
+    [-2.08, -1.78],
+    [-1.62, -1.44],
+    [-2.1, -0.82],
+    [-1.64, 0.66],
+    [-2.12, 2.48],
+    [-1.12, 2.52],
+    [-0.14, 2.34],
+    [0.92, 2.36],
+  ];
+  const color = new THREE.Color();
   for (let i = 0; i < tPos.count; i++) {
     const x = tPos.getX(i),
       y = tPos.getY(i),
@@ -223,6 +238,24 @@ test("the farmhouse facade is free of wall trellises and the pond has no lily pa
       ),
       "no trellis or climbing ivy geometry remains on the front plaster wall",
     );
+    color.fromBufferAttribute(tCol, i);
+    for (const clay of clayColors) {
+      assert.ok(
+        Math.abs(color.r - clay.r) +
+          Math.abs(color.g - clay.g) +
+          Math.abs(color.b - clay.b) >
+          0.02,
+        "no terracotta potted plant clay vertices remain on the farmhouse terrace",
+      );
+    }
+    if (y > 0.16 && y < 0.52) {
+      for (const [px, pz] of removedPots) {
+        assert.ok(
+          Math.hypot(x - px, z - pz) > 0.1,
+          `no potted shrub remains on the terrace at (${px}, ${pz})`,
+        );
+      }
+    }
   }
 
   assert.equal(scene.getObjectByName("Lily pads"), undefined);
